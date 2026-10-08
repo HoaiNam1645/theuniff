@@ -1,0 +1,918 @@
+/* ========================================
+   STOCK AUDIT LOGS PAGE - Optimized
+   ======================================== */
+
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.stock-audit-logs-page {
+  /* Performance */
+  contain: layout style;
+}
+
+/* ========================================
+   PAGE HEADER
+   ======================================== */
+.stock-audit-logs-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border: 2px solid transparent;
+  background-image: linear-gradient(white, white), var(--color-accent-primary);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+.stock-audit-logs-page .page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 6px 0;
+}
+
+.stock-audit-logs-page .page-subtitle {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+/* ========================================
+   FILTERS SECTION
+   ======================================== */
+.stock-audit-logs-page .filters-section {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+}
+
+.stock-audit-logs-page .filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.stock-audit-logs-page .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stock-audit-logs-page .filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.stock-audit-logs-page .filter-input,
+.stock-audit-logs-page .filter-select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--color-bg-secondary);
+}
+
+.stock-audit-logs-page .filter-input:focus,
+.stock-audit-logs-page .filter-select:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.stock-audit-logs-page .filters-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ========================================
+   TABLE CUSTOMIZATIONS
+   ======================================== */
+
+/* Variant ID Link */
+.stock-audit-logs-page .sal-variant-id-link {
+  background: none;
+  border: none;
+  color: var(--color-accent-secondary);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-family: 'SF Mono', 'Monaco', monospace;
+}
+
+@media (hover: hover) {
+  .stock-audit-logs-page .sal-variant-id-link {
+    transition: color 0.2s;
+  }
+
+  .stock-audit-logs-page .sal-variant-id-link:hover {
+    color: var(--color-accent-hover);
+    text-decoration: none;
+  }
+}
+
+/* Action Badges */
+.stock-audit-logs-page .sal-action-badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.stock-audit-logs-page .sal-badge-success {
+  background: #ecfdf5;
+  color: var(--color-success);
+  border: 1px solid var(--color-success);
+}
+
+.stock-audit-logs-page .sal-badge-danger {
+  background: #fef2f2;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+
+.stock-audit-logs-page .sal-badge-warning {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid var(--color-warning);
+}
+
+.stock-audit-logs-page .sal-badge-info {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid var(--color-info);
+}
+
+.stock-audit-logs-page .sal-badge-primary {
+  background: #f5f3ff;
+  color: var(--color-accent-hover);
+  border: 1px solid var(--color-accent-secondary);
+}
+
+.stock-audit-logs-page .sal-badge-secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-text-tertiary);
+}
+
+/* Size Badge */
+.stock-audit-logs-page .sal-size-badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  display: inline-block;
+}
+
+/* ========================================
+   LOADING & EMPTY STATES
+   ======================================== */
+.stock-audit-logs-page .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 16px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.stock-audit-logs-page .loading-container p {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+.stock-audit-logs-page .empty-state {
+  text-align: center;
+  padding: 60px 40px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+}
+
+.stock-audit-logs-page .empty-state-icon {
+  margin-bottom: 16px;
+}
+
+.stock-audit-logs-page .empty-state h2 {
+  font-size: 22px;
+  color: var(--color-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.stock-audit-logs-page .empty-state p {
+  color: var(--color-text-tertiary);
+  font-size: 15px;
+  margin: 0 0 20px 0;
+}
+
+/* ========================================
+   PAGINATION (uses shared styles from OrdersPagination.css)
+   ======================================== */
+.stock-audit-logs-page .pagination-wrapper {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.stock-audit-logs-page .pagination-info-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.stock-audit-logs-page .results-text {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+.stock-audit-logs-page .results-text strong {
+  color: var(--color-text-secondary);
+}
+
+.stock-audit-logs-page .per-page-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock-audit-logs-page .per-page-label {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.stock-audit-logs-page .per-page-select {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--color-bg-secondary);
+}
+
+.stock-audit-logs-page .pagination-controls-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stock-audit-logs-page .pagination-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stock-audit-logs-page .pagination-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--color-accent-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  min-width: 40px;
+  justify-content: center;
+}
+
+@media (hover: hover) {
+  .stock-audit-logs-page .pagination-btn {
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  .stock-audit-logs-page .pagination-btn:hover:not(:disabled) {
+    background: #f5f3ff;
+    border-color: var(--color-accent-secondary);
+  }
+}
+
+.stock-audit-logs-page .pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.stock-audit-logs-page .pagination-btn-active {
+  background: var(--color-accent-primary);
+  color: white;
+  border-color: var(--color-accent-primary);
+}
+
+.stock-audit-logs-page .pagination-pages {
+  display: flex;
+  gap: 4px;
+}
+
+.stock-audit-logs-page .pagination-dots {
+  padding: 8px 4px;
+  color: var(--color-text-muted);
+}
+
+.stock-audit-logs-page .pagination-jump {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-bg-tertiary);
+}
+
+.stock-audit-logs-page .jump-label,
+.stock-audit-logs-page .jump-total {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.stock-audit-logs-page .jump-input {
+  width: 60px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 4px;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* ========================================
+   ALERT
+   ======================================== */
+.stock-audit-logs-page .alert {
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.stock-audit-logs-page .alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.stock-audit-logs-page .alert-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+.stock-audit-logs-page .btn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stock-audit-logs-page .btn-secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.stock-audit-logs-page .btn-secondary:hover {
+  background: var(--color-border-primary);
+}
+
+.stock-audit-logs-page .btn-sm {
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+/* Tablet (≤1024px) */
+@media (max-width: 1024px) {
+  .stock-audit-logs-page {
+    padding: 20px;
+  }
+
+  .stock-audit-logs-page .page-header {
+    padding: 20px;
+  }
+
+  .stock-audit-logs-page .page-title {
+    font-size: 24px;
+  }
+
+  .stock-audit-logs-page .filters-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .stock-audit-logs-page {
+    padding: 16px;
+    padding-bottom: 100px;
+  }
+
+  .stock-audit-logs-page .page-header {
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .stock-audit-logs-page .page-title {
+    font-size: 22px;
+  }
+
+  .stock-audit-logs-page .page-subtitle {
+    font-size: 13px;
+  }
+
+  .stock-audit-logs-page .filters-section {
+    padding: 16px;
+  }
+
+  .stock-audit-logs-page .filters-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stock-audit-logs-page .pagination-wrapper {
+    padding: 16px;
+  }
+
+  .stock-audit-logs-page .pagination-info-section {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .stock-audit-logs-page .results-text {
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .stock-audit-logs-page .per-page-selector {
+    justify-content: center;
+  }
+
+  .stock-audit-logs-page .pagination-nav {
+    gap: 4px;
+  }
+
+  .stock-audit-logs-page .pagination-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .stock-audit-logs-page .pagination-text {
+    display: none;
+  }
+
+  .stock-audit-logs-page .sal-action-badge {
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+
+  .stock-audit-logs-page .sal-variant-id-link {
+    font-size: 12px;
+  }
+
+  .stock-audit-logs-page .sal-size-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+}
+
+/* Small Mobile (≤480px) */
+@media (max-width: 480px) {
+  .stock-audit-logs-page {
+    padding: 12px;
+    padding-bottom: 100px;
+  }
+
+  .stock-audit-logs-page .page-header {
+    padding: 14px;
+  }
+
+  .stock-audit-logs-page .page-title {
+    font-size: 20px;
+  }
+
+  .stock-audit-logs-page .filters-section {
+    padding: 14px;
+  }
+
+  .stock-audit-logs-page .filters-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stock-audit-logs-page .filter-input,
+  .stock-audit-logs-page .filter-select {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .stock-audit-logs-page .empty-state {
+    padding: 40px 20px;
+  }
+
+
+  .stock-audit-logs-page .empty-state h2 {
+    font-size: 18px;
+  }
+
+  .stock-audit-logs-page .pagination-wrapper {
+    padding: 14px;
+  }
+
+  .stock-audit-logs-page .pagination-btn {
+    padding: 6px 8px;
+    min-width: 36px;
+  }
+
+  .stock-audit-logs-page .pagination-jump {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* ========================================
+   PERFORMANCE OPTIMIZATIONS
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+
+  .stock-audit-logs-page *,
+  .stock-audit-logs-page .sal-variant-id-link,
+  .stock-audit-logs-page .pagination-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (hover: none) {
+
+  .stock-audit-logs-page .sal-variant-id-link:hover,
+  .stock-audit-logs-page .pagination-btn:hover {
+    background: inherit;
+    color: inherit;
+  }
+}
+
+/* Table wrapper for horizontal scroll on mobile */
+.stock-audit-logs-page .page-content {
+  overflow-x: auto;
+}
+
+/* Contain for better performance */
+.stock-audit-logs-page .filters-section,
+.stock-audit-logs-page .pagination-wrapper {
+  contain: layout style;
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .stock-audit-logs-page,
+[data-theme="dark"] .stock-audit-logs-page {
+  background: var(--color-bg-primary);
+}
+
+.dark-theme .stock-audit-logs-page .page-header,
+[data-theme="dark"] .stock-audit-logs-page .page-header {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+  background-image: none;
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .stock-audit-logs-page .page-subtitle,
+[data-theme="dark"] .stock-audit-logs-page .page-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+/* Filters */
+.dark-theme .stock-audit-logs-page .filters-section,
+[data-theme="dark"] .stock-audit-logs-page .filters-section {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-audit-logs-page .filter-label,
+[data-theme="dark"] .stock-audit-logs-page .filter-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .stock-audit-logs-page .filter-input,
+.dark-theme .stock-audit-logs-page .filter-select,
+[data-theme="dark"] .stock-audit-logs-page .filter-input,
+[data-theme="dark"] .stock-audit-logs-page .filter-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-audit-logs-page .filter-input:focus,
+.dark-theme .stock-audit-logs-page .filter-select:focus,
+[data-theme="dark"] .stock-audit-logs-page .filter-input:focus,
+[data-theme="dark"] .stock-audit-logs-page .filter-select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+/* Action Badges - Dark Mode */
+.dark-theme .stock-audit-logs-page .sal-badge-success,
+[data-theme="dark"] .stock-audit-logs-page .sal-badge-success {
+  background: var(--color-success-light);
+  color: var(--color-success);
+  border-color: var(--color-success-light);
+}
+
+.dark-theme .stock-audit-logs-page .sal-badge-danger,
+[data-theme="dark"] .stock-audit-logs-page .sal-badge-danger {
+  background: var(--color-error-light);
+  color: var(--color-error);
+  border-color: var(--color-error-light);
+}
+
+.dark-theme .stock-audit-logs-page .sal-badge-warning,
+[data-theme="dark"] .stock-audit-logs-page .sal-badge-warning {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+  border-color: var(--color-warning-light);
+}
+
+.dark-theme .stock-audit-logs-page .sal-badge-info,
+[data-theme="dark"] .stock-audit-logs-page .sal-badge-info {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .stock-audit-logs-page .sal-badge-primary,
+[data-theme="dark"] .stock-audit-logs-page .sal-badge-primary {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .stock-audit-logs-page .sal-badge-secondary,
+[data-theme="dark"] .stock-audit-logs-page .sal-badge-secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .stock-audit-logs-page .sal-size-badge,
+[data-theme="dark"] .stock-audit-logs-page .sal-size-badge {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+/* Table Rows */
+.dark-theme .stock-audit-logs-page .data-table td,
+[data-theme="dark"] .stock-audit-logs-page .data-table td {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-audit-logs-page .data-table tbody tr:hover td,
+[data-theme="dark"] .stock-audit-logs-page .data-table tbody tr:hover td {
+  color: var(--color-text-primary);
+}
+
+/* Date/Time column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(2)>div,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(2)>div {
+  color: var(--color-text-primary) !important;
+}
+
+/* User column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(3)>div,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(3)>div {
+  color: var(--color-text-primary) !important;
+}
+
+/* Variant ID link */
+.dark-theme .stock-audit-logs-page .sal-variant-id-link,
+[data-theme="dark"] .stock-audit-logs-page .sal-variant-id-link {
+  color: var(--color-accent-primary) !important;
+}
+
+.dark-theme .stock-audit-logs-page .sal-variant-id-link:hover,
+[data-theme="dark"] .stock-audit-logs-page .sal-variant-id-link:hover {
+  color: var(--color-accent-secondary) !important;
+}
+
+/* Product column - name and brand */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(5)>div>strong,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(5)>div>strong {
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(5)>div>span,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(5)>div>span {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Style column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(6)>span,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(6)>span {
+  color: var(--color-accent-primary) !important;
+}
+
+/* Color column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(7)>span,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(7)>span {
+  color: var(--color-text-primary) !important;
+}
+
+/* Before column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(10)>span,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(10)>span {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* After column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(11)>span,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(11)>span {
+  color: var(--color-text-primary) !important;
+}
+
+/* Reason/Notes column */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(13)>div,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(13)>div {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Size badge column (col 8) */
+.dark-theme .stock-audit-logs-page .data-table td:nth-child(8) .sal-size-badge,
+[data-theme="dark"] .stock-audit-logs-page .data-table td:nth-child(8) .sal-size-badge {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Generic - all inline styled spans */
+.dark-theme .stock-audit-logs-page .data-table td>span[style],
+[data-theme="dark"] .stock-audit-logs-page .data-table td>span[style] {
+  color: var(--color-text-primary) !important;
+}
+
+/* Generic - all inline styled divs */
+.dark-theme .stock-audit-logs-page .data-table td>div[style],
+[data-theme="dark"] .stock-audit-logs-page .data-table td>div[style] {
+  color: var(--color-text-primary) !important;
+}
+
+/* Generic - all inline styled strongs */
+.dark-theme .stock-audit-logs-page .data-table td strong[style],
+[data-theme="dark"] .stock-audit-logs-page .data-table td strong[style] {
+  color: var(--color-text-primary) !important;
+}
+
+/* Hover states for all inline styled elements */
+.dark-theme .stock-audit-logs-page .data-table tbody tr:hover td div,
+.dark-theme .stock-audit-logs-page .data-table tbody tr:hover td span,
+.dark-theme .stock-audit-logs-page .data-table tbody tr:hover td strong,
+[data-theme="dark"] .stock-audit-logs-page .data-table tbody tr:hover td div,
+[data-theme="dark"] .stock-audit-logs-page .data-table tbody tr:hover td span,
+[data-theme="dark"] .stock-audit-logs-page .data-table tbody tr:hover td strong {
+  color: var(--color-text-primary) !important;
+}
+
+/* Loading & Empty States */
+.dark-theme .stock-audit-logs-page .loading-container,
+[data-theme="dark"] .stock-audit-logs-page .loading-container {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-audit-logs-page .loading-container p,
+[data-theme="dark"] .stock-audit-logs-page .loading-container p {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .stock-audit-logs-page .empty-state,
+[data-theme="dark"] .stock-audit-logs-page .empty-state {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-audit-logs-page .empty-state h2,
+[data-theme="dark"] .stock-audit-logs-page .empty-state h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-audit-logs-page .empty-state p,
+[data-theme="dark"] .stock-audit-logs-page .empty-state p {
+  color: var(--color-text-tertiary);
+}
+
+/* Pagination */
+.dark-theme .stock-audit-logs-page .pagination-wrapper,
+[data-theme="dark"] .stock-audit-logs-page .pagination-wrapper {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-audit-logs-page .pagination-info-section,
+.dark-theme .stock-audit-logs-page .pagination-jump,
+[data-theme="dark"] .stock-audit-logs-page .pagination-info-section,
+[data-theme="dark"] .stock-audit-logs-page .pagination-jump {
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .stock-audit-logs-page .results-text,
+.dark-theme .stock-audit-logs-page .per-page-label,
+.dark-theme .stock-audit-logs-page .jump-label,
+.dark-theme .stock-audit-logs-page .jump-total,
+[data-theme="dark"] .stock-audit-logs-page .results-text,
+[data-theme="dark"] .stock-audit-logs-page .per-page-label,
+[data-theme="dark"] .stock-audit-logs-page .jump-label,
+[data-theme="dark"] .stock-audit-logs-page .jump-total {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .stock-audit-logs-page .results-text strong,
+[data-theme="dark"] .stock-audit-logs-page .results-text strong {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-audit-logs-page .per-page-select,
+.dark-theme .stock-audit-logs-page .jump-input,
+[data-theme="dark"] .stock-audit-logs-page .per-page-select,
+[data-theme="dark"] .stock-audit-logs-page .jump-input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-audit-logs-page .pagination-btn,
+[data-theme="dark"] .stock-audit-logs-page .pagination-btn {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .stock-audit-logs-page .pagination-btn:hover:not(:disabled),
+[data-theme="dark"] .stock-audit-logs-page .pagination-btn:hover:not(:disabled) {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .stock-audit-logs-page .pagination-dots,
+[data-theme="dark"] .stock-audit-logs-page .pagination-dots {
+  color: var(--color-text-muted);
+}
+
+/* Alert */
+.dark-theme .stock-audit-logs-page .alert-error,
+[data-theme="dark"] .stock-audit-logs-page .alert-error {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* Buttons */
+.dark-theme .stock-audit-logs-page .btn-secondary,
+[data-theme="dark"] .stock-audit-logs-page .btn-secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .stock-audit-logs-page .btn-secondary:hover,
+[data-theme="dark"] .stock-audit-logs-page .btn-secondary:hover {
+  background: var(--color-bg-hover);
+}

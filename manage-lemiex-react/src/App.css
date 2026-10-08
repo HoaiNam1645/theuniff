@@ -1,0 +1,16 @@
+/* Global Font Family */
+* {
+  font-family: neue-haas-unica, pragmatica-web, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+html, body {
+  font-family: neue-haas-unica, pragmatica-web, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  font-family: neue-haas-unica, pragmatica-web, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}

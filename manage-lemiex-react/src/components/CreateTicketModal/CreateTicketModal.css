@@ -1,0 +1,486 @@
+/* Modal Overlay */
+.create-ticket-modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999 !important;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal Content */
+.create-ticket-modal-overlay .create-ticket-modal-content {
+  position: relative;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+.create-ticket-modal-overlay .create-ticket-modal-header {
+  padding: 24px 28px;
+  border-bottom: 2px solid var(--color-bg-tertiary);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.create-ticket-modal-overlay .create-ticket-modal-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.create-ticket-modal-overlay .create-ticket-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+.create-ticket-modal-overlay .create-ticket-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-bg-tertiary);
+  border-radius: 50%;
+  font-size: 24px;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.create-ticket-modal-overlay .create-ticket-modal-close:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+  transform: rotate(90deg);
+}
+
+/* Body */
+.create-ticket-modal-overlay .create-ticket-modal-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+
+/* Form Groups */
+.create-ticket-modal-overlay .form-group {
+  margin-bottom: 20px;
+}
+
+.create-ticket-modal-overlay .form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.create-ticket-modal-overlay .required {
+  color: var(--color-error);
+}
+
+.create-ticket-modal-overlay .form-input,
+.create-ticket-modal-overlay .form-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--color-bg-active);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+  background: var(--color-bg-secondary);
+  font-family: inherit;
+}
+
+.create-ticket-modal-overlay .form-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.create-ticket-modal-overlay .form-input:focus,
+.create-ticket-modal-overlay .form-textarea:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.create-ticket-modal-overlay .form-input.error,
+.create-ticket-modal-overlay .form-textarea.error {
+  border-color: var(--color-error);
+}
+
+.create-ticket-modal-overlay .form-input:disabled,
+.create-ticket-modal-overlay .form-textarea:disabled {
+  background: var(--color-bg-primary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.create-ticket-modal-overlay .error-message {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-error);
+}
+
+/* File Upload */
+.create-ticket-modal-overlay .file-upload-container {
+  margin-top: 8px;
+}
+
+.create-ticket-modal-overlay .file-upload-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  border: 2px dashed var(--color-border-secondary);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.create-ticket-modal-overlay .file-upload-label:hover {
+  border-color: var(--color-accent-primary);
+  background: var(--color-bg-tertiary);
+}
+
+.create-ticket-modal-overlay .file-upload-label svg {
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+}
+
+.create-ticket-modal-overlay .file-upload-label span {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  font-weight: 400;
+}
+
+.create-ticket-modal-overlay .file-hint {
+  font-size: 12px !important;
+  color: var(--color-text-muted) !important;
+  font-weight: 400 !important;
+  margin-top: 4px;
+}
+
+/* File Preview */
+.create-ticket-modal-overlay .file-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 2px solid var(--color-bg-active);
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+  position: relative;
+}
+
+.create-ticket-modal-overlay .preview-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid var(--color-bg-active);
+}
+
+.create-ticket-modal-overlay .file-icon {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  border: 2px solid var(--color-bg-active);
+}
+
+.create-ticket-modal-overlay .file-icon svg {
+  color: var(--color-text-muted);
+}
+
+.create-ticket-modal-overlay .file-info {
+  flex: 1;
+}
+
+.create-ticket-modal-overlay .file-name {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  word-break: break-all;
+}
+
+.create-ticket-modal-overlay .file-size {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+.create-ticket-modal-overlay .remove-file-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #fee2e2;
+  color: var(--color-error);
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.create-ticket-modal-overlay .remove-file-btn:hover {
+  background: #fecaca;
+  transform: scale(1.1);
+}
+
+.create-ticket-modal-overlay .remove-file-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Footer */
+.create-ticket-modal-overlay .create-ticket-modal-footer {
+  padding: 20px 28px;
+  border-top: 2px solid var(--color-bg-tertiary);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.create-ticket-modal-overlay .btn-cancel,
+.create-ticket-modal-overlay .btn-submit {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.create-ticket-modal-overlay .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+}
+
+.create-ticket-modal-overlay .btn-cancel:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.create-ticket-modal-overlay .btn-submit {
+  background: var(--color-accent-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.create-ticket-modal-overlay .btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.create-ticket-modal-overlay .btn-submit:disabled,
+.create-ticket-modal-overlay .btn-cancel:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.create-ticket-modal-overlay .spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .create-ticket-modal-overlay .create-ticket-modal-content {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .create-ticket-modal-overlay .create-ticket-modal-header,
+  .create-ticket-modal-overlay .create-ticket-modal-body,
+  .create-ticket-modal-overlay .create-ticket-modal-footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .create-ticket-modal-overlay .create-ticket-modal-content,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-modal-content {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .create-ticket-modal-overlay .create-ticket-modal-header,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-modal-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .create-ticket-modal-header h2,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-modal-header h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .create-ticket-subtitle,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .create-ticket-modal-overlay .create-ticket-modal-close,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-modal-close {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-ticket-modal-overlay .create-ticket-modal-close:hover,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-modal-close:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .form-label,
+[data-theme="dark"] .create-ticket-modal-overlay .form-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-ticket-modal-overlay .form-input,
+.dark-theme .create-ticket-modal-overlay .form-textarea,
+[data-theme="dark"] .create-ticket-modal-overlay .form-input,
+[data-theme="dark"] .create-ticket-modal-overlay .form-textarea {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .form-input:focus,
+.dark-theme .create-ticket-modal-overlay .form-textarea:focus,
+[data-theme="dark"] .create-ticket-modal-overlay .form-input:focus,
+[data-theme="dark"] .create-ticket-modal-overlay .form-textarea:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .create-ticket-modal-overlay .form-input:disabled,
+.dark-theme .create-ticket-modal-overlay .form-textarea:disabled,
+[data-theme="dark"] .create-ticket-modal-overlay .form-input:disabled,
+[data-theme="dark"] .create-ticket-modal-overlay .form-textarea:disabled {
+  background: var(--color-bg-primary);
+  opacity: 0.5;
+}
+
+/* File Upload */
+.dark-theme .create-ticket-modal-overlay .file-upload-label,
+[data-theme="dark"] .create-ticket-modal-overlay .file-upload-label {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .file-upload-label:hover,
+[data-theme="dark"] .create-ticket-modal-overlay .file-upload-label:hover {
+  background: var(--color-bg-hover);
+}
+
+.dark-theme .create-ticket-modal-overlay .file-preview,
+[data-theme="dark"] .create-ticket-modal-overlay .file-preview {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .preview-image,
+[data-theme="dark"] .create-ticket-modal-overlay .preview-image {
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .file-icon,
+[data-theme="dark"] .create-ticket-modal-overlay .file-icon {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .file-name,
+[data-theme="dark"] .create-ticket-modal-overlay .file-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .remove-file-btn,
+[data-theme="dark"] .create-ticket-modal-overlay .remove-file-btn {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* Footer */
+.dark-theme .create-ticket-modal-overlay .create-ticket-modal-footer,
+[data-theme="dark"] .create-ticket-modal-overlay .create-ticket-modal-footer {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .create-ticket-modal-overlay .btn-cancel,
+[data-theme="dark"] .create-ticket-modal-overlay .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-ticket-modal-overlay .btn-cancel:hover,
+[data-theme="dark"] .create-ticket-modal-overlay .btn-cancel:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}

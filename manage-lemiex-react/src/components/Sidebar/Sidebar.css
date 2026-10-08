@@ -1,0 +1,1286 @@
+/* Sidebar: dán sát mép, cao hết màn hình.
+   Kiểu thẻ nổi bo góc trước đây ăn 16px lề trái + 20px lề trên + 32px khoảng
+   hở — tổng 292px chiều ngang cho một thanh điều hướng, quá nhiều với app chủ
+   yếu là bảng dữ liệu. Dán sát mép trả chỗ đó về cho vùng làm việc; bỏ luôn
+   hiệu ứng kính mờ (tốn GPU mỗi lần cuộn, và không hợp nền phẳng). */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: 240px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid var(--color-border-primary);
+  box-shadow: none;
+  will-change: width;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* Custom Scrollbar */
+.sidebar::-webkit-scrollbar {
+  width: 0;
+  display: none;
+}
+
+.sidebar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Header */
+.sidebar-header {
+  padding: 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sidebar-logo {
+  width: 150px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  transition: opacity 0.2s ease;
+}
+
+.sidebar-toggle-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: var(--color-bg-tertiary);
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--color-bg-active);
+  color: var(--color-text-primary);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* User Profile */
+.sidebar-profile-wrapper {
+  position: relative;
+  padding: 0 10px 8px;
+  overflow: visible;
+}
+
+.sidebar-profile {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  background: var(--color-bg-primary);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-primary);
+}
+
+.sidebar-profile:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.profile-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--color-accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.profile-avatar svg {
+  color: var(--color-bg-secondary);
+}
+
+.profile-avatar .avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Vai trò và số dư chung một dòng, ngăn nhau bằng một dấu chấm mảnh */
+.profile-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profile-role {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-meta::before {
+  content: none;
+}
+
+.profile-balance {
+  margin-left: auto;
+  padding-left: 8px;
+  border-left: 1px solid var(--color-border-primary);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Profile Dropdown - rendered via Portal */
+/* top/left do JS tính từ vị trí thật của thẻ hồ sơ — không cắm cứng ở đây,
+   vì bề rộng sidebar đổi được (240px / 64px khi thu gọn).
+   Nền dùng token: bản cũ để rgba(255,255,255,.95) + blur nên ở dark mode ra
+   một mảng trắng đục. */
+.profile-dropdown {
+  position: fixed;
+  width: 240px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 99999;
+  animation: dropdownSlideIn 0.14s ease-out;
+  overflow: hidden;
+}
+
+@keyframes dropdownSlideIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.profile-dropdown-header {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.dropdown-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.dropdown-avatar svg {
+  color: var(--color-bg-secondary);
+}
+
+.dropdown-avatar .avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dropdown-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-name {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-role {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background: var(--color-accent-light);
+}
+
+.profile-dropdown-menu {
+  padding: 10px;
+}
+
+.profile-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: transparent;
+  border: none;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  border-radius: 8px;
+  margin: 2px 0;
+}
+
+.profile-dropdown-item:hover {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+}
+
+.dropdown-item-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.profile-dropdown-item:hover .dropdown-item-icon {
+  color: var(--color-accent-primary);
+}
+
+/* Balance Card */
+
+.add-fund-btn {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.add-fund-btn:hover {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+}
+
+/* QR Scanner Search */
+.sidebar-qr-search {
+  /* Cùng lề với hàng hồ sơ và hàng công tắc — trước đây 16px nên khối này
+     thụt vào trong 6px mỗi bên, nhìn như bị lõm. */
+  padding: 0 10px 8px;
+}
+
+.qr-search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+/* Order ID Input */
+.order-id-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.order-id-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  background: var(--color-bg-secondary);
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.order-id-input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.order-id-input:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+  background: var(--color-bg-secondary);
+}
+
+.order-id-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: var(--color-accent-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.order-id-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.order-id-btn:active {
+  transform: scale(0.95);
+}
+
+.order-id-btn svg {
+  color: var(--color-bg-secondary);
+}
+
+/* QR Scan Button */
+.qr-scan-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: var(--color-accent-light);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border-primary);
+}
+
+.qr-scan-btn:hover {
+  background: var(--color-accent-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: transparent;
+}
+
+.qr-scan-btn:hover svg {
+  color: var(--color-bg-secondary);
+}
+
+.qr-scan-btn:active {
+  transform: scale(0.95);
+}
+
+.qr-scan-btn svg {
+  color: var(--color-accent-primary);
+  transition: color 0.2s ease;
+}
+
+/* Order ID Input */
+.order-id-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.order-id-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  background: var(--color-bg-secondary);
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.order-id-input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.order-id-input:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+  background: var(--color-bg-secondary);
+}
+
+.order-id-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: var(--color-accent-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.order-id-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.order-id-btn:active {
+  transform: scale(0.95);
+}
+
+.order-id-btn svg {
+  color: var(--color-bg-secondary);
+}
+
+.qr-camera-icon {
+  border-radius: 8px;
+  background: var(--color-accent-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-camera-icon svg {
+  color: var(--color-accent-primary);
+}
+
+/* QR Scanner Modal Overlay */
+.qr-scanner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  animation: overlayFadeIn 0.2s ease;
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.qr-scanner-modal {
+  width: 90%;
+  max-width: 400px;
+  background: var(--color-bg-secondary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  animation: modalSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.qr-scanner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: var(--color-accent-light);
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.qr-scanner-header span {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  }
+
+.qr-close-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-accent-light);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.qr-close-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.qr-close-btn svg {
+  color: var(--color-accent-primary);
+}
+
+.qr-close-btn:hover svg {
+  color: var(--color-error);
+}
+
+#sidebar-qr-reader {
+  width: 100%;
+  min-height: 300px;
+  background: #1e293b;
+}
+
+#sidebar-qr-reader video {
+  border-radius: 0;
+}
+
+.qr-scanner-error {
+  padding: 16px 24px;
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Collapsed state for QR Search */
+.sidebar.collapsed .sidebar-qr-search {
+  padding: 0 12px 12px;
+}
+
+.sidebar.collapsed .qr-search-row {
+  justify-content: center;
+}
+
+.sidebar.collapsed .order-id-form {
+  display: none !important;
+}
+
+.sidebar.collapsed .qr-scan-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+/* Navigation */
+.sidebar-nav {
+  padding: 4px 0 12px 0;
+}
+
+.nav-item-wrapper {
+  margin-bottom: 4px;
+  position: relative;
+  padding: 0 16px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.nav-item:hover {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+  border-color: var(--color-border-primary);
+}
+
+/* Mục đang chọn: nền nhạt + chữ màu nhấn, không phải khối màu đặc.
+   Sidebar luôn hiển thị nên một khối màu bão hoà ở đây sẽ kéo mắt suốt phiên
+   làm việc, trong khi thứ cần chú ý nằm ở bảng dữ liệu bên phải. */
+.nav-item.active,
+.nav-item.expanded {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-primary);
+  font-weight: 600;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.nav-item.active:hover,
+.nav-item.expanded:hover {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.nav-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.nav-label {
+  flex: 1;
+}
+
+.nav-arrow {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0.6;
+}
+
+.nav-arrow.rotated {
+  transform: rotate(180deg);
+}
+
+.nav-item.active .nav-arrow,
+.nav-item.expanded .nav-arrow {
+  opacity: 1;
+}
+
+/* Submenu - Expanded State */
+.submenu {
+  margin: 6px 0 6px 14px;
+  padding: 6px 0 6px 13px;
+  border-left: 2px solid var(--color-border-primary);
+  animation: submenuSlide 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes submenuSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  margin: 2px 0;
+  position: relative;
+}
+
+.submenu-item::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-light);
+  transition: all 0.2s ease;
+}
+
+.submenu-item:hover {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+}
+
+.submenu-item:hover::before {
+  background: var(--color-accent-primary);
+  transform: translateY(-50%) scale(1.2);
+}
+
+.submenu-item.active {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+  font-weight: 600;
+}
+
+.submenu-item.active::before {
+  background: var(--color-accent-primary);
+  transform: translateY(-50%) scale(1.3);
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.12);
+}
+
+/* ==================== COLLAPSED STATE ==================== */
+.sidebar.collapsed {
+  width: 64px;
+  border-radius: 0;
+  /* Force GPU acceleration for smooth animation */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.sidebar.collapsed .sidebar-header {
+  padding: 16px;
+  justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-logo {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-toggle-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+/* Hide text elements */
+/* Ẩn phần chữ khi thu gọn. Số dư nay nằm trong .profile-info nên ẩn theo,
+   không cần dòng riêng cho nó nữa. */
+.sidebar.collapsed .profile-info,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .add-fund-btn,
+.sidebar.collapsed .nav-arrow {
+  display: none !important;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* Profile collapsed */
+.sidebar.collapsed .sidebar-profile-wrapper {
+  padding: 0 12px 12px;
+}
+
+.sidebar.collapsed .sidebar-profile {
+  justify-content: center;
+  padding: 12px;
+  border-radius: 10px;
+  gap: 0;
+}
+
+.sidebar.collapsed .profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  margin: 0 auto;
+}
+
+/* Balance collapsed */
+
+/* Navigation collapsed */
+.sidebar.collapsed .sidebar-nav {
+  padding: 8px 12px 16px;
+}
+
+.sidebar.collapsed .nav-item-wrapper {
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 14px;
+  border-radius: 10px;
+  width: 52px;
+  height: 52px;
+  gap: 0;
+}
+
+.sidebar.collapsed .nav-item:hover {
+  transform: scale(1.08);
+  background: var(--color-accent-light);
+}
+
+.sidebar.collapsed .nav-item.active,
+.sidebar.collapsed .nav-item.expanded {
+  width: 52px;
+  height: 52px;
+}
+
+.sidebar.collapsed .nav-icon {
+  margin: 0;
+}
+
+/* Submenu Dropdown for Collapsed State - rendered via Portal */
+.submenu-dropdown {
+  position: fixed;
+  left: 72px;
+  min-width: 200px;
+  max-width: 260px;
+  background: var(--color-bg-secondary);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 10px;
+  border: 1px solid var(--color-border-primary);
+  box-shadow: var(--shadow-sm);
+  padding: 12px;
+  margin: 0;
+  border-left: none;
+  z-index: 99998;
+  max-height: 400px;
+  overflow-y: auto;
+  animation: submenuDropdownSlide 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(-50%);
+}
+
+@keyframes submenuDropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.submenu-dropdown::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 8px solid transparent;
+  border-right-color: var(--color-bg-secondary);
+}
+
+.submenu-dropdown::-webkit-scrollbar {
+  width: 0;
+  display: none;
+}
+
+.submenu-title {
+  padding: 10px 14px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-accent-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-border-primary);
+  margin-bottom: 8px;
+  background: var(--color-accent-light);
+  border-radius: 8px 8px 0 0;
+  margin: -12px -12px 8px -12px;
+  padding: 14px 16px;
+}
+
+.submenu-dropdown .submenu-item {
+  padding: 12px 16px;
+  margin: 4px 0;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #475569;
+  transition: all 0.2s ease;
+}
+
+.submenu-dropdown .submenu-item:hover {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+  transform: translateX(4px);
+}
+
+.submenu-dropdown .submenu-item.active {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-primary);
+  font-weight: 600;
+}
+
+.submenu-dropdown .submenu-item::before {
+  display: none;
+}
+
+/* Tooltip - rendered via Portal */
+.menu-tooltip {
+  position: fixed;
+  left: 72px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  color: white;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 99999;
+  pointer-events: none;
+  box-shadow: var(--shadow-sm);
+  animation: tooltipFadeIn 0.15s ease-out;
+  transform: translateY(-50%);
+}
+
+.menu-tooltip::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: #1e293b;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none !important;
+  }
+}
+
+/* ==================== PERFORMANCE OPTIMIZATIONS ==================== */
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+
+  .sidebar,
+  .admin-content,
+  .nav-item,
+  .sidebar-toggle-btn,
+  .sidebar-profile {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Force hardware acceleration for smooth animations */
+.sidebar,
+.admin-content,
+.nav-item,
+.sidebar-toggle-btn {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+}
+
+/* Optimize text rendering during animation */
+.sidebar.collapsed * {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==================== THEME TOGGLE ==================== */
+
+/* ==================== DARK MODE OVERRIDES ==================== */
+.dark-theme .sidebar,
+[data-theme="dark"] .sidebar {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .sidebar-profile,
+[data-theme="dark"] .sidebar-profile {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .sidebar-profile:hover,
+[data-theme="dark"] .sidebar-profile:hover {
+  background: linear-gradient(135deg, var(--color-accent-primary) 0%, var(--color-accent-light) 100%);
+}
+
+.dark-theme .profile-name,
+[data-theme="dark"] .profile-name {
+  color: var(--color-text-primary);
+}
+
+
+.dark-theme .profile-dropdown-header,
+[data-theme="dark"] .profile-dropdown-header {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+}
+
+.dark-theme .dropdown-name,
+[data-theme="dark"] .dropdown-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .profile-dropdown-item,
+[data-theme="dark"] .profile-dropdown-item {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .profile-dropdown-item:hover,
+[data-theme="dark"] .profile-dropdown-item:hover {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .order-id-input,
+[data-theme="dark"] .order-id-input {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .order-id-input::placeholder,
+[data-theme="dark"] .order-id-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .order-id-input:focus,
+[data-theme="dark"] .order-id-input:focus {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .qr-scan-btn,
+[data-theme="dark"] .qr-scan-btn {
+  background: linear-gradient(135deg, var(--color-accent-primary) 0%, var(--color-accent-light) 100%);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .qr-scan-btn svg,
+[data-theme="dark"] .qr-scan-btn svg {
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .nav-item,
+[data-theme="dark"] .nav-item {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .nav-item:hover,
+[data-theme="dark"] .nav-item:hover {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+  color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .submenu,
+[data-theme="dark"] .submenu {
+  border-left-color: var(--color-accent-primary);
+}
+
+.dark-theme .submenu-item,
+[data-theme="dark"] .submenu-item {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .submenu-item:hover,
+[data-theme="dark"] .submenu-item:hover {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .qr-scanner-modal,
+[data-theme="dark"] .qr-scanner-modal {
+  background: var(--color-bg-secondary);
+}
+
+.dark-theme .qr-scanner-header,
+[data-theme="dark"] .qr-scanner-header {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .submenu-dropdown,
+[data-theme="dark"] .submenu-dropdown {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .submenu-dropdown .submenu-title,
+[data-theme="dark"] .submenu-dropdown .submenu-title {
+  color: var(--color-text-secondary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .submenu-dropdown .submenu-item,
+[data-theme="dark"] .submenu-dropdown .submenu-item {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .submenu-dropdown .submenu-item:hover,
+[data-theme="dark"] .submenu-dropdown .submenu-item:hover {
+  background: linear-gradient(135deg, var(--color-accent-light) 0%, var(--color-accent-light) 100%);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .menu-tooltip,
+[data-theme="dark"] .menu-tooltip {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Language Switcher */
+
+/* Collapsed state for Language Switcher */
+/* .sidebar.collapsed .sidebar-language-toggle {
+  padding: 8px 12px 0;
+} */
+
+/* Dark mode for Language Switcher */
+
+/* ==================== HAI CÔNG TẮC CHUNG MỘT HÀNG ====================
+ * Trước đây "Chế độ tối" và "Tiếng Việt" mỗi cái chiếm trọn chiều ngang cho
+ * đúng một việc bật/tắt. Gộp lại tiết kiệm ~44px chiều cao ở vùng chân
+ * sidebar — chỗ đó vốn đã chật vì còn danh sách menu bên dưới.
+ * Ngôn ngữ rút còn mã hai chữ (VI/EN): tên đầy đủ không thêm thông tin gì,
+ * người dùng đang nhìn chính giao diện ngôn ngữ đó.
+ */
+.sidebar-toggles {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+
+.side-toggle {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.side-toggle:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.side-toggle-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nút ngôn ngữ chỉ chứa mã hai chữ nên không cần rộng bằng nút chế độ tối */
+.sidebar-toggles .language-toggle-btn {
+  flex: 0 0 auto;
+  min-width: 58px;
+}
+
+/* Thu gọn: xếp dọc, bỏ chữ, chỉ còn icon */
+.sidebar.collapsed .sidebar-toggles {
+  flex-direction: column;
+  /* cùng lề với hai khối trên khi thu gọn */
+  padding: 0 12px 12px;
+}
+
+.sidebar.collapsed .side-toggle {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+.sidebar.collapsed .side-toggle-label {
+  display: none;
+}
+
+/* Nút chế độ tối khi bị khoá: vẫn hiện để người dùng biết tính năng tồn tại,
+   nhưng mờ đi và con trỏ báo không bấm được — giấu hẳn thì họ tưởng mất, để
+   bấm được mà không đổi gì thì họ tưởng hỏng. */
+.sidebar .side-toggle.bi-khoa {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.sidebar .side-toggle.bi-khoa:hover {
+    background: inherit;
+    color: inherit;
+}

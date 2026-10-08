@@ -1,0 +1,1274 @@
+/* Khung ngoài do .page-container lo (đệm, bề rộng). Ở đây chỉ giữ lại phần
+   riêng của màn — trước đây khối này tự đặt padding 24px và một nền gradient,
+   nên trang bị đệm hai lần và nền lệch tông với các màn khác. */
+.orders-page {
+  max-width: 100%;
+  margin: 0;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* PageHeader component handles the header styling */
+.orders-page .page-subtitle {
+  font-size: 16px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+  font-weight: 500;
+}
+
+.orders-page .page-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.orders-page .page-content {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.orders-page .page-header-wrapper,
+.orders-page .order-filters,
+.orders-page .data-table-wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Loading */
+.orders-page .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 16px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.orders-page .loading-container p {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+/* Filter Loading (small indicator) */
+.orders-page .filter-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  color: var(--color-accent-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.orders-page .spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border-primary);
+  border-top-color: var(--color-accent-primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Orders Grid */
+.orders-page .orders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+/* Empty State */
+.orders-page .empty-state {
+  text-align: center;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 60px 20px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.orders-page .empty-state-icon {
+  margin-bottom: 16px;
+}
+
+.orders-page .empty-state h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.orders-page .empty-state p {
+  font-size: 16px;
+  color: var(--color-text-tertiary);
+  margin: 0 0 24px 0;
+}
+
+/* Pagination *//* Header Actions */
+.orders-page .header-actions-order {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* View Toggle */
+.orders-page .view-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--color-bg-tertiary);
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.orders-page .view-toggle-btn {
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-tertiary);
+}
+
+.orders-page .view-toggle-btn:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.orders-page .view-toggle-btn.active {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-accent-secondary);
+}
+
+.orders-page .btn,
+.orders-portal .btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.orders-page .btn:disabled,
+.orders-portal .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.orders-page .btn-primary,
+.orders-portal .btn-primary {
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+}
+
+.orders-page .btn-primary:hover:not(:disabled),
+.orders-portal .btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.orders-page .btn-primary:active:not(:disabled),
+.orders-portal .btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.orders-page .btn-secondary,
+.orders-portal .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.orders-page .btn-secondary:hover:not(:disabled),
+.orders-portal .btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-primary);
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+}
+
+.orders-page .btn-sm,
+.orders-portal .btn-sm {
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.orders-page .btn-icon,
+.orders-portal .btn-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orders-page .spinning {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Alert */
+.orders-page .alert {
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.orders-page .alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.orders-page .alert-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* ========================================
+   RESPONSIVE - OPTIMIZED FOR ALL DEVICES
+   ======================================== */
+
+/* Tablet Large (≤1400px) */
+@media (max-width: 1400px) {
+  .orders-page .orders-grid {
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 18px;
+  }
+}
+
+/* Tablet (≤1024px) */
+@media (max-width: 1024px) {
+  .orders-page {
+    padding: 0;
+  }
+
+  .orders-page .page-header {
+    padding: 20px;
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .orders-page .page-subtitle {
+    font-size: 14px;
+  }
+
+  .orders-page .orders-grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .orders-page .header-actions-order {
+    width: 100%;
+    flex-wrap: wrap;
+  }}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .orders-page {
+    padding: 0;
+    padding-bottom: 100px;
+    /* Space for mobile bottom nav */
+  }
+
+  .orders-page .page-header {
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .orders-page .page-subtitle {
+    font-size: 13px;
+  }
+
+  .orders-page .orders-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .orders-page .header-actions-order {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .orders-page .header-actions-order .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .orders-page .view-toggle {
+    width: 100%;
+    justify-content: center;
+  }
+  .orders-page .btn,
+.orders-portal .btn {
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+
+  .orders-page .btn-sm,
+.orders-portal .btn-sm {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .orders-page .loading-container {
+    padding: 40px 16px;
+    min-height: 300px;
+  }
+
+  .orders-page .empty-state {
+    padding: 40px 16px;
+    min-height: 300px;
+  }
+
+
+  .orders-page .empty-state h2 {
+    font-size: 20px;
+  }
+
+  .orders-page .empty-state p {
+    font-size: 14px;
+  }
+}
+
+/* Small Mobile (≤480px) */
+@media (max-width: 480px) {
+  .orders-page {
+    padding: 0;
+    padding-bottom: 100px;
+  }
+
+  .orders-page .page-header {
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .orders-page .page-subtitle {
+    font-size: 12px;
+  }
+
+  .orders-page .orders-grid {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .orders-page .btn,
+.orders-portal .btn {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  .orders-page .view-toggle-btn {
+    padding: 6px 10px;
+  }
+
+  .orders-page .alert {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .orders-page .loading-container {
+    min-height: 250px;
+  }
+
+  .orders-page .empty-state {
+    min-height: 250px;
+  }
+
+
+  .orders-page .empty-state h2 {
+    font-size: 18px;
+  }
+
+  .orders-page .empty-state p {
+    font-size: 13px;
+  }
+}
+
+/* Extra Small Mobile (≤360px) */
+@media (max-width: 360px) {
+  .orders-page {
+    padding: 0;
+    padding-bottom: 100px;
+  }
+
+  .orders-page .page-header {
+    padding: 12px;
+  }}
+
+/* ========================================
+   OPTIMIZED ORDERS GRID - Performance First
+   ======================================== */
+.orders-page .orders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 0;
+  list-style: none;
+  /* Performance optimizations */
+  contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: 0 500px;
+}
+
+/* Ensure consistent card heights */
+.orders-page .orders-grid .order-card {
+  height: fit-content;
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Smooth loading states */
+.orders-page .orders-grid.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Prevent layout shifts during loading */
+.orders-page .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 16px;
+}
+
+.orders-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 16px;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+/* ========================================
+   ADDITIONAL RESPONSIVE BREAKPOINTS
+   ======================================== */
+
+/* Large Desktop (≥1600px) */
+@media (min-width: 1600px) {
+  .orders-page .orders-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Desktop (1200px - 1599px) */
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .orders-page .orders-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+
+/* Tablet Landscape (768px - 1199px) */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .orders-page .orders-grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Mobile (≤767px) - Single column */
+@media (max-width: 767px) {
+  .orders-page .orders-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* ========================================
+   PERFORMANCE OPTIMIZATIONS
+   ======================================== */
+
+/* Disable animations for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+
+  .orders-page .orders-grid,
+.orders-page .orders-grid .order-card,
+.orders-page .btn,
+.orders-portal .btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Touch devices optimization */
+@media (hover: none) and (pointer: coarse) {
+
+  .orders-page .btn:hover,
+.orders-portal .btn:hover,
+.orders-page .view-toggle-btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .orders-page .order-card {
+    border-width: 2px;
+  }
+
+  .orders-page .btn,
+.orders-portal .btn {
+    border: 2px solid currentColor;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .orders-page,
+[data-theme="dark"] .orders-page {
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+}
+
+/* PageHeader dark mode handled by component */
+
+.dark-theme .orders-page .page-subtitle,
+[data-theme="dark"] .orders-page .page-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .orders-page .loading-container,
+[data-theme="dark"] .orders-page .loading-container {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .orders-page .loading-container p,
+[data-theme="dark"] .orders-page .loading-container p {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .orders-page .filter-loading,
+[data-theme="dark"] .orders-page .filter-loading {
+  background: var(--color-bg-secondary);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .orders-page .spinner-small,
+[data-theme="dark"] .orders-page .spinner-small {
+  border-color: var(--color-border-primary);
+  border-top-color: var(--color-accent-primary);
+}
+
+.dark-theme .orders-page .empty-state,
+[data-theme="dark"] .orders-page .empty-state {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .orders-page .empty-state h2,
+[data-theme="dark"] .orders-page .empty-state h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .orders-page .empty-state p,
+[data-theme="dark"] .orders-page .empty-state p {
+  color: var(--color-text-tertiary);
+}
+/* Modal Styling */
+.orders-portal.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  /* Ensure it's above everything */
+}
+
+.orders-portal .modal-content {
+  background: var(--color-bg-secondary);
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  width: 90%;
+  max-width: 500px;
+  margin: 0 16px;
+  position: relative;
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.orders-portal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.orders-portal .modal-header h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.orders-portal .close-btn {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.orders-portal .close-btn:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+/* Dark theme modal */
+.dark-theme .orders-portal .modal-content,
+[data-theme="dark"] .orders-portal .modal-content {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-modal);
+}
+
+.dark-theme .orders-portal .modal-header h3,
+[data-theme="dark"] .orders-portal .modal-header h3 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .orders-portal .close-btn,
+[data-theme="dark"] .orders-portal .close-btn {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .orders-portal .close-btn:hover,
+[data-theme="dark"] .orders-portal .close-btn:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+
+.dark-theme .orders-page .view-toggle,
+[data-theme="dark"] .orders-page .view-toggle {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .orders-page .view-toggle-btn,
+[data-theme="dark"] .orders-page .view-toggle-btn {
+  background: transparent;
+}
+
+.dark-theme .orders-page .view-toggle-btn,
+[data-theme="dark"] .orders-page .view-toggle-btn {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .orders-page .view-toggle-btn:hover,
+[data-theme="dark"] .orders-page .view-toggle-btn:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .orders-page .view-toggle-btn.active,
+[data-theme="dark"] .orders-page .view-toggle-btn.active {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .orders-page .view-toggle-btn.active svg,
+[data-theme="dark"] .orders-page .view-toggle-btn.active svg {
+  stroke: var(--color-accent-primary);
+}
+
+.dark-theme .orders-page .btn-secondary,
+.dark-theme .orders-portal .btn-secondary,
+[data-theme="dark"] .orders-page .btn-secondary,
+[data-theme="dark"] .orders-portal .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .orders-page .btn-secondary:hover:not(:disabled),
+.dark-theme .orders-portal .btn-secondary:hover:not(:disabled),
+[data-theme="dark"] .orders-page .btn-secondary:hover:not(:disabled),
+[data-theme="dark"] .orders-portal .btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .orders-page .alert-error,
+[data-theme="dark"] .orders-page .alert-error {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* Order table specific styles */
+.dark-theme .orders-page .data-table td,
+[data-theme="dark"] .orders-page .data-table td {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .orders-page .data-table tbody tr:hover td,
+[data-theme="dark"] .orders-page .data-table tbody tr:hover td {
+  color: var(--color-text-primary);
+}
+
+/* Order ID column - make it stand out */
+.dark-theme .orders-page .data-table td:first-child,
+[data-theme="dark"] .orders-page .data-table td:first-child {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* Status badges in table */
+.dark-theme .orders-page .data-table .status-badge,
+[data-theme="dark"] .orders-page .data-table .status-badge {
+  opacity: 0.9;
+}
+
+/* ========================================
+   CATEGORY TABS (Embroidery / Print)
+   ======================================== */
+.orders-page .category-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 0;
+  padding: 3px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  width: fit-content;
+}
+
+.orders-page .category-tab {
+  padding: 5px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.orders-page .category-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.orders-page .category-tab.active {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive Category Tabs */
+@media (max-width: 768px) {
+  .orders-page .category-tabs {
+    padding: 3px;
+  }
+
+  .orders-page .category-tab {
+    padding: 5px 12px;
+    font-size: 12.5px;
+  }
+}
+
+/* Tab đã dùng token màu nên tự đổi theo dark mode — không cần override riêng */
+
+/* Copy Tracking Floating Button */
+.copy-tracking-floating {
+  position: fixed;
+  bottom: 30px;
+  left: calc(50% + 110px);
+  z-index: 99997;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: copyTrackingSlideUp 0.3s ease-out;
+}
+
+/* Duplicate button — sits next to Copy Tracking,
+only when exactly 1 order is selected */
+.duplicate-order-btn {
+  background: var(--color-accent-primary) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.duplicate-order-btn:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.duplicate-order-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@keyframes copyTrackingSlideUp {
+  from {
+    transform: translateY(100px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.copy-tracking-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--color-success) 0%, var(--color-success) 100%);
+  color: white !important;
+  border: none !important;
+  border-radius: 50px;
+  box-shadow: var(--shadow-sm);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.copy-tracking-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.copy-tracking-btn svg {
+  stroke: white;
+}
+
+@media (max-width: 768px) {
+  .copy-tracking-floating {
+    left: calc(50% + 80px);
+    bottom: 20px;
+  }
+
+  .copy-tracking-btn {
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .copy-tracking-floating {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 80px;
+  }
+}
+
+/* Order Summary Bar - matches pagination container style */
+.orders-page .order-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+  padding: 16px 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border: 2px solid var(--color-bg-tertiary);
+}
+
+.orders-page .order-summary-bar .summary-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orders-page .order-summary-bar .summary-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+.orders-page .order-summary-bar .summary-value {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.orders-page .summary-item-all .summary-value {
+  color: var(--color-info);
+  background: #eff6ff;
+}
+
+.orders-page .summary-item-page .summary-value {
+  color: var(--color-accent-secondary);
+  background: #f5f3ff;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .orders-page .order-summary-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .orders-page .order-summary-bar .summary-item {
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-bg-tertiary);
+  }
+
+  .orders-page .order-summary-bar .summary-item:last-child {
+    border-bottom: none;
+  }
+
+  .orders-page .order-summary-bar .summary-label {
+    font-size: 13px;
+  }
+
+  .orders-page .order-summary-bar .summary-value {
+    font-size: 15px;
+    padding: 5px 12px;
+  }
+}
+
+/* Dark theme */
+.dark-theme .orders-page .order-summary-bar,
+[data-theme="dark"] .orders-page .order-summary-bar {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .orders-page .order-summary-bar .summary-label,
+[data-theme="dark"] .orders-page .order-summary-bar .summary-label {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .orders-page .summary-item-all .summary-value,
+[data-theme="dark"] .orders-page .summary-item-all .summary-value {
+  background: var(--color-accent-light);
+}
+
+.dark-theme .orders-page .summary-item-page .summary-value,
+[data-theme="dark"] .orders-page .summary-item-page .summary-value {
+  background: var(--color-accent-light);
+}
+
+.dark-theme .orders-page .order-summary-bar .summary-item,
+[data-theme="dark"] .orders-page .order-summary-bar .summary-item {
+  border-bottom-color: var(--color-border-light);
+}
+
+/* ==================== Ô GỘP TRONG BẢNG ====================
+   Bốn nhóm cột được gom lại để bảng ngắn bớt mà không mất thông tin nào:
+   mã đơn + ticket, người bán + ngày, ưu tiên + loại thêu, và ba cột tiền. */
+
+.orders-page .order-id-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.orders-page .order-id-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.orders-page .order-id-ref,
+.orders-page .order-id-vars {
+  font-size: 11.5px;
+  color: var(--color-text-tertiary);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orders-page .ticket-chip {
+  border: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--status-info-bg);
+  color: var(--status-info-ink);
+  cursor: pointer;
+}
+
+.orders-page .ticket-chip:hover {
+  text-decoration: underline;
+}
+
+.orders-page .ticket-empty {
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+}
+
+.orders-page .seller-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.orders-page .seller-name {
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.orders-page .seller-date {
+  font-size: 11.5px;
+  color: var(--color-text-tertiary);
+}
+
+/* Nhãn phân loại: viền mảnh, không tô nền màu — màu để dành cho trạng thái */
+.orders-page .attr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-secondary);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.orders-page .attr-chip-alert {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.orders-page .cost-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+.orders-page .cost-cell strong {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.orders-page .cost-cell span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+/* Trạng thái thanh toán — nằm cuối ô Chi phí (Staff thì đứng cột riêng) */
+.orders-page .pay-chip {
+  align-self: flex-end;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.orders-page .pay-chip.is-paid {
+  background: var(--status-success-bg);
+  color: var(--status-success-ink);
+}
+
+.orders-page .pay-chip.is-unpaid {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-ink);
+}
+
+/* Dòng thấp lại: bảng này thường có hàng chục đơn, mỗi dòng bớt 6px là
+   thêm được một đơn trong tầm mắt. */
+.orders-page .data-table td {
+  padding: 10px 14px;
+}
+
+.orders-page .data-table th {
+  padding: 10px 14px;
+}
+
+.orders-page .data-table th,
+.orders-page .data-table td {
+  max-width: 420px;
+}
+
+.orders-page .data-table td:nth-child(5) {
+  max-width: 380px;
+}
+
+/* ========================================
+   CỘT VẬN CHUYỂN + CỘT THAO TÁC
+   Trước đây toàn bộ phần này viết style inline ngay trong JSX (kể cả hiệu ứng
+   hover bằng onMouseOver), nên không đổi theo theme và không sửa tập trung
+   được. Chuyển hết về class dùng token.
+   ======================================== */
+.orders-page .ship-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Label và Convert nằm cạnh nhau như cũ, chỉ mã tracking đứng riêng một dòng */
+.orders-page .ship-links {
+  display: flex;
+  gap: 6px;
+}
+
+.orders-page .ship-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-primary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.orders-page .ship-chip-track {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.orders-page .ship-chip-track:hover {
+  background: var(--color-bg-active);
+  color: var(--color-text-primary);
+}
+
+.orders-page .ship-chip-link {
+  background: var(--color-accent-subtle);
+  border-color: color-mix(in srgb, var(--color-accent-primary) 30%, transparent);
+  color: var(--color-accent-primary);
+}
+
+.orders-page .ship-chip-link:hover {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+}
+
+/* Nút thao tác xếp dọc, bề rộng cố định — trước đây xếp ngang tự xuống dòng
+   nên cột phải rộng 280px và số nút mỗi dòng lại khác nhau tuỳ quyền, nhìn
+   rất so le. */
+.orders-page .table-actions-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 88px;
+  margin: 0 auto;
+}
+
+.orders-page .table-actions-stack .table-btn {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Trả tiền là hành động chính duy nhất trong cột -> chỉ nút này có màu đặc */
+/* Pay dung mau tien (success) chu khong phai mau nhan chung: no la hanh dong
+   tru tien, phai tach khoi cac nut dieu huong. */
+.orders-page .table-btn-pay {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #fff;
+}
+
+.orders-page .table-btn-pay:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.orders-page .table-btn-pay:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

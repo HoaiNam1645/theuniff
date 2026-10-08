@@ -1,0 +1,917 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.order-form-page {
+  max-width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.order-form-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.order-form-page .page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 4px 0;
+}
+
+.order-form-page .page-subtitle {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+.order-form-page .order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Alert Messages */
+.order-form-page .alert {
+  padding: 16px 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.order-form-page .alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.order-form-page .alert-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.order-form-page .alert-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* Form Sections */
+.order-form-page .form-section {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  padding: 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border-primary);
+}
+
+.order-form-page .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--color-bg-tertiary);
+}
+
+.order-form-page .section-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-form-page .section-badge {
+  background: linear-gradient(135deg, var(--color-info) 0%, #2563eb 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Form Grid */
+.order-form-page .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+@media (min-width: 1200px) {
+  .order-form-page .form-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.order-form-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-form-page .form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.order-form-page .form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.order-form-page .required {
+  color: var(--color-error);
+}
+
+.order-form-page .form-group input,
+.order-form-page .form-group select,
+.order-form-page .form-group textarea {
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.order-form-page .form-group input:focus,
+.order-form-page .form-group select:focus,
+.order-form-page .form-group textarea:focus {
+  outline: none;
+  border-color: var(--color-info);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.order-form-page .form-group input::placeholder,
+.order-form-page .form-group textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.order-form-page .form-group small {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+
+.order-form-page .form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Line Items */
+.order-form-page .line-item-card {
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-primary);
+  border-radius: 8px;
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.order-form-page .line-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.order-form-page .line-item-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* Info Box */
+.order-form-page .info-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.order-form-page .info-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.order-form-page .info-box strong {
+  color: #1e40af;
+}
+
+/* Buttons */
+.order-form-page .btn {
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.order-form-page .btn-sm {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.order-form-page .btn-lg {
+  padding: 12px 24px;
+  font-size: 14px;
+}
+
+.order-form-page .btn-primary {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.order-form-page .btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.order-form-page .btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.order-form-page .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border: 2px solid var(--color-border-primary);
+}
+
+.order-form-page .btn-secondary:hover {
+  background: var(--color-bg-primary);
+  border-color: var(--color-border-secondary);
+}
+
+.order-form-page .btn-danger {
+  background: var(--color-error);
+  color: white;
+}
+
+.order-form-page .btn-danger:hover {
+  background: var(--color-error);
+}
+
+/* Form Actions */
+.order-form-page .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 0;
+  padding: 5px 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Spinner */
+.order-form-page .spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.order-form-page .spinner-small {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-top-color: var(--color-info);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Loading Select */
+.order-form-page .loading-select {
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-primary);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  background: var(--color-bg-primary);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .page-container {
+    padding: 20px;
+  }
+
+  .order-form-page .form-section {
+    padding: 24px;
+  }
+
+  .order-form-page .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 12px;
+    padding-bottom: 100px;
+    border-radius: 0;
+  }
+
+  .order-form-page .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .order-form-page .page-title {
+    font-size: 20px;
+  }
+
+  .order-form-page .page-subtitle {
+    font-size: 13px;
+  }
+
+  .order-form-page .page-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .order-form-page .form-section {
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  .order-form-page .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .order-form-page .section-header h2 {
+    font-size: 16px;
+  }
+
+  .order-form-page .section-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+  }
+
+  .order-form-page .form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .order-form-page .form-group label {
+    font-size: 13px;
+  }
+
+  .order-form-page .form-group input,
+  .order-form-page .form-group select,
+  .order-form-page .form-group textarea {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .order-form-page .form-group small {
+    font-size: 11px;
+  }
+
+  .order-form-page .line-item-card {
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  .order-form-page .line-item-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .order-form-page .line-item-header h3 {
+    font-size: 15px;
+  }
+
+  .order-form-page .info-box {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .order-form-page .info-icon {
+    font-size: 16px;
+  }
+
+  .order-form-page .btn {
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+
+  .order-form-page .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .order-form-page .btn-lg {
+    padding: 12px 24px;
+    font-size: 14px;
+  }
+
+  .order-form-page .form-actions {
+    flex-direction: column-reverse;
+    gap: 10px;
+    padding-top: 16px;
+  }
+
+  .order-form-page .form-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-container {
+    padding: 8px;
+    padding-bottom: 100px;
+  }
+
+  .order-form-page .page-header {
+    padding: 12px;
+  }
+
+  .order-form-page .page-title {
+    font-size: 18px;
+  }
+
+  .order-form-page .page-subtitle {
+    font-size: 12px;
+  }
+
+  .order-form-page .form-section {
+    padding: 12px;
+  }
+
+  .order-form-page .section-header h2 {
+    font-size: 15px;
+  }
+
+  .order-form-page .form-group input,
+  .order-form-page .form-group select,
+  .order-form-page .form-group textarea {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .order-form-page .line-item-card {
+    padding: 12px;
+  }
+
+  .order-form-page .line-item-header h3 {
+    font-size: 14px;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .page-container,
+[data-theme="dark"] .page-container {
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+}
+
+.dark-theme .order-form-page .page-header,
+[data-theme="dark"] .order-form-page .page-header {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .order-form-page .page-subtitle,
+[data-theme="dark"] .order-form-page .page-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .order-form-page .alert-error,
+[data-theme="dark"] .order-form-page .alert-error {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.dark-theme .order-form-page .alert-success,
+[data-theme="dark"] .order-form-page .alert-success {
+  background: var(--color-success-light);
+  border-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.dark-theme .order-form-page .form-section,
+[data-theme="dark"] .order-form-page .form-section {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .order-form-page .section-header,
+[data-theme="dark"] .order-form-page .section-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .order-form-page .section-header h2,
+[data-theme="dark"] .order-form-page .section-header h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-form-page .form-group label,
+[data-theme="dark"] .order-form-page .form-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .order-form-page .form-group input,
+.dark-theme .order-form-page .form-group select,
+.dark-theme .order-form-page .form-group textarea,
+[data-theme="dark"] .order-form-page .form-group input,
+[data-theme="dark"] .order-form-page .form-group select,
+[data-theme="dark"] .order-form-page .form-group textarea {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-form-page .form-group input:focus,
+.dark-theme .order-form-page .form-group select:focus,
+.dark-theme .order-form-page .form-group textarea:focus,
+[data-theme="dark"] .order-form-page .form-group input:focus,
+[data-theme="dark"] .order-form-page .form-group select:focus,
+[data-theme="dark"] .order-form-page .form-group textarea:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .order-form-page .form-group input::placeholder,
+.dark-theme .order-form-page .form-group textarea::placeholder,
+[data-theme="dark"] .order-form-page .form-group input::placeholder,
+[data-theme="dark"] .order-form-page .form-group textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .order-form-page .form-group small,
+[data-theme="dark"] .order-form-page .form-group small {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .order-form-page .form-group select option,
+[data-theme="dark"] .order-form-page .form-group select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-form-page .line-item-card,
+[data-theme="dark"] .order-form-page .line-item-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: none;
+}
+
+.dark-theme .order-form-page .line-item-header h3,
+[data-theme="dark"] .order-form-page .line-item-header h3 {
+  color: var(--color-text-primary);
+}
+
+/* All labels inside line-item-card */
+.dark-theme .order-form-page .line-item-card label,
+[data-theme="dark"] .order-form-page .line-item-card label {
+  color: var(--color-text-secondary) !important;
+}
+
+/* All inputs inside line-item-card */
+.dark-theme .order-form-page .line-item-card input,
+.dark-theme .order-form-page .line-item-card select,
+.dark-theme .order-form-page .line-item-card textarea,
+[data-theme="dark"] .order-form-page .line-item-card input,
+[data-theme="dark"] .order-form-page .line-item-card select,
+[data-theme="dark"] .order-form-page .line-item-card textarea {
+  background: var(--color-bg-secondary) !important;
+  border-color: var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .order-form-page .line-item-card input::placeholder,
+.dark-theme .order-form-page .line-item-card textarea::placeholder,
+[data-theme="dark"] .order-form-page .line-item-card input::placeholder,
+[data-theme="dark"] .order-form-page .line-item-card textarea::placeholder {
+  color: var(--color-text-muted) !important;
+}
+
+/* Small helper text inside line-item-card */
+.dark-theme .order-form-page .line-item-card small,
+[data-theme="dark"] .order-form-page .line-item-card small {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Select options */
+.dark-theme .order-form-page .line-item-card select option,
+[data-theme="dark"] .order-form-page .line-item-card select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-form-page .info-box,
+[data-theme="dark"] .order-form-page .info-box {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .order-form-page .info-box strong,
+[data-theme="dark"] .order-form-page .info-box strong {
+  color: var(--color-info);
+}
+
+.dark-theme .order-form-page .btn-secondary,
+[data-theme="dark"] .order-form-page .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .order-form-page .btn-secondary:hover,
+[data-theme="dark"] .order-form-page .btn-secondary:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-secondary);
+}
+
+.dark-theme .order-form-page .form-actions,
+[data-theme="dark"] .order-form-page .form-actions {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .order-form-page .loading-select,
+[data-theme="dark"] .order-form-page .loading-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .order-form-page .spinner-small,
+[data-theme="dark"] .order-form-page .spinner-small {
+  border-color: var(--color-accent-primary);
+  border-top-color: var(--color-accent-primary);
+}
+
+/* Override inline styles in JSX */
+.dark-theme .order-form-page .form-group input[readonly],
+[data-theme="dark"] .order-form-page .form-group input[readonly] {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Design files box with inline white background */
+.dark-theme .order-form-page div[style*="background: white"],
+.dark-theme .order-form-page div[style*="background:white"],
+[data-theme="dark"] .order-form-page div[style*="background: white"],
+[data-theme="dark"] .order-form-page div[style*="background:white"] {
+  background: var(--color-bg-secondary) !important;
+  border-color: var(--color-border-primary) !important;
+}
+
+.dark-theme .order-form-page .line-item-card strong,
+[data-theme="dark"] .order-form-page .line-item-card strong {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-form-page .line-item-card h4,
+[data-theme="dark"] .order-form-page .line-item-card h4 {
+  color: var(--color-text-primary);
+}
+
+/* Design files section - override inline styles */
+.dark-theme .order-form-page .form-section div[style*="border: 1px solid var(--color-border-primary)"],
+[data-theme="dark"] .order-form-page .form-section div[style*="border: 1px solid var(--color-border-primary)"] {
+  border-color: var(--color-border-primary) !important;
+  background: var(--color-bg-secondary) !important;
+}
+
+/* Fix h4 with inline styles */
+.dark-theme .order-form-page h4[style*="font-weight"],
+[data-theme="dark"] .order-form-page h4[style*="font-weight"] {
+  color: var(--color-text-primary) !important;
+}
+
+/* Fix strong tags */
+.dark-theme .order-form-page .form-section strong,
+[data-theme="dark"] .order-form-page .form-section strong {
+  color: var(--color-text-primary);
+}
+
+/* Variant ID readonly input - dark mode */
+.dark-theme .order-form-page .line-item-card input[readonly],
+[data-theme="dark"] .order-form-page .line-item-card input[readonly] {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-tertiary) !important;
+  border-color: var(--color-border-primary) !important;
+}
+
+/* Variant ID readonly input with green background (when selected) */
+.dark-theme .order-form-page .form-group input[style*="#f0fdf4"],
+.dark-theme .order-form-page .form-group input[style*="#166534"],
+[data-theme="dark"] .order-form-page .form-group input[style*="#f0fdf4"],
+[data-theme="dark"] .order-form-page .form-group input[style*="#166534"] {
+  background: var(--color-success-light) !important;
+  color: var(--color-success) !important;
+}
+
+/* Gray background readonly inputs */
+.dark-theme .order-form-page .form-group input[style*="var(--color-bg-primary)"],
+.dark-theme .order-form-page .form-group input[style*="var(--color-text-tertiary)"],
+[data-theme="dark"] .order-form-page .form-group input[style*="var(--color-bg-primary)"],
+[data-theme="dark"] .order-form-page .form-group input[style*="var(--color-text-tertiary)"] {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-muted) !important;
+}
+
+/* Shipping service readonly input */
+.dark-theme .order-form-page .form-group input[style*="cursor: not-allowed"],
+[data-theme="dark"] .order-form-page .form-group input[style*="cursor: not-allowed"] {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Select with inline width style */
+.dark-theme .order-form-page .form-group select[style*="width: 100%"],
+[data-theme="dark"] .order-form-page .form-group select[style*="width: 100%"] {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* ==================== ORDER TYPE LABELS ==================== */
+.order-form-page .order-type-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 12px;
+}
+
+.order-form-page .order-type-label.tumbler {
+  background: linear-gradient(135deg, var(--color-success) 0%, var(--color-success) 100%);
+  color: white;
+}
+
+.order-form-page .order-type-label.tumbler.seller {
+  background: linear-gradient(135deg, var(--color-warning) 0%, #d97706 100%);
+}
+
+/* Tumbler Print File Row */
+.order-form-page .print-file-row.tumbler {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  padding: 16px;
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+.order-form-page .print-file-row.tumbler .form-group {
+  margin-bottom: 0;
+}
+
+.order-form-page .print-file-row.tumbler .form-group.flex-grow {
+  flex: 1;
+}
+
+/* Print Files Section */
+.order-form-page .print-files-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+.order-form-page .print-files-section h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 12px 0;
+}
+
+/* Dark mode for tumbler styles */
+.dark-theme .order-form-page .print-file-row.tumbler,
+[data-theme="dark"] .order-form-page .print-file-row.tumbler {
+  background: var(--color-success-light);
+  border-color: var(--color-success-light);
+}
+
+.dark-theme .order-form-page .print-files-section,
+[data-theme="dark"] .order-form-page .print-files-section {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .order-form-page .print-files-section h4,
+[data-theme="dark"] .order-form-page .print-files-section h4 {
+  color: var(--color-text-primary);
+}
+
+/* Header content layout */
+.order-form-page .header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.order-form-page .header-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-form-page .header-text h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.order-form-page .back-button {
+  background: none;
+  border: none;
+  color: var(--color-accent-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+
+.order-form-page .back-button:hover {
+  background: #eff6ff;
+}
+
+/* Dark mode for header */
+.dark-theme .order-form-page .header-text h1,
+[data-theme="dark"] .order-form-page .header-text h1 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-form-page .back-button,
+[data-theme="dark"] .order-form-page .back-button {
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .order-form-page .back-button:hover,
+[data-theme="dark"] .order-form-page .back-button:hover {
+  background: var(--color-accent-light);
+}

@@ -1,0 +1,391 @@
+/* Data Table Wrapper */
+.data-table-wrapper {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--color-border-primary);
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+}
+
+/* ===== Chỉ báo còn nội dung khi cuộn ngang =====
+   Hai vệt mờ ở mép trái/phải, chỉ hiện đúng phía còn cuộn được. Lớp
+   `cuon-duoc-*` do DataTable.jsx gắn theo scrollLeft thật.
+   z-index 11 để nằm trên đầu bảng (thead sticky ở z-index 10);
+   pointer-events none nên không cản việc bấm vào ô nào. */
+.data-table-wrapper::before,
+.data-table-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.data-table-wrapper::before {
+  left: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.13), rgb(0 0 0 / 0));
+}
+
+.data-table-wrapper::after {
+  right: 0;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.13), rgb(0 0 0 / 0));
+}
+
+.data-table-wrapper.cuon-duoc-trai::before,
+.data-table-wrapper.cuon-duoc-phai::after {
+  opacity: 1;
+}
+
+/* Data Table Container - Horizontal Scroll */
+.data-table-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+
+  /* Custom scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-secondary) var(--color-bg-primary);
+}
+
+.data-table-container::-webkit-scrollbar {
+  height: 10px;
+}
+
+.data-table-container::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+  border-radius: 4px;
+}
+
+.data-table-container::-webkit-scrollbar-thumb {
+  background: var(--color-border-secondary);
+  border-radius: 4px;
+}
+
+.data-table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Data Table */
+.data-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: auto;
+}
+
+.data-table th,
+.data-table td {
+  min-width: 0;
+}
+
+/* Đầu bảng là nhãn cột, không phải nội dung chính — nên dùng nền trung tính
+   và một đường kẻ, thay vì thanh màu nhấn chạy hết chiều ngang. Màu nhấn để
+   dành cho thứ người dùng bấm được. */
+.data-table thead {
+  background: var(--color-bg-primary);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.data-table th {
+  padding: 13px 20px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.data-table tbody tr {
+  border-bottom: 1px solid var(--color-bg-tertiary);
+  transition: background 0.2s;
+}
+
+.data-table tbody tr:hover {
+  background: var(--color-bg-primary);
+}
+
+.data-table tbody tr.clickable {
+  cursor: pointer;
+}
+
+.data-table tbody tr.clickable:hover {
+  background: #f5f3ff;
+}
+
+.data-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+/* Đơn trễ — quá 1 ngày chưa ship.
+   Nền vàng cũ phủ gần hết bảng nên không còn tác dụng "gây chú ý", lại làm
+   mọi badge phải đấu với nó. Đổi sang vàng rất nhạt + một vạch màu ở mép
+   trái: vẫn thấy ngay dòng nào trễ mà không nhuộm cả bảng. */
+.data-table tbody tr.delayed-order td {
+  background: color-mix(in srgb, var(--status-warning-bg) 45%, var(--color-bg-secondary));
+}
+
+.data-table tbody tr.delayed-order:hover td {
+  background: var(--status-warning-bg);
+}
+
+.data-table td {
+  padding: 14px 20px;
+  color: var(--color-text-primary);
+  vertical-align: middle;
+}
+
+/* Loading State */
+.data-table-loading {
+  padding: 60px 20px !important;
+  text-align: center;
+}
+
+.data-table-loading .spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-bg-tertiary);
+  border-top-color: var(--color-accent-secondary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 16px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.data-table-loading span {
+  display: block;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+/* Empty State */
+.data-table-empty {
+  padding: 60px 20px !important;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* Table Action Buttons */
+.table-btn {
+  padding: 6px 12px;
+  border: 1px solid;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.table-btn-items {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.table-btn-items:hover {
+  background: var(--color-border-primary);
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+}
+
+/* Nut phu (View / Timeline / Edit / Support) dung chung mot kieu trung tinh
+   de hang doc cho diu; mau chi danh cho thu dang co chuyen: don co ticket va
+   nut Pay. Truoc day Support luon vang, khien hang nao cung co mot dom mau
+   du chang co case nao. */
+.table-btn-view,
+.table-btn-timeline,
+.table-btn-edit,
+.table-btn-support {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.table-btn-view:hover,
+.table-btn-timeline:hover,
+.table-btn-edit:hover,
+.table-btn-support:hover {
+  background: var(--color-bg-active);
+  border-color: var(--color-border-secondary);
+  color: var(--color-text-primary);
+}
+
+/* CO ticket moi doi mau — day la tin hieu duy nhat can bat mat o cot nay */
+.table-btn-support.has-ticket {
+  background: var(--color-error-light, #fee2e2);
+  border-color: var(--color-error, #dc2626);
+  color: var(--color-error, #dc2626);
+}
+
+.table-btn-support.has-ticket:hover {
+  background: var(--color-error, #dc2626);
+  border-color: var(--color-error, #dc2626);
+  color: #fff;
+}
+
+/* Table Actions Container */
+.table-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+  .data-table th,
+  .data-table td {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .table-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .data-table-wrapper,
+[data-theme="dark"] .data-table-wrapper {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .data-table-container,
+[data-theme="dark"] .data-table-container {
+  scrollbar-color: var(--color-border-secondary) var(--color-bg-tertiary);
+}
+
+.dark-theme .data-table-container::-webkit-scrollbar-track,
+[data-theme="dark"] .data-table-container::-webkit-scrollbar-track {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .data-table-container::-webkit-scrollbar-thumb,
+[data-theme="dark"] .data-table-container::-webkit-scrollbar-thumb {
+  background: var(--color-border-secondary);
+}
+
+.dark-theme .data-table tbody tr,
+[data-theme="dark"] .data-table tbody tr {
+  border-bottom-color: var(--color-border-primary);
+  background: transparent;
+}
+
+.dark-theme .data-table tbody tr:hover,
+[data-theme="dark"] .data-table tbody tr:hover {
+  background: var(--color-accent-light);
+}
+
+.dark-theme .data-table tbody tr.clickable:hover,
+[data-theme="dark"] .data-table tbody tr.clickable:hover {
+  background: var(--color-accent-light);
+  cursor: pointer;
+}
+
+.dark-theme .data-table td,
+[data-theme="dark"] .data-table td {
+  color: var(--color-text-secondary);
+}
+
+/* Make certain cells more prominent */
+.dark-theme .data-table td:first-child,
+[data-theme="dark"] .data-table td:first-child {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.dark-theme .data-table-loading .spinner,
+[data-theme="dark"] .data-table-loading .spinner {
+  border-color: var(--color-border-primary);
+  border-top-color: var(--color-accent-primary);
+}
+
+.dark-theme .data-table-loading span,
+[data-theme="dark"] .data-table-loading span {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .data-table-empty,
+[data-theme="dark"] .data-table-empty {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .table-btn-items,
+[data-theme="dark"] .table-btn-items {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .table-btn-items:hover,
+[data-theme="dark"] .table-btn-items:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+}
+
+/* View / Timeline / Edit use design tokens above, so they adapt to dark mode
+   automatically — no per-theme override needed. */
+
+.dark-theme .table-btn-support.has-ticket,
+[data-theme="dark"] .table-btn-support.has-ticket {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+}
+
+/* Delayed Order Dark Mode */
+.dark-theme .data-table tbody tr.delayed-order,
+[data-theme="dark"] .data-table tbody tr.delayed-order {
+  background: var(--color-warning-light);
+}
+
+.dark-theme .data-table tbody tr.delayed-order:hover,
+[data-theme="dark"] .data-table tbody tr.delayed-order:hover {
+  background: var(--color-warning-light);
+}
+
+/* Dấu ? cạnh tiêu đề cột có chú thích cách tính — hover vào xem */
+.data-table-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  margin-left: 5px;
+  border: 1px solid var(--color-border-secondary, #d9ddd9);
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--color-text-muted, #a3a8a3);
+  cursor: help;
+  vertical-align: middle;
+}

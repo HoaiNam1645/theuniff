@@ -1,0 +1,120 @@
+.variant-cascade {
+  width: 100%;
+}
+
+.variant-cascade .cascade-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.variant-cascade .cascade-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.variant-cascade .cascade-field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.variant-cascade .cascade-field select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background-color: var(--color-bg-secondary);
+  transition: all 0.2s;
+}
+
+.variant-cascade .cascade-field select:focus {
+  outline: none;
+  border-color: var(--color-info);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.variant-cascade .cascade-field select:disabled {
+  background-color: var(--color-bg-tertiary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.variant-cascade .loading-indicator {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  margin-top: 4px;
+}
+
+.variant-cascade .selected-variant-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: #166534;
+}
+
+.variant-cascade .info-icon {
+  font-size: 1rem;
+  color: #22c55e;
+}
+
+@media (max-width: 768px) {
+  .variant-cascade .cascade-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .variant-cascade .cascade-field label,
+[data-theme="dark"] .variant-cascade .cascade-field label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .variant-cascade .cascade-field select,
+[data-theme="dark"] .variant-cascade .cascade-field select {
+  background-color: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .variant-cascade .cascade-field select:focus,
+[data-theme="dark"] .variant-cascade .cascade-field select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .variant-cascade .cascade-field select:disabled,
+[data-theme="dark"] .variant-cascade .cascade-field select:disabled {
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-muted);
+}
+
+.dark-theme .variant-cascade .cascade-field select option,
+[data-theme="dark"] .variant-cascade .cascade-field select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .variant-cascade .loading-indicator,
+[data-theme="dark"] .variant-cascade .loading-indicator {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .variant-cascade .selected-variant-info,
+[data-theme="dark"] .variant-cascade .selected-variant-info {
+  background: var(--color-success-light);
+  border-color: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.dark-theme .variant-cascade .selected-variant-info .info-icon,
+[data-theme="dark"] .variant-cascade .selected-variant-info .info-icon {
+  color: var(--color-success);
+}

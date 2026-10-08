@@ -1,0 +1,590 @@
+/* ==========================================================================
+   Dashboard — redesigned to mirror shadcn-admin /lemiex/dashboard layout,
+   built with the app's own design tokens (base.css) for full theme sync.
+   ========================================================================== */
+
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.dashboard-page {
+  box-sizing: border-box;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 100%;
+}
+
+/* ==================== Grids ==================== */
+.dashboard-page .db-grid-1 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.dashboard-page .db-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dashboard-page .db-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+@media (max-width: 1024px) {
+  .dashboard-page .db-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .dashboard-page .db-grid-2, .dashboard-page .db-grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ==================== Card base ==================== */
+.dashboard-page .db-card {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px;
+}
+
+.dashboard-page .db-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 14px;
+}
+
+.dashboard-page .db-card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.dashboard-page .db-card-head-row .db-card-title { margin: 0; }
+
+/* ==================== Header ==================== */
+.dashboard-page .db-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard-page .db-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.dashboard-page .db-subtitle {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  margin: 4px 0 0;
+}
+
+.dashboard-page .db-range {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.dashboard-page .db-range-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.dashboard-page .db-range-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Segmented control */
+.dashboard-page .db-segment {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.dashboard-page .db-segment-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.dashboard-page .db-segment-btn:hover { color: var(--color-text-primary); }
+.dashboard-page .db-segment-btn.active {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Custom range */
+.dashboard-page .db-custom-wrap { position: relative; }
+
+.dashboard-page .db-custom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  transition: all var(--transition-fast);
+}
+.dashboard-page .db-custom-btn:hover { border-color: var(--color-border-secondary); }
+.dashboard-page .db-custom-btn.active {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+}
+.dashboard-page .db-cal-icon { width: 16px; height: 16px; }
+.dashboard-page .db-muted { color: var(--color-text-muted); }
+.dashboard-page .db-tnum { font-variant-numeric: tabular-nums; }
+
+.dashboard-page .db-custom-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 240px;
+  padding: 16px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.dashboard-page .db-custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}
+.dashboard-page .db-custom-field input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: 13px;
+}
+.dashboard-page .db-custom-field input:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+}
+
+.dashboard-page .db-custom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dashboard-page .db-btn-ghost,
+.dashboard-page .db-btn-primary {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.dashboard-page .db-btn-ghost {
+  background: transparent;
+  color: var(--color-text-tertiary);
+}
+.dashboard-page .db-btn-ghost:hover { background: var(--color-bg-hover); }
+.dashboard-page .db-btn-primary {
+  background: var(--color-accent-primary);
+  color: #fff;
+}
+.dashboard-page .db-btn-primary:hover { background: var(--color-accent-hover); }
+.dashboard-page .db-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dashboard-page .db-scope-note {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin: 0;
+  max-width: 280px;
+  text-align: right;
+}
+
+/* ==================== Compact stats card ==================== */
+.dashboard-page .db-compact-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.dashboard-page .db-compact-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.dashboard-page .db-compact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.dashboard-page .db-compact-label { color: var(--color-text-tertiary); }
+.dashboard-page .db-compact-value-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.dashboard-page .db-compact-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.dashboard-page .tone-positive { color: var(--color-success); }
+.dashboard-page .tone-negative { color: var(--color-error); }
+.dashboard-page .tone-muted { color: var(--color-text-muted); }
+
+.dashboard-page .db-growth {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.dashboard-page .growth-up { color: var(--color-success); }
+.dashboard-page .growth-down { color: var(--color-error); }
+.dashboard-page .growth-flat { color: var(--color-text-muted); }
+
+/* ==================== Breakdown card ==================== */
+.dashboard-page .db-breakdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dashboard-page .db-breakdown-total-label { font-size: 11px; color: var(--color-text-muted); }
+.dashboard-page .db-breakdown-total {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  margin-top: 8px;
+}
+.dashboard-page .db-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.dashboard-page .db-breakdown-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.dashboard-page .db-breakdown-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: capitalize;
+  color: var(--color-text-tertiary);
+}
+.dashboard-page .db-breakdown-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.dashboard-page .db-breakdown-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-bg-tertiary);
+  overflow: hidden;
+}
+.dashboard-page .db-breakdown-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width var(--transition-slow);
+}
+
+.dashboard-page .db-dot-sm { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+.dashboard-page .db-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+/* ==================== Ranking card ==================== */
+.dashboard-page .db-ranking-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dashboard-page .db-ranking-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.dashboard-page .db-ranking-icon svg { width: 18px; height: 18px; }
+.dashboard-page .icon-violet { background: var(--color-accent-light); color: var(--color-accent-secondary); }
+.dashboard-page .icon-amber  { background: rgba(245, 158, 11, 0.14); color: var(--color-warning); }
+
+.dashboard-page .db-ranking-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.dashboard-page .db-ranking-subtitle { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+
+.dashboard-page .db-ranking-table { margin-top: 16px; }
+.dashboard-page .db-ranking-header-row,
+.dashboard-page .db-ranking-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 120px;
+  align-items: center;
+  gap: 12px;
+}
+.dashboard-page .db-ranking-header-row {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.dashboard-page .db-right { text-align: right; }
+.dashboard-page .db-ranking-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-light);
+}
+.dashboard-page .db-ranking-row:last-child { border-bottom: none; }
+.dashboard-page .db-rank { font-size: 13px; font-weight: 700; color: var(--color-text-muted); }
+.dashboard-page .rank-1 { color: #d97706; }
+.dashboard-page .rank-2 { color: var(--color-text-tertiary); }
+.dashboard-page .rank-3 { color: #ea580c; }
+.dashboard-page .db-ranking-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dashboard-page .db-ranking-value {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  text-align: right;
+}
+
+/* ==================== Shop / recent-orders table ==================== */
+.dashboard-page .db-table-scroll { overflow-x: auto; }
+.dashboard-page .db-shop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.dashboard-page .db-shop-table thead th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--color-border-light);
+  white-space: nowrap;
+}
+.dashboard-page .db-shop-table tbody td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--color-border-light);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.dashboard-page .db-shop-table tbody tr:last-child td { border-bottom: none; }
+
+.dashboard-page .db-sortable { cursor: pointer; user-select: none; transition: color var(--transition-fast); }
+.dashboard-page .db-sortable:hover { color: var(--color-text-primary); }
+.dashboard-page .db-th-inner { display: inline-flex; align-items: center; gap: 5px; }
+.dashboard-page .db-sort-icon { font-size: 10px; line-height: 1; color: var(--color-text-muted); opacity: 0.5; }
+.dashboard-page .db-sort-icon.active { color: var(--color-accent-primary); opacity: 1; }
+.dashboard-page .db-clickable { cursor: pointer; }
+.dashboard-page .db-clickable:hover td { background: var(--color-bg-hover); }
+.dashboard-page .db-strong { font-weight: 600; color: var(--color-text-primary); }
+.dashboard-page .db-tnum { font-variant-numeric: tabular-nums; }
+.dashboard-page .db-pos { color: var(--color-success); }
+.dashboard-page .db-info { color: var(--color-info); }
+.dashboard-page .db-warn { color: var(--color-warning); }
+.dashboard-page .db-dash { color: var(--color-text-muted); opacity: 0.6; }
+
+.dashboard-page .db-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.dashboard-page .db-link {
+  background: none;
+  border: none;
+  color: var(--color-accent-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+.dashboard-page .db-link:hover { color: var(--color-accent-hover); }
+
+/* ==================== Charts ==================== */
+.dashboard-page .db-chart-head { margin-bottom: 14px; }
+.dashboard-page .db-chart-title { font-size: 15px; font-weight: 600; color: var(--color-text-primary); margin: 0; }
+.dashboard-page .db-chart-subtitle { font-size: 12px; color: var(--color-text-tertiary); margin: 3px 0 0; }
+
+.dashboard-page .db-chart-box {
+  height: 320px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  padding: 8px 8px 4px;
+}
+
+.dashboard-page .db-chart-empty {
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.dashboard-page .db-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--color-border-light);
+}
+.dashboard-page .db-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+/* Recharts tooltip */
+.dashboard-page .db-tooltip {
+  min-width: 220px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 12px 14px;
+}
+.dashboard-page .db-tooltip-label { font-size: 13px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 10px; }
+.dashboard-page .db-tooltip-rows { display: flex; flex-direction: column; gap: 8px; }
+.dashboard-page .db-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.dashboard-page .db-tooltip-row strong { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.dashboard-page .db-tooltip-name { display: inline-flex; align-items: center; gap: 8px; }
+.dashboard-page .db-tooltip-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-light);
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+.dashboard-page .db-tooltip-total strong { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+
+/* ==================== Production funnel ==================== */
+.dashboard-page .db-funnel { display: flex; flex-direction: column; gap: 4px; }
+.dashboard-page .db-funnel-stage { display: flex; align-items: center; gap: 12px; }
+.dashboard-page .db-funnel-label {
+  width: 92px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+.dashboard-page .db-funnel-cells { display: flex; flex: 1; gap: 3px; }
+.dashboard-page .db-funnel-cell {
+  position: relative;
+  height: 32px;
+  flex: 1;
+  border-radius: 4px;
+  background: var(--color-bg-tertiary);
+  overflow: hidden;
+}
+.dashboard-page .db-funnel-fill { position: absolute; inset: 0; }
+.dashboard-page .db-funnel-count {
+  width: 44px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+.dashboard-page .db-funnel-connector {
+  height: 10px;
+  width: 1px;
+  margin-left: 104px;
+  background: var(--color-border-primary);
+}
+
+/* ==================== Empty states ==================== */
+.dashboard-page .db-empty {
+  padding: 32px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ==================== Alert (kept from original) ==================== */
+.dashboard-page .alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+}
+.dashboard-page .alert-error {
+  background: var(--color-error-light);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+.dashboard-page .alert-icon { font-size: 18px; }
+
+/* ==================== Skeleton ==================== */
+.dashboard-page .db-skeleton { display: flex; flex-direction: column; gap: 16px; }
+.dashboard-page .db-skel-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.dashboard-page .db-skel {
+  background: linear-gradient(90deg, var(--color-bg-tertiary) 25%, var(--color-bg-hover) 50%, var(--color-bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: db-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+.dashboard-page .db-skel-title { height: 32px; width: 200px; margin-bottom: 8px; }
+.dashboard-page .db-skel-subtitle { height: 14px; width: 300px; }
+.dashboard-page .db-skel-range { height: 40px; width: 280px; }
+.dashboard-page .db-skel-card { height: 170px; }
+.dashboard-page .db-skel-chart { height: 360px; }
+
+@keyframes db-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

@@ -1,0 +1,597 @@
+/* Modal Overlay - Using Portal, renders directly to body */
+.import-modal.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: auto;
+}
+
+/* Modal Content */
+.import-modal .modal-content {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+
+.import-modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-bg-active);
+  flex-shrink: 0;
+}
+
+.import-modal .modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.import-modal .modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.import-modal .modal-close:hover {
+  color: #1e293b;
+}
+
+.import-modal .modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Upload Step */
+.import-modal .template-section {
+  text-align: center;
+  padding: 12px;
+  background: var(--color-bg-primary);
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.import-modal .template-section p {
+  margin-bottom: 8px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+.import-modal .template-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.import-modal .upload-section {
+  margin-bottom: 16px;
+}
+
+.import-modal .file-drop-zone {
+  border: 2px dashed #cbd5e1;
+  border-radius: 6px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.import-modal .file-drop-zone:hover {
+  border-color: var(--color-accent-secondary);
+  background: #faf5ff;
+}
+
+.import-modal .file-input {
+  display: none;
+}
+
+.import-modal .file-label {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.import-modal .file-icon {
+  font-size: 32px;
+}
+
+.import-modal .file-label p {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+  margin: 0;
+}
+
+.import-modal .file-hint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.import-modal .file-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: #ecfdf5;
+  border-radius: 6px;
+}
+
+.import-modal .file-name {
+  font-weight: 500;
+  color: var(--color-success);
+}
+
+.import-modal .file-size {
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+.import-modal .format-info {
+  background: var(--color-bg-hover);
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.import-modal .format-info h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.import-modal .format-info ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.import-modal .format-info li {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-bottom: 6px;
+}
+
+.import-modal .format-info li strong {
+  color: #334155;
+}
+
+/* Errors Section */
+.import-modal .errors-section {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.import-modal .errors-section h4 {
+  margin: 0 0 12px 0;
+  color: var(--color-error);
+  font-size: 14px;
+}
+
+.import-modal .error-list {
+  margin: 0;
+  padding-left: 20px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.import-modal .error-list li {
+  font-size: 13px;
+  color: #b91c1c;
+  margin-bottom: 4px;
+}
+
+.import-modal .more-errors {
+  font-style: italic;
+  color: var(--color-text-muted) !important;
+}
+
+/* Preview Step */
+.import-modal .preview-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.import-modal .summary-card {
+  background: var(--color-bg-primary);
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+}
+
+.import-modal .summary-card.new {
+  background: #ecfdf5;
+}
+
+.import-modal .summary-card.existing {
+  background: #fef3c7;
+}
+
+.import-modal .summary-value {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.import-modal .summary-label {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+}
+
+.import-modal .preview-products h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.import-modal .products-list {
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid var(--color-bg-active);
+  border-radius: 6px;
+}
+
+.import-modal .product-preview-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-bg-active);
+}
+
+.import-modal .product-preview-item:last-child {
+  border-bottom: none;
+}
+
+.import-modal .product-preview-item.new {
+  background: #f0fdf4;
+}
+
+.import-modal .product-preview-item.existing {
+  background: #fffbeb;
+}
+
+.import-modal .product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.import-modal .product-name {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.import-modal .product-meta {
+  display: flex;
+  gap: 8px;
+}
+
+.import-modal .product-meta .style,
+.import-modal .product-meta .brand {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  background: var(--color-bg-hover);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.import-modal .product-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.import-modal .status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.import-modal .status-badge.new {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.import-modal .status-badge.update {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.import-modal .variants-count {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+/* Importing Step */
+.import-modal .importing-step {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.import-modal .importing-step p {
+  margin-top: 16px;
+  color: var(--color-text-tertiary);
+}
+
+/* Done Step */
+.import-modal .done-step {
+  text-align: center;
+  padding: 20px;
+}
+
+.import-modal .success-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.import-modal .done-step h3 {
+  margin: 0 0 24px 0;
+  color: #16a34a;
+}
+
+.import-modal .result-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.import-modal .result-item {
+  background: var(--color-bg-primary);
+  padding: 16px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.import-modal .result-value {
+  display: block;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-accent-secondary);
+}
+
+.import-modal .result-label {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+/* Modal Footer */
+.import-modal .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-bg-active);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .import-modal .preview-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .import-modal .result-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .import-modal .product-preview-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .import-modal .product-status {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .import-modal .modal-content,
+[data-theme="dark"] .import-modal .modal-content {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .import-modal .modal-header,
+[data-theme="dark"] .import-modal .modal-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .import-modal .modal-header h2,
+[data-theme="dark"] .import-modal .modal-header h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .import-modal .modal-close,
+[data-theme="dark"] .import-modal .modal-close {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .import-modal .modal-close:hover,
+[data-theme="dark"] .import-modal .modal-close:hover {
+  color: var(--color-text-primary);
+}
+
+/* Upload Step */
+.dark-theme .import-modal .template-section,
+[data-theme="dark"] .import-modal .template-section {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .import-modal .template-section p,
+[data-theme="dark"] .import-modal .template-section p {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .import-modal .file-drop-zone,
+[data-theme="dark"] .import-modal .file-drop-zone {
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .import-modal .file-drop-zone:hover,
+[data-theme="dark"] .import-modal .file-drop-zone:hover {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-light);
+}
+
+.dark-theme .import-modal .file-label p,
+[data-theme="dark"] .import-modal .file-label p {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .import-modal .file-hint,
+[data-theme="dark"] .import-modal .file-hint {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .import-modal .file-info,
+[data-theme="dark"] .import-modal .file-info {
+  background: var(--color-success-light);
+}
+
+.dark-theme .import-modal .format-info,
+[data-theme="dark"] .import-modal .format-info {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .import-modal .format-info h4,
+[data-theme="dark"] .import-modal .format-info h4 {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .import-modal .format-info li strong,
+[data-theme="dark"] .import-modal .format-info li strong {
+  color: var(--color-text-secondary);
+}
+
+/* Errors */
+.dark-theme .import-modal .errors-section,
+[data-theme="dark"] .import-modal .errors-section {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+}
+
+.dark-theme .import-modal .errors-section h4,
+[data-theme="dark"] .import-modal .errors-section h4 {
+  color: var(--color-error);
+}
+
+.dark-theme .import-modal .error-list li,
+[data-theme="dark"] .import-modal .error-list li {
+  color: var(--color-error);
+}
+
+/* Preview */
+.dark-theme .import-modal .summary-card,
+[data-theme="dark"] .import-modal .summary-card {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .import-modal .summary-card.new,
+[data-theme="dark"] .import-modal .summary-card.new {
+  background: var(--color-success-light);
+}
+
+.dark-theme .import-modal .summary-card.existing,
+[data-theme="dark"] .import-modal .summary-card.existing {
+  background: var(--color-warning-light);
+}
+
+.dark-theme .import-modal .summary-value,
+[data-theme="dark"] .import-modal .summary-value {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .import-modal .preview-products h4,
+[data-theme="dark"] .import-modal .preview-products h4 {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .import-modal .products-list,
+[data-theme="dark"] .import-modal .products-list {
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .import-modal .product-preview-item,
+[data-theme="dark"] .import-modal .product-preview-item {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .import-modal .product-preview-item.new,
+[data-theme="dark"] .import-modal .product-preview-item.new {
+  background: var(--color-success-light);
+}
+
+.dark-theme .import-modal .product-preview-item.existing,
+[data-theme="dark"] .import-modal .product-preview-item.existing {
+  background: var(--color-warning-light);
+}
+
+.dark-theme .import-modal .product-name,
+[data-theme="dark"] .import-modal .product-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .import-modal .product-meta .style,
+.dark-theme .import-modal .product-meta .brand,
+[data-theme="dark"] .import-modal .product-meta .style,
+[data-theme="dark"] .import-modal .product-meta .brand {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .import-modal .variants-count,
+[data-theme="dark"] .import-modal .variants-count {
+  color: var(--color-text-tertiary);
+}
+
+/* Importing/Done */
+.dark-theme .import-modal .importing-step p,
+[data-theme="dark"] .import-modal .importing-step p {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .import-modal .result-item,
+[data-theme="dark"] .import-modal .result-item {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .import-modal .modal-footer,
+[data-theme="dark"] .import-modal .modal-footer {
+  border-top-color: var(--color-border-primary);
+}

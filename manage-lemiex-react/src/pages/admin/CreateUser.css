@@ -1,0 +1,255 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.create-user-container {
+  max-width: 100%;
+}
+
+.create-user-container .create-user-header {
+  margin-bottom: 24px;
+}
+
+.create-user-container .btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  color: var(--color-accent-primary);
+  border: 2px solid var(--color-accent-primary);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 16px;
+}
+
+.create-user-container .btn-back:hover {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+
+.create-user-container .create-user-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.create-user-container .create-user-card {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.create-user-container .form-section {
+  margin-bottom: 40px;
+  padding-bottom: 32px;
+  border-bottom: 2px solid var(--color-bg-active);
+}
+
+.create-user-container .form-section:last-of-type {
+  border-bottom: none;
+}
+
+.create-user-container .section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2d3748;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--color-accent-primary);
+  display: inline-block;
+}
+
+.create-user-container .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.create-user-container .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.create-user-container .form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.create-user-container .form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 8px;
+}
+
+.create-user-container .required {
+  color: #e53e3e;
+}
+
+.create-user-container .form-group input,
+.create-user-container .form-group select {
+  padding: 12px 16px;
+  border: 2px solid var(--color-bg-active);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  background: var(--color-bg-secondary);
+}
+
+.create-user-container .form-group input:focus,
+.create-user-container .form-group select:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.create-user-container .form-group input.error,
+.create-user-container .form-group select.error {
+  border-color: #e53e3e;
+}
+
+.create-user-container .error-message {
+  color: #e53e3e;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.create-user-container .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 32px;
+  margin-top: 32px;
+  border-top: 3px solid var(--color-bg-active);
+}
+
+.create-user-container .btn-cancel,
+.create-user-container .btn-submit {
+  padding: 12px 32px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.create-user-container .btn-cancel {
+  background: var(--color-bg-active);
+  color: #4a5568;
+}
+
+.create-user-container .btn-cancel:hover {
+  background: #cbd5e0;
+}
+
+.create-user-container .btn-submit {
+  background: var(--color-accent-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.create-user-container .btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.create-user-container .btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .create-user-container .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .create-user-container .create-user-card {
+    padding: 24px;
+  }
+
+  .create-user-container .form-actions {
+    flex-direction: column;
+  }
+
+  .create-user-container .btn-cancel,
+  .create-user-container .btn-submit {
+    width: 100%;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .create-user-container,
+[data-theme="dark"] .create-user-container {
+  background: var(--color-bg-primary);
+}
+
+.dark-theme .create-user-container .create-user-title,
+[data-theme="dark"] .create-user-container .create-user-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-user-container .create-user-card,
+[data-theme="dark"] .create-user-container .create-user-card {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .create-user-container .section-title,
+[data-theme="dark"] .create-user-container .section-title {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-accent-primary);
+}
+
+.dark-theme .create-user-container .form-section,
+[data-theme="dark"] .create-user-container .form-section {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .create-user-container .form-group label,
+[data-theme="dark"] .create-user-container .form-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-user-container .form-group input,
+.dark-theme .create-user-container .form-group select,
+[data-theme="dark"] .create-user-container .form-group input,
+[data-theme="dark"] .create-user-container .form-group select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-user-container .form-group input::placeholder,
+[data-theme="dark"] .create-user-container .form-group input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .create-user-container .form-group input:focus,
+.dark-theme .create-user-container .form-group select:focus,
+[data-theme="dark"] .create-user-container .form-group input:focus,
+[data-theme="dark"] .create-user-container .form-group select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .create-user-container .form-actions,
+[data-theme="dark"] .create-user-container .form-actions {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .create-user-container .btn-cancel,
+[data-theme="dark"] .create-user-container .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-user-container .btn-cancel:hover,
+[data-theme="dark"] .create-user-container .btn-cancel:hover {
+  background: var(--color-bg-hover);
+}

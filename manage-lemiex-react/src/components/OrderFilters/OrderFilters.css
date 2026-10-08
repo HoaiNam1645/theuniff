@@ -1,0 +1,430 @@
+.order-filters {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border-primary);
+  box-shadow: var(--shadow-sm);
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Search Inputs Row */
+/* Bố cục: 4 ô nhập + một cụm nút.
+   Trước đây cả hàng là lưới, cụm nút chiếm ĐÚNG MỘT ô — ô đó hẹp nên 4 nút
+   gói xuống hai hàng, mà ô lại canh đáy nên hàng nút trên trồi lên ngang nhãn
+   của các ô nhập. Chuyển sang flex: cụm nút là MỘT khối liền, khi không đủ chỗ
+   thì cả khối rơi xuống dòng riêng chứ không vỡ đôi. */
+.order-filters .filters-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.order-filters .search-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Bề rộng co giãn CHỈ áp cho hàng tìm kiếm trên cùng.
+   Lớp .search-input-group còn được dùng lại cho 10 ô trong bảng lọc mở rộng —
+   những ô đó nằm trong lưới `.filter-grid-row`, đặt trần 260px lên chúng thì
+   chúng không lấp đầy ô lưới nữa và cả khối từ "Product Attributes" trở xuống
+   bị lệch. Dùng `>` để chỉ chạm đúng con trực tiếp của hàng tìm kiếm. */
+.order-filters .filters-search-row > .search-input-group {
+  /* Trần 260px: mã đơn 12 số, variant id và tracking đều ngắn — kéo ô dài hơn
+     nữa chỉ tổ chiếm chỗ của cụm nút mà không đọc thêm được gì. */
+  flex: 1 1 150px;
+  max-width: 260px;
+}
+
+.order-filters .search-input-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.order-filters .search-input-group input {
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+  width: 100%;
+  min-width: 0;
+}
+
+.order-filters .search-input-group input:focus {
+  outline: none;
+  border-color: var(--color-info);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.order-filters .search-input-group input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.order-filters .search-actions {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  /* Bốn nút luôn nằm trên MỘT hàng; hết chỗ thì cả cụm xuống dòng mới. */
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.order-filters .search-actions .btn {
+  padding: 10px 16px;
+  white-space: nowrap;
+  min-height: 42px;
+}
+
+.order-filters .filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--color-error);
+  color: white;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.order-filters .filters-expanded {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.order-filters .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-filters .filter-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.order-filters .filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-filters .filter-chip {
+  padding: 8px 16px;
+  border: 2px solid;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent;
+}
+
+.order-filters .filter-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.order-filters .filter-chip.active {
+  color: white !important;
+}
+
+.order-filters .filter-date-range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-filters .filter-date-range input {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.order-filters .filter-date-range span {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+.order-filters .filter-sort {
+  display: flex;
+  gap: 12px;
+}
+
+.order-filters .filter-sort select {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 14px;
+  background: var(--color-bg-secondary);
+  cursor: pointer;
+}
+
+.order-filters .filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+/* Ô chọn / ô nhập trong bảng lọc mở rộng.
+   Trước đây mỗi ô tự mang style nội tuyến với `backgroundColor: 'white'` và
+   viền `#e5e7eb` cứng. Style nội tuyến thắng mọi selector, nên 44 dòng CSS
+   chế độ tối bên dưới không tài nào ghi đè được — các ô này vẫn trắng loá
+   trên nền tối. Gom về một lớp dùng token để cả hai chế độ đều đúng. */
+.order-filters .filter-control {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.order-filters .filter-control:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+}
+
+.order-filters .filter-control:disabled {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* Đường phân cách giữa hai nhóm lọc */
+.order-filters .filter-divider {
+  border: 0;
+  border-top: 1px solid var(--color-border-primary);
+  margin: 8px 0;
+}
+
+.order-filters .filter-grid-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .order-filters .filter-grid-row {
+    grid-template-columns: 1fr;
+  }
+
+  .order-filters .search-input-group {
+    width: 100%;
+  }
+
+  .order-filters .search-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .order-filters .search-actions .btn {
+    width: 100%;
+  }
+
+  .order-filters .filter-date-range,
+  .order-filters .filter-sort {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .order-filters {
+    padding: 10px;
+  }
+
+  .order-filters .search-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .order-filters,
+[data-theme="dark"] .order-filters {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .order-filters .search-input-group label,
+[data-theme="dark"] .order-filters .search-input-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .order-filters .search-input-group input,
+[data-theme="dark"] .order-filters .search-input-group input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-filters .search-input-group input::placeholder,
+[data-theme="dark"] .order-filters .search-input-group input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .order-filters .search-input-group input:focus,
+[data-theme="dark"] .order-filters .search-input-group input:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .order-filters .filters-expanded,
+[data-theme="dark"] .order-filters .filters-expanded {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .order-filters .filter-group label,
+[data-theme="dark"] .order-filters .filter-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .order-filters .filter-chip,
+[data-theme="dark"] .order-filters .filter-chip {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .order-filters .filter-date-range input,
+[data-theme="dark"] .order-filters .filter-date-range input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-filters .filter-date-range span,
+[data-theme="dark"] .order-filters .filter-date-range span {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .order-filters .filter-sort select,
+[data-theme="dark"] .order-filters .filter-sort select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+/* Product Attributes Selects (inline styles override) */
+.dark-theme .order-filters .search-input-group select,
+[data-theme="dark"] .order-filters .search-input-group select {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .order-filters .search-input-group select:disabled,
+[data-theme="dark"] .order-filters .search-input-group select:disabled {
+  background: var(--color-bg-secondary) !important;
+  color: var(--color-text-muted) !important;
+  cursor: not-allowed !important;
+}
+
+.dark-theme .order-filters .search-input-group select option,
+[data-theme="dark"] .order-filters .search-input-group select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Filter badges */
+.dark-theme .order-filters .filter-badge,
+[data-theme="dark"] .order-filters .filter-badge {
+  background: var(--color-error);
+}
+
+/* Filter chips text */
+.dark-theme .order-filters .filter-chip:not(.active),
+[data-theme="dark"] .order-filters .filter-chip:not(.active) {
+  color: var(--color-text-secondary);
+}
+
+/* Date range separator */
+.dark-theme .order-filters .filter-date-range input::-webkit-calendar-picker-indicator,
+[data-theme="dark"] .order-filters .filter-date-range input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/* All inputs within filters */
+.dark-theme .order-filters .filter-grid-row input,
+.dark-theme .order-filters .filter-grid-row select,
+[data-theme="dark"] .order-filters .filter-grid-row input,
+[data-theme="dark"] .order-filters .filter-grid-row select {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Monochrome Filter Chips */
+.order-filters .filter-chip.monochrome {
+  border: 1px solid var(--color-border-secondary);
+  /* Gray-300 */
+  color: #1f2937;
+  /* Gray-800 */
+  background: var(--color-bg-secondary);
+}
+
+.order-filters .filter-chip.monochrome:hover {
+  background: var(--color-bg-tertiary);
+  /* Gray-100 */
+  border-color: var(--color-text-muted);
+  /* Gray-400 */
+}
+
+.order-filters .filter-chip.monochrome.active {
+  background: var(--color-text-primary);
+  /* Gray-900 (Black) */
+  color: white;
+  border-color: var(--color-text-primary);
+}
+
+/* Dark Mode for Monochrome Chips */
+.dark-theme .order-filters .filter-chip.monochrome,
+[data-theme="dark"] .order-filters .filter-chip.monochrome {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .order-filters .filter-chip.monochrome:hover,
+[data-theme="dark"] .order-filters .filter-chip.monochrome:hover {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-text-secondary);
+}
+
+.dark-theme .order-filters .filter-chip.monochrome.active,
+[data-theme="dark"] .order-filters .filter-chip.monochrome.active {
+  background: var(--color-text-primary);
+  /* White/Light in dark mode */
+  color: var(--color-bg-primary);
+  /* Dark text */
+  border-color: var(--color-text-primary);
+}

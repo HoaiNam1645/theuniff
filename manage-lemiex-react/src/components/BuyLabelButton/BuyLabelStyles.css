@@ -1,0 +1,40 @@
+/* Additional styles for table row selection */
+.orders-page .data-table tbody tr.selected {
+  background: linear-gradient(to right, #f8f9ff 0%, var(--color-bg-secondary) 100%);
+  border-left: 3px solid var(--color-accent-primary);
+}
+
+.orders-page .data-table tbody tr.selected:hover {
+  background: linear-gradient(to right, #f0f2ff 0%, var(--color-bg-secondary) 100%);
+}
+
+/* Checkbox styling in table */
+.orders-page .data-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--color-accent-primary);
+  border-radius: 4px;
+}
+
+.orders-page .data-table input[type="checkbox"]:hover {
+  transform: scale(1.1);
+}
+
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .orders-page .data-table tbody tr.selected,
+[data-theme="dark"] .orders-page .data-table tbody tr.selected {
+  background: linear-gradient(to right, var(--color-accent-light) 0%, var(--color-bg-secondary) 100%);
+  border-left-color: var(--color-accent-primary);
+}
+
+.dark-theme .orders-page .data-table tbody tr.selected:hover,
+[data-theme="dark"] .orders-page .data-table tbody tr.selected:hover {
+  background: linear-gradient(to right, var(--color-accent-light) 0%, var(--color-bg-hover) 100%);
+}
+
+.dark-theme .orders-page .data-table input[type="checkbox"],
+[data-theme="dark"] .orders-page .data-table input[type="checkbox"] {
+  accent-color: var(--color-accent-primary);
+}

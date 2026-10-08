@@ -1,0 +1,217 @@
+/* Glassmorphism Variables (Consistent with Login/App) */
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    --card-radius: 16px;
+}
+
+/* Không đặt trần chiều rộng: vùng main do layout quyết định, màn nào
+   tự chặn 1400/1600px thì trên màn rộng sẽ hụt hai bên trong khi màn
+   khác lại đầy — nhìn như lỗi. */
+.stock-dashboard {
+    padding: 16px;
+}
+
+.stock-dashboard .stock-dashboard-header {
+    margin-bottom: 24px;
+}
+
+.stock-dashboard .stock-dashboard-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+}
+
+/* KPI Grid */
+.stock-dashboard .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.stock-dashboard .kpi-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--card-radius);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.2s ease;
+}
+
+.stock-dashboard .kpi-card:hover {
+    transform: translateY(-4px);
+}
+
+.stock-dashboard .kpi-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.stock-dashboard .kpi-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.stock-dashboard .kpi-label {
+    font-size: 14px;
+    color: var(--color-text-tertiary);
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.stock-dashboard .kpi-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+}
+
+/* Icon Colors */
+.stock-dashboard .kpi-icon-items {
+    background: #e0e7ff;
+    color: #4338ca;
+}
+
+.stock-dashboard .kpi-icon-value {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stock-dashboard .kpi-icon-low {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.stock-dashboard .kpi-icon-out {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Analytics Section */
+.stock-dashboard .analytics-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.stock-dashboard .chart-card {
+    background: var(--color-bg-secondary);
+    border-radius: var(--card-radius);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.stock-dashboard .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.stock-dashboard .chart-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+/* Activity Section */
+.stock-dashboard .activity-card {
+    background: var(--color-bg-secondary);
+    border-radius: var(--card-radius);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+    overflow: hidden;
+}
+
+.stock-dashboard .activity-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.stock-dashboard .activity-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.stock-dashboard .activity-table td {
+    padding: 16px;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.stock-dashboard .activity-table tr:last-child td {
+    border-bottom: none;
+}
+
+.stock-dashboard .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.stock-dashboard .badge-import {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.stock-dashboard .badge-export {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.stock-dashboard .badge-edit {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+}
+
+.stock-dashboard .badge-adjustment {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .stock-dashboard .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stock-dashboard .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .stock-dashboard .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-dashboard {
+        padding: 12px;
+    }
+}

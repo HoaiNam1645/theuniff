@@ -1,0 +1,98 @@
+/* Badge trạng thái: nền nhạt + chữ đậm cùng sắc, thay cho nền đặc chữ trắng.
+   Trong một bảng có hàng chục dòng, badge đặc màu biến cột trạng thái thành
+   dải màu loang lổ; nền nhạt vẫn phân biệt được mà không át nội dung. */
+.fulfill-status-select {
+  padding: 4px 12px;
+  padding-right: 26px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  outline: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='currentColor' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px;
+  white-space: nowrap;
+  width: 100%;
+  max-width: 130px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.fulfill-status-select.tone-neutral {
+  background-color: var(--status-neutral-bg);
+  color: var(--status-neutral-ink);
+}
+.fulfill-status-select.tone-info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-ink);
+}
+.fulfill-status-select.tone-progress {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-ink);
+  border-color: currentColor;
+}
+.fulfill-status-select.tone-warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-ink);
+}
+.fulfill-status-select.tone-danger {
+  background-color: var(--status-error-bg);
+  color: var(--status-error-ink);
+}
+.fulfill-status-select.tone-success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-ink);
+}
+
+.fulfill-status-select:hover:not(:disabled) {
+  border-color: currentColor;
+  cursor: pointer;
+}
+
+.fulfill-status-select:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 1px;
+}
+
+.fulfill-status-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fulfill-status-select option {
+  background-color: var(--color-bg-secondary);
+  color: #1f2937;
+  padding: 10px 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.fulfill-status-loading {
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  background-color: var(--color-bg-tertiary);
+  white-space: nowrap;
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .fulfill-status-select option,
+[data-theme="dark"] .fulfill-status-select option {
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .fulfill-status-loading,
+[data-theme="dark"] .fulfill-status-loading {
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}

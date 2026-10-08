@@ -1,0 +1,346 @@
+/* Edit Product Modal Overlay */
+.edit-product-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: editProductFadeIn 0.2s ease-out;
+}
+
+@keyframes editProductFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Edit Product Modal Content */
+.edit-product-modal-overlay .edit-product-modal-content {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  max-width: 700px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: editProductSlideUp 0.3s ease-out;
+}
+
+@keyframes editProductSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--color-bg-tertiary);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--color-text-tertiary);
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .modal-close:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+
+.edit-product-modal-overlay .edit-product-modal-content .modal-body {
+  padding: 24px;
+  overscroll-behavior: contain;
+}
+
+.edit-product-modal-overlay .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.edit-product-modal-overlay .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-product-modal-overlay .form-group-full {
+  grid-column: 1 / -1;
+}
+
+.edit-product-modal-overlay .form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.edit-product-modal-overlay .form-label.required::after {
+  content: ' *';
+  color: var(--color-error);
+}
+
+.edit-product-modal-overlay .form-input,
+.edit-product-modal-overlay .form-select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+}
+
+.edit-product-modal-overlay .form-input:focus,
+.edit-product-modal-overlay .form-select:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.edit-product-modal-overlay .form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.edit-product-modal-overlay .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+@media (max-width: 640px) {
+  .edit-product-modal-overlay .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-product-modal-overlay .modal-footer {
+    flex-direction: column;
+  }
+
+  .edit-product-modal-overlay .edit-product-modal-content .btn {
+    width: 100%;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .modal-header,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .modal-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .modal-title,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .modal-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .modal-close,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .modal-close {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .modal-close:hover,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .modal-close:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-label,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-input,
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-select,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-input,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-input::placeholder,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-input:focus,
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-select:focus,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-input:focus,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .modal-footer,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .modal-footer {
+  border-top-color: var(--color-border-primary);
+}
+
+/* Capability labels — a product may be embroidered, printed, or both.
+   Scoped to this modal so the generic class names cannot leak to other screens. */
+.edit-product-modal-content .method-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .method-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--color-border-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .method-checkbox:hover {
+  border-color: #c7d2fe;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .method-checkbox:has(input:checked) {
+  border-color: var(--color-accent-primary);
+  background: #eef2ff;
+  font-weight: 600;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .method-checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-accent-primary);
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  line-height: 1.5;
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .method-checkbox,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .method-checkbox {
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .method-checkbox:has(input:checked),
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .method-checkbox:has(input:checked) {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-light);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .form-hint,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .form-hint {
+  color: var(--color-text-muted);
+}
+
+
+/* Button styles owned by this modal.
+   They used to come from whichever page CSS happened to be loaded (.btn/.btn-primary
+   are declared at top level in 9 different files), so opening the modal straight from
+   the product detail route rendered unstyled buttons until the user visited the list
+   page first. Scoped to the modal so they neither depend on nor leak to other screens. */
+.edit-product-modal-content .btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .btn-primary {
+  background: var(--color-accent-primary);
+  color: #fff;
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.edit-product-modal-overlay .edit-product-modal-content .btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-primary);
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .btn-secondary,
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .btn-secondary {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .edit-product-modal-overlay .edit-product-modal-content .btn-secondary:hover:not(:disabled),
+[data-theme="dark"] .edit-product-modal-overlay .edit-product-modal-content .btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+}

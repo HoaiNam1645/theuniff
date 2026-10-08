@@ -1,0 +1,394 @@
+/* ============================================================
+   Màn đăng nhập — hai cột: ảnh thương hiệu | form
+   ============================================================
+   Màn này nằm NGOÀI khung layout của app (không có sidebar, không có
+   .page-container), nên nó tự lo toàn bộ phần nền của mình.
+
+   Toàn bộ màu lấy từ token trong base.css nên chế độ tối chạy sẵn, không
+   cần khối .dark-theme riêng.
+   ============================================================ */
+
+/* Dùng ĐÚNG token màu nhấn của hệ thống, không đặt màu riêng cho màn này.
+   Ba biến dưới chỉ là bí danh trỏ về token chung, để chỗ nào cần cũng gọi
+   một tên — đổi token ở base.css là màn này đổi theo. */
+.login-page {
+    --login-brand: var(--color-accent-primary);
+    --login-brand-hover: var(--color-accent-hover);
+    --login-brand-soft: var(--color-accent-light);
+
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 55fr 45fr;
+    background: var(--color-bg-secondary);
+    overflow: hidden;
+}
+
+/* ===== Cột trái: ảnh ===== */
+
+/* Gradient nằm sẵn dưới ảnh: ảnh hỏng hoặc mạng chậm thì cột này vẫn ra
+   hình thay vì một ô trắng. */
+.login-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+    background-color: #1e293b;
+    background-image: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Lớp phủ tối để chữ trắng đọc được trên mọi vùng ảnh */
+.login-visual-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgb(20 12 35 / 0.55) 0%,
+        rgb(20 12 35 / 0.35) 40%,
+        rgb(20 12 35 / 0.85) 100%
+    );
+}
+
+.login-visual-top,
+.login-visual-bottom {
+    position: relative;
+    z-index: 1;
+}
+
+.login-visual-logo {
+    width: 220px;
+    height: auto;
+    border-radius: var(--radius-md);
+    background: #fff;
+    padding: 10px 14px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.login-visual-bottom h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+}
+
+.login-visual-bottom p {
+    margin: 0;
+    max-width: 42ch;
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.75);
+}
+
+/* ===== Cột phải: form ===== */
+
+/* Ba hàng: thanh trên (đổi ngôn ngữ) — form ở giữa — dòng chân ghim đáy.
+   Trước đây cả ba nằm trong một khối rồi căn giữa, nên dòng chân trôi lửng
+   ngay dưới form giữa vùng trắng mênh mông. */
+.login-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--color-bg-secondary);
+    overflow-y: auto;
+}
+
+/* Một vệt tím rất nhạt chạy từ góc dưới trái lên — nối màu với cột ảnh bên
+   trái để hai nửa thuộc về nhau, thay vì một nửa tối một nửa trắng trơn. */
+.login-panel::before {
+    content: '';
+    position: absolute;
+    left: -200px;
+    bottom: -220px;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-accent-light) 0%, transparent 68%);
+    pointer-events: none;
+}
+
+.login-panel-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    padding: 22px 28px 0;
+}
+
+.login-form-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    min-height: 0;
+}
+
+/* KHÔNG dùng thẻ viền. Thẻ trắng trên nền trắng chỉ thêm một đường kẻ thừa
+   mà không phân tách được gì — để form đứng thẳng trên nền, phân cấp lo bằng
+   cỡ chữ và khoảng cách. */
+.login-card {
+    width: 100%;
+    max-width: 360px;
+}
+
+/* Logo rút gọn chỉ dùng khi cột ảnh đã ẩn (xem media query cuối file) */
+.login-logo-compact {
+    display: none;
+    width: 164px;
+    height: auto;
+    border-radius: var(--radius-md);
+    margin-bottom: 24px;
+}
+
+.login-card h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--color-text-primary);
+}
+
+.login-sub {
+    margin: 0 0 34px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--color-text-tertiary);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.login-field label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-tertiary);
+}
+
+/* Ô nhập: viền nằm ở BỌC ngoài, input bên trong không viền — nhờ vậy icon
+   và nút con mắt nằm gọn trong cùng một khung khi focus. */
+/* Ô nền đầy, viền trong suốt. Khung ô hiện ra bằng NỀN chứ không bằng nét kẻ,
+   nên form bớt đường viền — chỉ khi focus mới có viền màu thương hiệu. */
+.login-input {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 50px;
+    padding: 0 15px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.login-input:hover:not(:focus-within) {
+    background: var(--color-bg-active);
+}
+
+.login-input:focus-within {
+    border-color: var(--login-brand);
+    background: var(--color-bg-secondary);
+}
+
+.login-eye:focus-visible,
+.login-forgot:focus-visible,
+.login-submit:focus-visible {
+    outline: 2px solid var(--login-brand);
+    outline-offset: 2px;
+}
+
+.login-input:focus-within > svg {
+    color: var(--login-brand);
+}
+
+.login-input > svg {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+}
+
+.login-input input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    color: var(--color-text-primary);
+}
+
+.login-input input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.login-input input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.login-input input:disabled {
+    background: transparent;
+    color: var(--color-text-tertiary);
+}
+
+.login-eye {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.login-eye:hover {
+    color: var(--color-text-secondary);
+}
+
+.login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: -4px;
+    font-size: 13.5px;
+}
+
+.login-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.login-check input {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--login-brand);
+}
+
+.login-forgot {
+    color: var(--login-brand);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-forgot:hover {
+    text-decoration: underline;
+}
+
+.login-submit {
+    height: 50px;
+    margin-top: 6px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--login-brand);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--login-brand) 55%, transparent);
+    transition: background var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast), opacity var(--transition-fast);
+}
+
+.login-submit:hover:not(:disabled) {
+    background: var(--login-brand-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--login-brand) 60%, transparent);
+}
+
+.login-submit:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 4px 10px -6px color-mix(in srgb, var(--login-brand) 50%, transparent);
+}
+
+.login-submit:disabled {
+    opacity: 0.55;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+
+.login-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px 13px;
+    border: 1px solid var(--color-danger, #ef4444);
+    border-radius: var(--radius-md);
+    background: var(--color-danger-light, rgb(239 68 68 / 0.08));
+    color: var(--color-danger, #ef4444);
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.login-error svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.login-foot {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 18px 24px 22px;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+/* ===== Màn hẹp =====
+   Bỏ hẳn cột ảnh. Giữ lại trên điện thoại thì nó chiếm nửa màn hình và đẩy
+   form xuống dưới nếp gấp, mà không mang thêm thông tin gì. */
+
+@media (max-width: 900px) {
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .login-visual {
+        display: none;
+    }
+
+    .login-logo-compact {
+        display: block;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-form-wrap {
+        padding: 12px;
+    }
+
+    .login-card h1 {
+        font-size: 26px;
+    }
+}

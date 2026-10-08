@@ -1,0 +1,1737 @@
+/* ==================== TRACK ORDER PAGE - OPTIMIZED LAYOUT ==================== */
+
+.track-page {
+  min-height: 100vh;
+  background: var(--color-bg-primary);
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+.track-page *,
+.track-page *::before,
+.track-page *::after {
+  box-sizing: border-box;
+}
+
+/* Container - all direct children same width */
+.track-page>* {
+  max-width: 900px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ==================== SEARCH BAR ==================== */
+.track-page .track-search {
+  margin-bottom: 16px;
+}
+
+.track-page .search-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--color-bg-active);
+  border-radius: 6px;
+  font-size: 14px;
+  background: var(--color-bg-secondary);
+  color: #1e293b;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.track-page .search-input:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+/* ==================== ORDER HEADER ==================== */
+.track-page .track-order-header {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-bg-active);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.track-page .order-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track-page .order-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.track-page .order-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.track-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  width: fit-content;
+}
+
+/* ==================== SECTION ==================== */
+.track-page .track-section {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  border: 1px solid var(--color-bg-active);
+  overflow: hidden;
+}
+
+.track-page .section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.track-page .section-icon {
+  font-size: 18px;
+}
+
+.track-page .section-title-track {
+  font-weight: 600;
+  font-size: 14px;
+  flex: 1;
+}
+
+.track-page .section-count {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==================== ITEMS CONTAINER ==================== */
+.track-page .items-container {
+  padding: 16px;
+}
+
+/* ==================== ITEM BLOCK ==================== */
+.track-page .item-block {
+  border: 1px solid var(--color-bg-active);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  background: var(--color-bg-secondary);
+  overflow: hidden;
+}
+
+.track-page .item-block:last-child {
+  margin-bottom: 0;
+}
+
+.track-page .item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--color-bg-primary);
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.track-page .item-header:hover {
+  background: var(--color-bg-hover);
+}
+
+.track-page .item-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.track-page .variant-badge {
+  background: var(--color-accent-primary);
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.track-page .item-toggle {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+/* ==================== ITEM CONTENT ==================== */
+.track-page .item-content {
+  padding: 16px;
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-bg-active);
+}
+
+/* ==================== PRODUCT INFO GRID ==================== */
+.track-page .product-info-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.track-page .info-cell {
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  padding: 14px;
+  border: 1px solid var(--color-bg-active);
+}
+
+.track-page .info-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.track-page .info-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.track-page .info-value.highlight {
+  color: var(--color-accent-primary);
+  font-weight: 700;
+}
+
+.track-page .info-value.color-value {
+  display: inline-block;
+  background: var(--color-accent-primary);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* ==================== MOCKUP SECTION ==================== */
+.track-page .mockup-section {
+  margin-bottom: 16px;
+}
+
+.track-page .mockup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.track-page .mockup-card {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-bg-active);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.track-page .mockup-card img {
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+  background: var(--color-bg-primary);
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+.track-page .mockup-label {
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background: var(--color-accent-primary);
+}
+
+/* ==================== DESIGNS SECTION ==================== */
+.track-page .designs-section {
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  border: 1px solid var(--color-bg-active);
+  overflow: hidden;
+}
+
+.track-page .designs-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-bg-active);
+}
+
+.track-page .designs-icon {
+  font-size: 16px;
+}
+
+.track-page .designs-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+/* ==================== DESIGN BLOCK ==================== */
+.track-page .design-block {
+  border-bottom: 1px solid var(--color-bg-active);
+}
+
+.track-page .design-block:last-child {
+  border-bottom: none;
+}
+
+.track-page .design-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  background: var(--color-accent-primary);
+  position: relative;
+}
+
+.track-page .design-filename {
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Design Checkbox */
+.track-page .design-checkbox {
+  position: absolute;
+  left: 16px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.track-page .design-checkbox input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.track-page .design-checkbox .checkmark {
+  width: 24px;
+  height: 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.track-page .design-checkbox .checkmark::after {
+  content: '';
+  display: none;
+  width: 6px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+
+.track-page .design-checkbox input:checked~.checkmark {
+  background: #22c55e;
+}
+
+.track-page .design-checkbox input:checked~.checkmark::after {
+  display: block;
+}
+
+.track-page .design-checkbox.checked .checkmark {
+  background: var(--color-accent-primary);
+}
+
+.track-page .design-checkbox.updating {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.track-page .design-checkbox.updating .checkmark {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ==================== DESIGN PREVIEW ==================== */
+.track-page .design-preview {
+  height: 220px;
+  background: var(--color-bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.track-page .design-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* ==================== DESIGN PREVIEW WITH MOCKUP BACKGROUND ==================== */
+.track-page .design-preview-with-mockup {
+  width: 200px;
+  height: 180px;
+  overflow: hidden;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px auto;
+}
+
+.track-page .design-preview-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.track-page .design-preview-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* ==================== PES INFO ==================== */
+.track-page .pes-info {
+  padding: 14px 16px;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-bg-hover);
+}
+
+.track-page .pes-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.track-page .stat {
+  background: var(--color-bg-primary);
+  padding: 10px;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.track-page .stat-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.track-page .stat-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+
+/* ==================== NEEDLE SECTION ==================== */
+.track-page .needle-section {
+  padding: 14px 16px;
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-bg-hover);
+}
+
+.track-page .needle-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-primary);
+  margin-bottom: 10px;
+}
+
+.track-page .needle-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+}
+
+.track-page .needle-box {
+  aspect-ratio: 1;
+  min-height: 40px;
+  background: var(--color-bg-active);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.track-page .needle-box.assigned {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.track-page .needle-box.draggable {
+  cursor: grab;
+}
+
+.track-page .needle-box.dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.track-page .needle-box.drop-target {
+  border-color: var(--color-accent-primary);
+  border-style: dashed;
+}
+
+.track-page .needle-box.selected {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.10);
+}
+
+.track-page .needle-box.assigned:active {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.track-page .needle-number {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.track-page .needle-code {
+  font-size: 8px;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+/* ==================== COLOR SEQUENCE ==================== */
+.track-page .color-sequence-section {
+  padding: 14px 16px;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-bg-hover);
+}
+
+.track-page .color-sequence-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent-primary);
+  margin-bottom: 10px;
+}
+
+.track-page .color-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-bg-active);
+  border-radius: 6px;
+}
+
+.track-page .color-table {
+  width: 100%;
+  min-width: 400px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.track-page .color-table th {
+  background: var(--color-bg-primary);
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid var(--color-bg-active);
+  white-space: nowrap;
+}
+
+.track-page .color-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-bg-hover);
+  color: #334155;
+}
+
+.track-page .color-table tr:last-child td {
+  border-bottom: none;
+}
+
+.track-page .color-table tbody tr:hover {
+  background: var(--color-bg-primary);
+}
+
+.track-page .color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* ==================== DESIGN FILES ==================== */
+.track-page .design-files {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-bg-hover);
+}
+
+.track-page .file-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  color: white;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.track-page .file-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.track-page .file-btn.dst {
+  background: var(--color-accent-primary);
+}
+
+.track-page .file-btn.emb {
+  background: var(--color-accent-secondary);
+}
+
+.track-page .file-btn.pes {
+  background: var(--color-accent-secondary);
+}
+
+/* ==================== PAGINATION ==================== */
+.track-page .track-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 0;
+}
+
+.track-page .page-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-bg-active);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.track-page .page-btn:hover {
+  border-color: var(--color-text-tertiary);
+  color: var(--color-text-tertiary);
+}
+
+.track-page .page-btn.active {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: white;
+}
+
+.track-page .page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.track-page .page-btn:disabled:hover {
+  border-color: var(--color-bg-active);
+  color: var(--color-text-tertiary);
+}
+
+/* ==================== LOADING STATE ==================== */
+.track-page .track-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  color: var(--color-text-tertiary);
+}
+
+.track-page .spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--color-bg-active);
+  border-top-color: var(--color-accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.track-page .track-loading p {
+  font-size: 14px;
+}
+
+/* ==================== ERROR STATE ==================== */
+.track-page .track-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+  padding: 20px;
+}
+
+.track-page .error-icon {
+  margin-bottom: 16px;
+}
+
+.track-page .track-error h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 8px;
+}
+
+.track-page .track-error p {
+  color: var(--color-text-tertiary);
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+
+.track-page .btn-retry {
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.track-page .btn-retry:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+
+
+/* ==================== RESPONSIVE================ */
+
+/* Tablet */
+@media (max-width: 768px) {
+  .track-page {
+    padding: 12px;
+  }
+
+  .track-page>* {
+    max-width: 100%;
+  }
+
+  .track-page .track-order-header {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .track-page .track-order-header .order-info-row:last-child {
+    grid-column: span 2;
+  }
+
+  .track-page .order-value {
+    font-size: 16px;
+  }
+
+  .track-page .section-header {
+    padding: 12px 16px;
+  }
+
+  .track-page .items-container {
+    padding: 12px;
+  }
+
+  .track-page .item-header {
+    padding: 12px 14px;
+  }
+
+  .track-page .item-content {
+    padding: 12px;
+  }
+
+  .track-page .product-info-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .track-page .mockup-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .track-page .mockup-card img {
+    height: 280px;
+  }
+
+  .track-page .design-preview {
+    height: 180px;
+  }
+
+  .track-page .design-preview-with-mockup {
+    height: 180px;
+  }
+
+  .track-page .pes-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .track-page .needle-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .track-page .needle-box {
+    min-height: 36px;
+  }
+
+  .track-page .color-table th,
+  .track-page .color-table td {
+    padding: 8px 10px;
+  }
+
+  /* Hide NAME column on tablet */
+  .track-page .color-table th:nth-child(5),
+  .track-page .color-table td:nth-child(5) {
+    display: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .track-page {
+    padding: 4px;
+  }
+
+  .track-page>* {
+    max-width: 100%;
+  }
+
+  .track-page .track-order-header {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .track-page .track-order-header .order-info-row:last-child {
+    grid-column: span 2;
+  }
+
+  .track-page .order-label {
+    font-size: 12px;
+  }
+
+  .track-page .order-value {
+    font-size: 17px;
+  }
+
+  .track-page .status-badge {
+    font-size: 13px;
+    padding: 7px 14px;
+  }
+
+  .track-page .track-search {
+    margin-bottom: 8px;
+  }
+
+  .track-page .search-input {
+    padding: 12px 16px;
+    padding-right: 48px;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+
+  .track-page .section-header {
+    padding: 12px 14px;
+  }
+
+  .track-page .section-title-track {
+    font-size: 15px;
+  }
+
+  .track-page .section-count {
+    font-size: 13px;
+    padding: 3px 12px;
+  }
+
+  .track-page .track-section {
+    border-radius: 6px;
+  }
+
+  .track-page .items-container {
+    padding: 6px;
+  }
+
+  .track-page .item-block {
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  .track-page .item-header {
+    padding: 12px 14px;
+  }
+
+  .track-page .item-title {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+  }
+
+  .track-page .variant-badge {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+
+  .track-page .item-content {
+    padding: 10px;
+  }
+
+  .track-page .info-cell {
+    padding: 12px;
+    border-radius: 6px;
+  }
+
+  .track-page .info-label {
+    font-size: 11px;
+  }
+
+  .track-page .info-value {
+    font-size: 15px;
+  }
+
+  .track-page .info-value.color-value {
+    font-size: 14px;
+    padding: 5px 12px;
+  }
+
+  .track-page .mockup-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    justify-items: center;
+  }
+
+  .track-page .mockup-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-bg-active);
+    border-radius: 6px;
+    overflow: hidden;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .track-page .mockup-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+    background: var(--color-bg-primary);
+  }
+
+  .track-page .mockup-label {
+    padding: 8px;
+    font-size: 12px;
+    text-align: center;
+    font-weight: 600;
+    color: white;
+    background: var(--color-accent-primary);
+  }
+
+  .track-page .designs-section {
+    border-radius: 6px;
+  }
+
+  .track-page .designs-header {
+    padding: 12px 14px;
+  }
+
+  .track-page .designs-title {
+    font-size: 14px;
+  }
+
+  .track-page .design-header {
+    padding: 12px 14px;
+  }
+
+  .track-page .design-checkbox {
+    left: 14px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .track-page .design-checkbox .checkmark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .track-page .design-filename {
+    font-size: 13px;
+  }
+
+  .track-page .design-preview {
+    height: 180px;
+  }
+
+  .track-page .design-preview-with-mockup {
+    height: 180px;
+  }
+
+  .track-page .pes-info {
+    padding: 12px 14px;
+  }
+
+  .track-page .pes-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .track-page .stat {
+    padding: 8px 4px;
+    border-radius: 6px;
+  }
+
+  .track-page .stat-label {
+    font-size: 8px;
+  }
+
+  .track-page .stat-value {
+    font-size: 12px;
+  }
+
+  .track-page .needle-section {
+    padding: 12px 14px;
+  }
+
+  .track-page .needle-title {
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  /* Needle grid: 6 columns = 2 rows for 12 needles */
+  .track-page .needle-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+
+  .track-page .needle-box {
+    min-height: 38px;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+
+  .track-page .needle-number {
+    font-size: 10px;
+  }
+
+  .track-page .needle-code {
+    font-size: 8px;
+  }
+
+  .track-page .color-sequence-section {
+    padding: 12px 14px;
+  }
+
+  .track-page .color-sequence-title {
+    font-size: 13px;
+  }
+
+  .track-page .color-table {
+    font-size: 13px;
+  }
+
+  .track-page .color-table th {
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .track-page .color-table td {
+    padding: 8px;
+  }
+
+  .track-page .color-swatch {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Hide only NAME column on mobile - keep CHART visible when scrolling */
+  .track-page .color-table th:nth-child(5),
+  .track-page .color-table td:nth-child(5) {
+    display: none;
+  }
+
+  .track-page .design-files {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .track-page .file-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  .track-page .page-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .track-page .track-error h2 {
+    font-size: 20px;
+  }
+
+  .track-page .btn-retry {
+    padding: 12px 24px;
+    font-size: 15px;
+  }
+}
+
+/* Extra small */
+@media (max-width: 360px) {
+  .track-page {
+    padding: 3px;
+  }
+
+  /* Keep 6 columns for needle grid on extra small screens */
+  .track-page .needle-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+
+  .track-page .needle-box {
+    min-height: 34px;
+  }
+
+  .track-page .pes-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+
+
+/* ==================== QR SCANNER ==================== */
+
+/* Confirmation Modal */
+.track-page .confirm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.track-page .confirm-modal {
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  padding: 20px;
+  max-width: 320px;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+  animation: slideUp 0.2s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.track-page .confirm-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+.track-page .confirm-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.track-page .confirm-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.track-page .confirm-no {
+  background: var(--color-bg-hover);
+  color: var(--color-text-tertiary);
+}
+
+.track-page .confirm-no:hover {
+  background: var(--color-bg-active);
+}
+
+.track-page .confirm-yes {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.track-page .confirm-yes:hover {
+  opacity: 0.9;
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .track-page .confirm-overlay {
+    padding: 16px;
+  }
+
+  .track-page .confirm-modal {
+    padding: 16px;
+    max-width: 280px;
+  }
+
+  .track-page .confirm-title {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .track-page .confirm-btn {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}
+
+/* ==================== QR SCANNER ==================== */
+
+/* Search wrapper with QR button */
+.track-page .search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.track-page .search-wrapper .search-input {
+  padding-right: 50px;
+  cursor: pointer;
+}
+
+.track-page .qr-scan-btn {
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-accent-primary);
+  border-radius: 6px;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.track-page .qr-scan-btn:hover {
+  background: var(--color-accent-primary);
+}
+
+/* Scanner Overlay */
+.track-page .qr-scanner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.track-page .qr-scanner-modal {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 500px;
+}
+
+.track-page .qr-close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.track-page .qr-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.track-page #qr-reader {
+  width: 100%;
+  min-height: 350px;
+  background: #000;
+}
+
+.track-page #qr-reader video {
+  width: 100% !important;
+  height: auto !important;
+  transform: none !important;
+  -webkit-transform: none !important;
+}
+
+.track-page #qr-reader__scan_region video {
+  transform: none !important;
+}
+
+.track-page #qr-reader__dashboard {
+  padding: 10px !important;
+}
+
+.track-page .qr-scanner-error {
+  padding: 14px 20px;
+  background: #fef2f2;
+  color: var(--color-error);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .track-page .qr-scanner-overlay {
+    padding: 12px;
+  }
+
+  .track-page .qr-scanner-modal {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
+  .track-page .qr-scanner-header {
+    padding: 14px 16px;
+    font-size: 15px;
+  }
+
+  .track-page #qr-reader {
+    min-height: 300px;
+  }
+
+  .track-page .qr-scan-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+}
+
+/* ==================== WORKFLOW STATUS BAR ==================== */
+.track-page .workflow-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-hover) 100%);
+  border-radius: 6px;
+  margin: 6px 0 4px 0;
+}
+
+.track-page .workflow-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.track-page .workflow-step.pending {
+  opacity: 0.5;
+}
+
+.track-page .workflow-step.completed {
+  opacity: 1;
+}
+
+.track-page .workflow-step.completed .step-icon {
+  color: var(--color-success);
+  font-weight: bold;
+}
+
+.track-page .workflow-step.completed .step-label {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.track-page .step-icon {
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+
+.track-page .step-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.track-page .workflow-connector {
+  width: 20px;
+  height: 2px;
+  background: var(--color-bg-active);
+  border-radius: 1px;
+}
+
+/* ==================== WORKFLOW ACTION BUTTONS ==================== */
+.track-page .workflow-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 4px 0;
+  /* margin-bottom: 6px; */
+  /* min-height: 36px; */
+}
+
+.track-page .workflow-btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+.track-page .workflow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.track-page .workflow-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.track-page .btn-staff {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.track-page .btn-staff:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.track-page .btn-qc-approve {
+  background: linear-gradient(135deg, var(--color-success) 0%, var(--color-success) 100%);
+  color: white;
+}
+
+.track-page .btn-qc-approve:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.track-page .btn-qc-reject {
+  background: linear-gradient(135deg, var(--color-error) 0%, var(--color-error) 100%);
+  color: white;
+}
+
+.track-page .btn-qc-reject:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
+.track-page .btn-packing {
+  background: linear-gradient(135deg, var(--color-warning) 0%, #d97706 100%);
+  color: white;
+}
+
+.track-page .btn-packing:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+.track-page .btn-shipout {
+  background: linear-gradient(135deg, var(--color-info) 0%, #2563eb 100%);
+  color: white;
+}
+
+.track-page .btn-shipout:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+}
+
+.track-page .workflow-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  color: #15803d;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.track-page .workflow-waiting {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.track-page .workflow-cancelled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  color: var(--color-error);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.track-page .workflow-closed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, var(--color-bg-hover) 0%, var(--color-bg-active) 100%);
+  color: #475569;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Mobile responsive for workflow */
+@media (max-width: 480px) {
+  .track-page .workflow-status-bar {
+    padding: 10px 8px;
+    gap: 2px;
+  }
+
+  .track-page .workflow-step {
+    padding: 4px 6px;
+  }
+
+  .track-page .step-icon {
+    font-size: 14px;
+  }
+
+  .track-page .step-label {
+    font-size: 9px;
+  }
+
+  .track-page .workflow-connector {
+    width: 12px;
+  }
+
+  .track-page .workflow-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .track-page .workflow-btn-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .track-page .workflow-btn-group .workflow-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ==================== Per-item note ==================== */
+.track-page .item-note-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+}
+
+.track-page .item-note-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 52px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast);
+}
+
+.track-page .item-note-input:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+}
+
+.track-page .item-note-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.track-page .item-note-save-btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-accent-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), opacity var(--transition-fast);
+}
+
+.track-page .item-note-save-btn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.track-page .item-note-save-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Khung ảnh trống của biến thể =====
+   Biến thể chưa có ảnh thì vẫn dựng khung, không bỏ trống hàng — nhìn vào là
+   biết "chưa có ảnh" chứ không phải "trang lỗi". */
+.mockup-card-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    border: 1px dashed var(--color-border-secondary, #d9ddd9);
+    background: var(--color-bg-tertiary, #f1f3f1);
+}
+
+.mockup-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    color: var(--color-text-muted, #9ca3af);
+}
+
+.mockup-empty em {
+    font-style: normal;
+    font-size: 12.5px;
+    font-weight: 600;
+}

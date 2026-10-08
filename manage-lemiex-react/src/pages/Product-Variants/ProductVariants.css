@@ -1,0 +1,1066 @@
+/* Product Variants Page */
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.product-variants-page {
+  max-width: 100%;
+}
+
+/* Page Header */
+.product-variants-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 20px;
+}
+
+.product-variants-page .header-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.product-variants-page .page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.product-variants-page .page-subtitle {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+/* Filters Section */
+.product-variants-page .filters-section {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border-primary);
+}
+
+.product-variants-page .filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.product-variants-page .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.product-variants-page .filter-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-variants-page .filter-input,
+.product-variants-page .filter-select {
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  transition: all 0.2s;
+}
+
+.product-variants-page .filter-input:focus,
+.product-variants-page .filter-select:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.product-variants-page .filter-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.product-variants-page .filters-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-bg-tertiary);
+}
+
+/* Page Content */
+.product-variants-page .page-content {
+  min-height: 400px;
+}
+
+/* Loading Container */
+.product-variants-page .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  gap: 16px;
+}
+
+.product-variants-page .loading-container p {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Empty State */
+.product-variants-page .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  border: 2px dashed var(--color-border-primary);
+}
+
+.product-variants-page .empty-state-icon {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.product-variants-page .empty-state h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.product-variants-page .empty-state p {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  margin: 0 0 20px 0;
+}
+
+/* Alert */
+.product-variants-page .alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.product-variants-page .alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.product-variants-page .alert-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.product-variants-page .btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.product-variants-page .btn-primary {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.product-variants-page .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.product-variants-page .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.product-variants-page .btn-secondary:hover {
+  background: var(--color-bg-primary);
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+}
+
+.product-variants-page .btn-sm {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+/* Table Action Buttons - Additional Styles */
+.product-variants-page .table-btn-stock {
+  background: #f5f3ff;
+  border-color: #e9d5ff;
+  color: var(--color-accent-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.product-variants-page .table-btn-stock:hover {
+  background: var(--color-accent-secondary);
+  border-color: var(--color-accent-secondary);
+  color: white;
+}
+
+.product-variants-page .table-btn-delete {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: var(--color-error);
+}
+
+.product-variants-page .table-btn-delete:hover {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: white;
+}
+
+/* Product Mockup */
+.product-variants-page .product-mockup {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border-primary);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.product-variants-page .product-mockup img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-variants-page .mockup-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-border-secondary);
+}
+
+
+/* Color Dots */
+.product-variants-page .color-dots-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+}
+
+.product-variants-page .color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.product-variants-page .color-dot:hover {
+  transform: scale(1.2);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Size Badges */
+.product-variants-page .size-badges-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+}
+
+.product-variants-page .size-badge {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-primary);
+  white-space: nowrap;
+}
+
+/* Pagination Wrapper */
+.product-variants-page .pagination-wrapper {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border-primary);
+}
+
+.product-variants-page .pagination-info-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.product-variants-page .results-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-variants-page .results-text {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+.product-variants-page .results-text strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.product-variants-page .per-page-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-variants-page .per-page-label {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  font-weight: 500;
+}
+
+.product-variants-page .per-page-select {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.product-variants-page .per-page-select:hover {
+  border-color: var(--color-accent-secondary);
+}
+
+.product-variants-page .per-page-select:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.product-variants-page .pagination-controls-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.product-variants-page .pagination-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.product-variants-page .pagination-btn {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-variants-page .pagination-btn:hover:not(:disabled) {
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+  background: #f5f3ff;
+}
+
+.product-variants-page .pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.product-variants-page .pagination-btn-page {
+  min-width: 40px;
+  justify-content: center;
+}
+
+.product-variants-page .pagination-btn-active {
+  background: var(--color-accent-primary);
+  color: white;
+  border-color: transparent;
+}
+
+.product-variants-page .pagination-btn-active:hover {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.product-variants-page .pagination-btn-nav {
+  padding: 8px 16px;
+}
+
+.product-variants-page .pagination-icon {
+  font-size: 16px;
+}
+
+.product-variants-page .pagination-text {
+  font-size: 13px;
+}
+
+.product-variants-page .pagination-dots {
+  padding: 0 4px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.product-variants-page .pagination-pages {
+  display: flex;
+  gap: 6px;
+}
+
+.product-variants-page .pagination-jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-variants-page .jump-label,
+.product-variants-page .jump-total {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.product-variants-page .jump-input {
+  width: 60px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.product-variants-page .jump-input:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .product-variants-page {
+    padding: 16px;
+  }
+
+  .product-variants-page .page-header {
+    flex-direction: column;
+  }
+
+  .product-variants-page .page-title {
+    font-size: 24px;
+  }
+
+  .product-variants-page .filters-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-variants-page .pagination-info-section,
+  .product-variants-page .pagination-controls-section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .product-variants-page .pagination-nav {
+    justify-content: center;
+  }
+
+  .product-variants-page .pagination-jump {
+    justify-content: center;
+  }
+
+  .product-variants-page .pagination-text {
+    display: none;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .product-variants-page,
+[data-theme="dark"] .product-variants-page {
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+}
+
+.dark-theme .product-variants-page .page-title,
+[data-theme="dark"] .product-variants-page .page-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .page-subtitle,
+[data-theme="dark"] .product-variants-page .page-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .filters-section,
+[data-theme="dark"] .product-variants-page .filters-section {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .product-variants-page .filter-label,
+[data-theme="dark"] .product-variants-page .filter-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .product-variants-page .filter-input,
+.dark-theme .product-variants-page .filter-select,
+[data-theme="dark"] .product-variants-page .filter-input,
+[data-theme="dark"] .product-variants-page .filter-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .filter-input::placeholder,
+[data-theme="dark"] .product-variants-page .filter-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .product-variants-page .filter-input:focus,
+.dark-theme .product-variants-page .filter-select:focus,
+[data-theme="dark"] .product-variants-page .filter-input:focus,
+[data-theme="dark"] .product-variants-page .filter-select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .product-variants-page .filters-actions,
+[data-theme="dark"] .product-variants-page .filters-actions {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variants-page .empty-state,
+[data-theme="dark"] .product-variants-page .empty-state {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variants-page .empty-state h2,
+[data-theme="dark"] .product-variants-page .empty-state h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .empty-state p,
+[data-theme="dark"] .product-variants-page .empty-state p {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .loading-container p,
+[data-theme="dark"] .product-variants-page .loading-container p {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .alert-error,
+[data-theme="dark"] .product-variants-page .alert-error {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.dark-theme .product-variants-page .btn-secondary,
+[data-theme="dark"] .product-variants-page .btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variants-page .btn-secondary:hover,
+[data-theme="dark"] .product-variants-page .btn-secondary:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .product-variants-page .product-mockup,
+[data-theme="dark"] .product-variants-page .product-mockup {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variants-page .size-badge,
+[data-theme="dark"] .product-variants-page .size-badge {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .product-variants-page .pagination-wrapper,
+[data-theme="dark"] .product-variants-page .pagination-wrapper {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .product-variants-page .pagination-info-section,
+[data-theme="dark"] .product-variants-page .pagination-info-section {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variants-page .results-text,
+[data-theme="dark"] .product-variants-page .results-text {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .results-text strong,
+[data-theme="dark"] .product-variants-page .results-text strong {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .per-page-label,
+[data-theme="dark"] .product-variants-page .per-page-label {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .per-page-select,
+[data-theme="dark"] .product-variants-page .per-page-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .pagination-btn,
+[data-theme="dark"] .product-variants-page .pagination-btn {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .product-variants-page .pagination-btn:hover:not(:disabled),
+[data-theme="dark"] .product-variants-page .pagination-btn:hover:not(:disabled) {
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+  background: var(--color-bg-hover);
+}
+
+.dark-theme .product-variants-page .pagination-dots,
+[data-theme="dark"] .product-variants-page .pagination-dots {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .product-variants-page .jump-label,
+.dark-theme .product-variants-page .jump-total,
+[data-theme="dark"] .product-variants-page .jump-label,
+[data-theme="dark"] .product-variants-page .jump-total {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .jump-input,
+[data-theme="dark"] .product-variants-page .jump-input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .table-btn-stock,
+[data-theme="dark"] .product-variants-page .table-btn-stock {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .product-variants-page .table-btn-delete,
+[data-theme="dark"] .product-variants-page .table-btn-delete {
+  background: var(--color-error-light);
+  border-color: var(--color-error-light);
+}
+
+/* Product variants table specific styles */
+.dark-theme .product-variants-page .data-table td,
+[data-theme="dark"] .product-variants-page .data-table td {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variants-page .data-table tbody tr:hover td,
+[data-theme="dark"] .product-variants-page .data-table tbody tr:hover td {
+  color: var(--color-text-primary);
+}
+
+/* Product name column */
+.dark-theme .product-variants-page .data-table td:nth-child(2),
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(2) {
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+/* Color dots container */
+.dark-theme .product-variants-page .color-dots-container,
+[data-theme="dark"] .product-variants-page .color-dots-container {
+  background: transparent;
+}
+
+/* Mockup placeholder */
+.dark-theme .product-variants-page .mockup-placeholder,
+[data-theme="dark"] .product-variants-page .mockup-placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Product info in first column */
+.dark-theme .product-variants-page .data-table td a,
+.dark-theme .product-variants-page .data-table td strong,
+[data-theme="dark"] .product-variants-page .data-table td a,
+[data-theme="dark"] .product-variants-page .data-table td strong {
+  color: var(--color-text-primary) !important;
+}
+
+/* Brand name - override inline color */
+.dark-theme .product-variants-page .data-table td span,
+[data-theme="dark"] .product-variants-page .data-table td span {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Style badge - make it more visible */
+.dark-theme .product-variants-page .style-badge,
+[data-theme="dark"] .product-variants-page .style-badge {
+  background: var(--color-accent-primary) !important;
+  color: var(--color-accent-primary) !important;
+}
+
+/* Variant count text - override inline color */
+.dark-theme .product-variants-page .data-table td small,
+[data-theme="dark"] .product-variants-page .data-table td small {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Price range text - override inline style */
+.dark-theme .product-variants-page .data-table td:nth-child(7),
+.dark-theme .product-variants-page .data-table td:nth-child(7) span,
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(7),
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(7) span {
+  color: var(--color-text-primary) !important;
+}
+
+/* Variants column - override inline dark text */
+.dark-theme .product-variants-page .data-table td:nth-child(4) span,
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(4) span {
+  color: var(--color-text-primary) !important;
+}
+
+/* All divs with inline color in table */
+.dark-theme .product-variants-page .data-table td div,
+[data-theme="dark"] .product-variants-page .data-table td div {
+  color: inherit;
+}
+
+/* Total Stock column - stock badge with background */
+.dark-theme .product-variants-page .data-table td:nth-child(5) span,
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(5) span {
+  /* Keep the colored backgrounds but ensure text is readable */
+  background-color: var(--color-success-light) !important;
+  color: var(--color-success) !important;
+}
+
+/* Stock low warning */
+.dark-theme .product-variants-page .data-table td:nth-child(5) span[style*="f59e0b"],
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(5) span[style*="f59e0b"] {
+  background-color: var(--color-warning-light) !important;
+  color: var(--color-warning) !important;
+}
+
+/* Stock out of stock */
+.dark-theme .product-variants-page .data-table td:nth-child(5) span[style*="ef4444"],
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(5) span[style*="ef4444"] {
+  background-color: var(--color-error-light) !important;
+  color: var(--color-error) !important;
+}
+
+/* Status column (7th) - ACTIVE badge */
+.dark-theme .product-variants-page .data-table td:nth-child(7)>span,
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(7)>span {
+  background: var(--color-success-light) !important;
+  color: var(--color-success) !important;
+}
+
+/* Status inactive - based on inline color */
+.dark-theme .product-variants-page .data-table td:nth-child(7)>span[style*="ef4444"],
+[data-theme="dark"] .product-variants-page .data-table td:nth-child(7)>span[style*="ef4444"] {
+  background: var(--color-error-light) !important;
+  color: var(--color-error) !important;
+}
+
+/* ========================================
+   CATEGORY TABS (Embroidery / Print)
+   ======================================== */
+.product-variants-page .category-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 0;
+  padding: 3px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  width: fit-content;
+}
+
+.product-variants-page .category-tab {
+  padding: 5px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.product-variants-page .category-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.product-variants-page .category-tab.active {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive Category Tabs */
+@media (max-width: 768px) {
+  .product-variants-page .category-tabs {
+    padding: 3px;
+  }
+
+  .product-variants-page .category-tab {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}
+
+/* Dark Mode Category Tabs */
+.dark-theme .product-variants-page .category-tabs,
+[data-theme="dark"] .product-variants-page .category-tabs {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .product-variants-page .category-tab,
+[data-theme="dark"] .product-variants-page .category-tab {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variants-page .category-tab:hover,
+[data-theme="dark"] .product-variants-page .category-tab:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .product-variants-page .category-tab.active,
+[data-theme="dark"] .product-variants-page .category-tab.active {
+  background: var(--color-bg-secondary);
+  color: var(--color-accent-primary);
+}
+
+
+/* Explains that a dual-capability product appearing in both tabs is ONE lot of stock,
+   not two. Scoped to the page so the class cannot leak to other screens. */
+.product-variants-page .shared-stock-note {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--color-accent-primary);
+  background: var(--status-info-bg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 12.5px;
+  color: var(--status-info-ink);
+  line-height: 1.5;
+}
+
+.dark-theme .product-variants-page .shared-stock-note,
+[data-theme="dark"] .product-variants-page .shared-stock-note {
+  background: var(--color-accent-light);
+  border-left-color: var(--color-accent-primary);
+  color: var(--color-text-secondary);
+}
+
+
+/* Marks a product that carries BOTH capability labels, so a viewer understands why
+   the same row (and the same stock figure) appears under Embroidery and Print. */
+.product-variants-page .dual-method-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--color-accent-secondary);
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.dark-theme .product-variants-page .dual-method-badge,
+[data-theme="dark"] .product-variants-page .dual-method-badge {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-light);
+  color: var(--color-text-primary);
+}
+
+/* ==================== DỌN LẠI BẢNG ====================
+ * Trước đây phần lớn ô trong bảng tô màu bằng style inline ngay trong JSX
+ * (#111827, #6b7280, #ecfdf5...), nên không chạy dark mode và mỗi cột một
+ * kiểu. Chuyển hết về class dùng token.
+ */
+.product-variants-page .cell-empty {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.product-variants-page .price-single,
+.product-variants-page .price-range {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Khoảng giá xếp NGANG thay vì ba dòng chồng: ba dòng làm mọi hàng cao thêm
+   ~28px mà chỉ để nói một khoảng. */
+.product-variants-page .price-range {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.product-variants-page .price-range-sep {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.product-variants-page .pv-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.product-variants-page .pv-status.is-active {
+  background: var(--status-success-bg);
+  color: var(--status-success-ink);
+}
+
+.product-variants-page .pv-status.is-inactive {
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-ink);
+}
+
+/* Ba nút thao tác: chỉ "Stock" là hành động thường dùng nên giữ màu nhấn nhẹ,
+   View trung tính, Delete chỉ lộ đỏ khi rê chuột — trước đây cả ba đều tô nền
+   nên hàng nào cũng có ba mảng màu kéo mắt. */
+.product-variants-page .table-actions .table-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.product-variants-page .table-btn-stock {
+  background: var(--color-accent-subtle);
+  border-color: color-mix(in srgb, var(--color-accent-primary) 30%, transparent);
+  color: var(--color-accent-primary);
+}
+
+.product-variants-page .table-btn-stock:hover {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+}
+
+.product-variants-page .table-btn-delete {
+  background: transparent;
+  border-color: var(--color-border-primary);
+  color: var(--color-text-tertiary);
+}
+
+.product-variants-page .table-btn-delete:hover {
+  background: var(--color-error-light);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* Mã kiểu (G5000, T-SHIRT…) đang là chữ tím — tàn dư bảng màu cũ. Đây là mã
+   tra cứu, không phải link, nên dùng chữ phụ + chữ đều nét cho dễ dò. */
+.product-variants-page .product-style {
+  color: var(--color-text-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.product-variants-page .product-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.product-variants-page .product-cell-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.product-variants-page .product-cell-title strong {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+.product-variants-page .product-brand {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+}

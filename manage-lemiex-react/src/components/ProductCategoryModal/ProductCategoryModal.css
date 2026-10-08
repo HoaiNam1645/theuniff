@@ -1,0 +1,407 @@
+/* Khong blur lop phu — xem chu thich o .modal-overlay trong base.css */
+.product-category-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: categoryFadeIn 0.2s ease-out;
+}
+
+@keyframes categoryFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.product-category-modal-overlay .product-category-modal-content {
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+    width: 90%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border-primary);
+    animation: categorySlideUp 0.3s ease-out;
+}
+
+@keyframes categorySlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.product-category-modal-overlay .product-category-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.product-category-modal-overlay .header-text h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: -0.02em;
+}
+
+.product-category-modal-overlay .header-text p {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    color: var(--color-text-tertiary);
+}
+
+.product-category-modal-overlay .modal-close-btn {
+    background: var(--color-bg-tertiary);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--color-text-tertiary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.product-category-modal-overlay .modal-close-btn:hover {
+    background: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.product-category-modal-overlay .product-category-modal-body {
+    padding: 28px;
+}
+
+.product-category-modal-overlay .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 600px) {
+    .product-category-modal-overlay .categories-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.product-category-modal-overlay .category-card {
+    position: relative;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-border-primary);
+    border-radius: 10px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.product-category-modal-overlay .category-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--category-color);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.product-category-modal-overlay .category-card:hover {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-border-secondary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.product-category-modal-overlay .category-card:hover::before {
+    opacity: 0.5;
+}
+
+.product-category-modal-overlay .category-card.selected {
+    background: #eff6ff;
+    border-color: var(--category-color);
+    box-shadow: var(--shadow-sm);
+}
+
+.product-category-modal-overlay .category-card.selected::before {
+    opacity: 1;
+}
+
+.product-category-modal-overlay .category-icon-wrapper {
+    margin-bottom: 16px;
+}
+
+.product-category-modal-overlay .category-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--color-bg-tertiary), var(--color-border-primary));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    border: 1px solid var(--color-border-primary);
+}
+
+.product-category-modal-overlay .category-content {
+    position: relative;
+}
+
+.product-category-modal-overlay .category-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    letter-spacing: -0.01em;
+}
+
+.product-category-modal-overlay .category-subtitle {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 3px 10px;
+    background: var(--color-border-primary);
+    border-radius: 10px;
+    font-size: 0.75rem;
+    color: var(--color-text-tertiary);
+}
+
+.product-category-modal-overlay .category-description {
+    margin: 12px 0 16px;
+    font-size: 0.875rem;
+    color: var(--color-text-tertiary);
+    line-height: 1.5;
+}
+
+.product-category-modal-overlay .category-features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-category-modal-overlay .category-features li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.product-category-modal-overlay .feature-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--category-color, var(--color-accent-primary));
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.product-category-modal-overlay .selected-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    background: var(--category-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    animation: categoryPopIn 0.2s ease-out;
+}
+
+@keyframes categoryPopIn {
+    from {
+        transform: scale(0);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+.product-category-modal-overlay .product-category-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 28px;
+    border-top: 1px solid var(--color-border-primary);
+    background: var(--color-bg-primary);
+}
+
+.product-category-modal-overlay .btn-cancel {
+    padding: 12px 24px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-secondary);
+    border-radius: 8px;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.product-category-modal-overlay .btn-cancel:hover {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-text-muted);
+}
+
+.product-category-modal-overlay .btn-continue {
+    padding: 12px 28px;
+    background: var(--color-accent-primary);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+}
+
+.product-category-modal-overlay .btn-continue:hover:not(.disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.product-category-modal-overlay .btn-continue.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.product-category-modal-overlay .btn-arrow {
+    font-size: 1.1rem;
+    transition: transform 0.2s;
+}
+
+.product-category-modal-overlay .btn-continue:hover:not(.disabled) .btn-arrow {
+    transform: translateX(3px);
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .product-category-modal-overlay .product-category-modal-content,
+[data-theme="dark"] .product-category-modal-overlay .product-category-modal-content {
+    background: var(--color-bg-secondary, var(--color-bg-secondary));
+    border-color: var(--color-border-primary, var(--color-border-primary));
+    box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .product-category-modal-overlay .product-category-modal-header,
+[data-theme="dark"] .product-category-modal-overlay .product-category-modal-header {
+    border-bottom-color: var(--color-border-primary, var(--color-border-primary));
+}
+
+.dark-theme .product-category-modal-overlay .header-text h2,
+[data-theme="dark"] .product-category-modal-overlay .header-text h2 {
+    color: var(--color-text-primary, var(--color-text-primary));
+}
+
+.dark-theme .product-category-modal-overlay .header-text p,
+[data-theme="dark"] .product-category-modal-overlay .header-text p {
+    color: var(--color-text-tertiary, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .modal-close-btn,
+[data-theme="dark"] .product-category-modal-overlay .modal-close-btn {
+    background: var(--color-bg-tertiary, var(--color-border-primary));
+    color: var(--color-text-tertiary, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .modal-close-btn:hover,
+[data-theme="dark"] .product-category-modal-overlay .modal-close-btn:hover {
+    background: var(--color-bg-hover, var(--color-text-secondary));
+    color: var(--color-text-primary, var(--color-text-primary));
+}
+
+.dark-theme .product-category-modal-overlay .category-card,
+[data-theme="dark"] .product-category-modal-overlay .category-card {
+    background: var(--color-bg-tertiary, var(--color-border-primary));
+    border-color: var(--color-border-primary, var(--color-border-primary));
+}
+
+.dark-theme .product-category-modal-overlay .category-card:hover,
+[data-theme="dark"] .product-category-modal-overlay .category-card:hover {
+    background: var(--color-bg-hover, var(--color-border-primary));
+    border-color: var(--color-border-hover, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .category-card.selected,
+[data-theme="dark"] .product-category-modal-overlay .category-card.selected {
+    background: var(--color-accent-light);
+    border-color: var(--category-color);
+}
+
+.dark-theme .product-category-modal-overlay .category-icon,
+[data-theme="dark"] .product-category-modal-overlay .category-icon {
+    background: linear-gradient(135deg, var(--color-border-primary), var(--color-border-primary));
+    border-color: var(--color-border-primary, var(--color-border-primary));
+}
+
+.dark-theme .product-category-modal-overlay .category-title,
+[data-theme="dark"] .product-category-modal-overlay .category-title {
+    color: var(--color-text-primary, var(--color-text-primary));
+}
+
+.dark-theme .product-category-modal-overlay .category-subtitle,
+[data-theme="dark"] .product-category-modal-overlay .category-subtitle {
+    background: var(--color-bg-tertiary, var(--color-border-primary));
+    color: var(--color-text-tertiary, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .category-description,
+[data-theme="dark"] .product-category-modal-overlay .category-description {
+    color: var(--color-text-tertiary, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .category-features li,
+[data-theme="dark"] .product-category-modal-overlay .category-features li {
+    color: var(--color-text-secondary, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .product-category-modal-footer,
+[data-theme="dark"] .product-category-modal-overlay .product-category-modal-footer {
+    border-top-color: var(--color-border-primary, var(--color-border-primary));
+    background: var(--color-bg-primary, var(--shadow-color, rgba(0, 0, 0, 0.4)));
+}
+
+.dark-theme .product-category-modal-overlay .btn-cancel,
+[data-theme="dark"] .product-category-modal-overlay .btn-cancel {
+    background: transparent;
+    border-color: var(--color-border-primary, var(--color-text-secondary));
+    color: var(--color-text-secondary, var(--color-text-secondary));
+}
+
+.dark-theme .product-category-modal-overlay .btn-cancel:hover,
+[data-theme="dark"] .product-category-modal-overlay .btn-cancel:hover {
+    background: var(--color-bg-tertiary, var(--color-border-primary));
+    color: var(--color-text-primary, var(--color-text-primary));
+}

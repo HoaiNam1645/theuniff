@@ -1,0 +1,731 @@
+/* ===== CSS Variables ===== */
+.embroidery-progress-page {
+    --progress-complete: var(--color-success);
+    --progress-high: var(--color-info);
+    --progress-medium: var(--color-warning);
+    --progress-low: var(--color-error);
+    --tree-border: var(--color-bg-active);
+    --tree-bg: var(--color-bg-primary);
+    --tree-hover: var(--color-bg-hover);
+    --card-bg: var(--color-bg-secondary);
+    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    --text-primary: #1e293b;
+    --text-secondary: var(--color-text-tertiary);
+    --text-muted: var(--color-text-muted);
+    --warning-bg: #fffbeb;
+    --warning-border: var(--color-warning);
+    --warning-text: #92400e;
+    --error-bg: #fef2f2;
+    --error-border: var(--color-error);
+    --error-text: var(--color-error);
+    --success-bg: #f0fdf4;
+    --success-border: var(--color-success);
+    --success-text: var(--color-success);
+}
+
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.embroidery-progress-page {
+    position: relative;
+}
+
+/* ===== Scroll Navigator ===== */
+.embroidery-progress-page .scroll-navigator {
+    position: fixed;
+    right: 24px;
+    bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+}
+
+.embroidery-progress-page .scroll-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--card-bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.embroidery-progress-page .scroll-btn:hover {
+    transform: scale(1.1);
+    box-shadow: var(--shadow-sm);
+}
+
+.embroidery-progress-page .scroll-btn svg {
+    color: var(--text-secondary);
+}
+
+/* ===== Loading & Error ===== */
+.embroidery-progress-page .embroidery-loading {
+    display: flex;
+    justify-content: center;
+    padding: 60px 20px;
+}
+
+.embroidery-progress-page .embroidery-error {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+}
+
+.embroidery-progress-page .embroidery-error .error-icon {
+    margin-bottom: 16px;
+}
+
+.embroidery-progress-page .embroidery-error h3 {
+    color: var(--error-text);
+    margin: 0 0 20px 0;
+}
+
+.embroidery-progress-page .embroidery-error .btn-retry {
+    padding: 10px 24px;
+    background: var(--color-accent-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.embroidery-progress-page .embroidery-error .btn-retry:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+/* ===== Header Actions ===== */
+/* ===== Header Actions ===== */
+.embroidery-progress-page .ep-header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.embroidery-progress-page .ep-btn-action {
+    padding: 8px 16px;
+    background: var(--tree-bg);
+    color: var(--text-secondary);
+    border: 1px solid var(--tree-border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.embroidery-progress-page .ep-btn-action:hover {
+    background: var(--tree-hover);
+}
+
+.embroidery-progress-page .ep-btn-action.btn-refresh {
+    background: var(--color-accent-primary);
+    color: white;
+    border: none;
+}
+
+.embroidery-progress-page .ep-btn-action.btn-refresh:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+/* ===== Summary Card ===== */
+.embroidery-progress-page .summary-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--card-shadow);
+}
+
+.embroidery-progress-page .summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.embroidery-progress-page .summary-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.embroidery-progress-page .summary-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-family: 'SF Mono', 'Monaco', monospace;
+}
+
+.embroidery-progress-page .summary-progress {
+    position: relative;
+    height: 24px;
+    background: var(--tree-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.embroidery-progress-page .summary-progress-bar {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.5s ease;
+}
+
+.embroidery-progress-page .summary-progress-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ===== Tree Container ===== */
+.embroidery-progress-page .tree-container {
+    background: var(--card-bg);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: var(--card-shadow);
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-size: 13px;
+}
+
+.embroidery-progress-page .tree-empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+}
+
+/* ===== Date Row (Level 1) ===== */
+.embroidery-progress-page .tree-date {
+    margin-bottom: 4px;
+}
+
+.embroidery-progress-page .tree-date-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--tree-bg);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 4px solid var(--color-accent-primary);
+}
+
+.embroidery-progress-page .tree-date-header:hover {
+    background: var(--tree-hover);
+}
+
+.embroidery-progress-page .tree-date-header.expanded {
+    border-left-color: var(--progress-high);
+}
+
+.embroidery-progress-page .tree-icon,
+.embroidery-progress-page .tree-station-icon {
+    font-size: 10px;
+    color: var(--color-accent-primary);
+    transition: transform 0.2s;
+    width: 12px;
+    flex-shrink: 0;
+}
+
+.embroidery-progress-page .tree-icon.expanded,
+.embroidery-progress-page .tree-station-icon.expanded {
+    transform: rotate(90deg);
+}
+
+.embroidery-progress-page .tree-date-label {
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 100px;
+}
+
+.embroidery-progress-page .tree-progress {
+    flex: 1;
+    max-width: 200px;
+    height: 8px;
+    background: var(--tree-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.embroidery-progress-page .tree-progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.embroidery-progress-page .tree-stats {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.embroidery-progress-page .tree-pending-badge {
+    background: var(--error-bg);
+    color: var(--error-text);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: auto;
+}
+
+/* ===== Flow Mini Badges ===== */
+.embroidery-progress-page .flow-mini-badges {
+    display: flex;
+    gap: 4px;
+    margin-left: 12px;
+}
+
+.embroidery-progress-page .flow-mini-badges.station-flow {
+    margin-left: auto;
+}
+
+.embroidery-progress-page .flow-mini-badge {
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-family: 'SF Mono', 'Monaco', monospace;
+}
+
+.embroidery-progress-page .flow-mini-badge.produced {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--color-info);
+}
+
+.embroidery-progress-page .flow-mini-badge.qc {
+    background: var(--color-accent-light);
+    color: var(--color-accent-secondary);
+}
+
+.embroidery-progress-page .flow-mini-badge.packed {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+}
+
+.embroidery-progress-page .flow-mini-badge.shipped {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--color-success);
+}
+
+/* ===== Stacked Progress Bar (Horizontal - 4 columns) ===== */
+.embroidery-progress-page .stacked-progress-container {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex: 1;
+    width: 100%;
+}
+
+.embroidery-progress-page .stacked-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    /* Equal width columns */
+    min-width: 0;
+    /* Prevent overflow */
+}
+
+.embroidery-progress-page .stacked-bar-bg {
+    width: 100%;
+    height: 8px;
+    /* Slightly thinner for horizontal layout */
+    background: var(--tree-border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.embroidery-progress-page .stacked-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Bar colors - 5 stages */
+.embroidery-progress-page .stacked-bar.done {
+    background: linear-gradient(90deg, var(--color-info), #60a5fa) !important;
+}
+
+.embroidery-progress-page .stacked-bar.quality-control {
+    background: var(--color-accent-primary) !important;
+}
+
+.embroidery-progress-page .flow-progress-bar.quality-control {
+    background: var(--color-accent-primary) !important;
+}
+
+.embroidery-progress-page .stacked-bar.packed {
+    background: linear-gradient(90deg, var(--color-warning), #fbbf24) !important;
+}
+
+.embroidery-progress-page .stacked-bar.shipped {
+    background: linear-gradient(90deg, #06b6d4, #22d3ee) !important;
+}
+
+/* Labels - same style as tree-stats */
+/* Labels - column style */
+.embroidery-progress-page .stacked-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-family: 'SF Mono', 'Monaco', monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ===== Stations (Level 2) ===== */
+.embroidery-progress-page .tree-stations {
+    margin-left: 24px;
+    padding: 8px 0;
+    border-left: 2px solid var(--tree-border);
+}
+
+.embroidery-progress-page .tree-station {
+    margin-left: 12px;
+    padding: 4px 0;
+}
+
+.embroidery-progress-page .tree-station-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--warning-bg);
+    border-radius: 6px;
+    border-left: 3px solid var(--warning-border);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.embroidery-progress-page .tree-station-header:hover {
+    filter: brightness(0.97);
+}
+
+.embroidery-progress-page .tree-station-header.expanded {
+    border-left-color: var(--progress-high);
+}
+
+.embroidery-progress-page .tree-branch {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.embroidery-progress-page .tree-branch.deep {
+    margin-left: 20px;
+}
+
+.embroidery-progress-page .tree-station-name {
+    font-weight: 600;
+    color: var(--warning-text);
+}
+
+.embroidery-progress-page .tree-station-count {
+    color: #b45309;
+    font-size: 12px;
+}
+
+/* ===== Pending Orders (Level 3) ===== */
+.embroidery-progress-page .tree-orders {
+    margin-left: 44px;
+    padding: 4px 0;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.embroidery-progress-page .tree-order {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin: 2px 0;
+    background: var(--error-bg);
+    border-radius: 4px;
+    border-left: 2px solid var(--error-border);
+}
+
+.embroidery-progress-page .tree-order-text {
+    color: var(--error-text);
+    font-size: 12px;
+}
+
+/* ===== Complete State ===== */
+.embroidery-progress-page .tree-complete {
+    background: var(--success-bg) !important;
+    border-left: 3px solid var(--success-border) !important;
+}
+
+.embroidery-progress-page .tree-complete-text {
+    color: var(--success-text);
+    font-weight: 500;
+}
+
+/* ===== Dark Theme ===== */
+.dark-theme .embroidery-progress-page,
+[data-theme="dark"] .embroidery-progress-page {
+    --tree-border: var(--color-text-secondary);
+    --tree-bg: var(--color-bg-secondary);
+    --tree-hover: var(--color-text-secondary);
+    --card-bg: var(--color-text-primary);
+    --card-shadow: 0 2px 8px var(--shadow-color, rgba(0, 0, 0, 0.4));
+    --text-primary: var(--color-bg-primary);
+    --text-secondary: var(--color-text-muted);
+    --text-muted: var(--color-text-tertiary);
+    --warning-bg: var(--status-warning-bg);
+    --warning-border: var(--color-warning);
+    --warning-text: var(--color-warning);
+    --error-bg: var(--status-error-bg);
+    --error-border: var(--color-error);
+    --error-text: var(--status-error-ink);
+    --success-bg: var(--status-success-bg);
+    --success-border: var(--color-success);
+    --success-text: var(--status-success-ink);
+
+    background: var(--color-bg-primary, var(--color-bg-primary));
+}
+
+.dark-theme .embroidery-progress-page .scroll-btn,
+[data-theme="dark"] .embroidery-progress-page .scroll-btn {
+    background: var(--color-bg-secondary);
+    box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .embroidery-progress-page .scroll-btn svg,
+[data-theme="dark"] .embroidery-progress-page .scroll-btn svg {
+    color: var(--color-text-muted);
+}
+
+.dark-theme .embroidery-progress-page .tree-station-count,
+[data-theme="dark"] .embroidery-progress-page .tree-station-count {
+    color: var(--color-warning);
+}
+
+.dark-theme .embroidery-progress-page .tree-pending-badge,
+[data-theme="dark"] .embroidery-progress-page .tree-pending-badge {
+    background: var(--color-error-light);
+    color: var(--status-error-ink);
+}
+
+/* Dark theme for Flow Mini Badges */
+.dark-theme .embroidery-progress-page .flow-mini-badge.produced,
+[data-theme="dark"] .embroidery-progress-page .flow-mini-badge.produced {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+.dark-theme .embroidery-progress-page .flow-mini-badge.qc,
+[data-theme="dark"] .embroidery-progress-page .flow-mini-badge.qc {
+    background: var(--color-accent-light);
+    color: var(--color-accent-secondary);
+}
+
+.dark-theme .embroidery-progress-page .flow-mini-badge.packed,
+[data-theme="dark"] .embroidery-progress-page .flow-mini-badge.packed {
+    background: var(--color-warning-light);
+    color: var(--color-warning);
+}
+
+.dark-theme .embroidery-progress-page .flow-mini-badge.shipped,
+[data-theme="dark"] .embroidery-progress-page .flow-mini-badge.shipped {
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+    .embroidery-progress-page {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .embroidery-progress-page .header-actions {
+        flex-wrap: wrap;
+    }
+
+    .embroidery-progress-page .tree-date-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .embroidery-progress-page .tree-progress {
+        width: 100%;
+        max-width: none;
+        order: 10;
+        margin-top: 8px;
+    }
+
+    .embroidery-progress-page .tree-pending-badge {
+        order: 11;
+        margin-left: 0;
+        margin-top: 8px;
+    }
+
+    .embroidery-progress-page .summary-card {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .embroidery-progress-page .scroll-navigator {
+        right: 16px;
+        bottom: 16px;
+    }
+
+    .embroidery-progress-page .scroll-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .embroidery-progress-page .flow-mini-badges {
+        order: 12;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 8px;
+        justify-content: flex-start;
+    }
+
+    .embroidery-progress-page .flow-mini-badges.station-flow {
+        margin-left: 32px;
+    }
+
+    .embroidery-progress-page .stacked-progress-container {
+        max-width: none;
+        flex-wrap: wrap;
+        /* Allow wrapping on small screens */
+    }
+
+    .embroidery-progress-page .stacked-row {
+        flex: 1 1 45%;
+        /* 2 columns on mobile */
+        min-width: 120px;
+    }
+
+    .embroidery-progress-page .stacked-bar-bg {
+        min-width: 0;
+        /* Override previous min-width */
+    }
+
+    .embroidery-progress-page .stacked-label {
+        font-size: 10px;
+        min-width: 0;
+    }
+}
+
+/* ===== Flow Progress Card ===== */
+.embroidery-progress-page .flow-progress-card {
+    background: var(--card-bg);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--card-shadow);
+}
+
+.embroidery-progress-page .flow-progress-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 16px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.embroidery-progress-page .flow-progress-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.embroidery-progress-page .flow-progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.embroidery-progress-page .flow-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.embroidery-progress-page .flow-progress-bar-container {
+    height: 12px;
+    background: var(--tree-border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.embroidery-progress-page .flow-progress-bar {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.5s ease;
+}
+
+.embroidery-progress-page .flow-progress-bar.produced {
+    background: linear-gradient(90deg, var(--color-info), #60a5fa) !important;
+}
+
+.embroidery-progress-page .flow-progress-bar.qc {
+    background: var(--color-accent-primary) !important;
+}
+
+.embroidery-progress-page .flow-progress-bar.packed {
+    background: linear-gradient(90deg, var(--color-warning), #fbbf24) !important;
+}
+
+.embroidery-progress-page .flow-progress-bar.shipped {
+    background: linear-gradient(90deg, #06b6d4, #22d3ee) !important;
+}
+
+.embroidery-progress-page .flow-value {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-family: 'SF Mono', 'Monaco', monospace;
+}
+
+/* Dark theme for Flow Progress */
+.dark-theme .embroidery-progress-page .flow-progress-card,
+[data-theme="dark"] .embroidery-progress-page .flow-progress-card {
+    background: var(--color-text-primary);
+}
+
+/* Responsive for Flow Progress */
+@media (max-width: 768px) {
+    .embroidery-progress-page .flow-progress-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .embroidery-progress-page .flow-progress-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,941 @@
+/* ===========================================
+   PAYROLL STYLES - Dark/Light Mode Compatible
+   Using system CSS variables from base.css
+   =========================================== */
+
+/* Summary Cards */
+/* Summary Cards - Modern Stats Style */
+.payroll-page .payroll-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+    padding: 0 4px;
+    /* Space for shadow */
+}
+
+.payroll-page .summary-card {
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border: 1px solid var(--color-border-primary);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.payroll-page .summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.payroll-page .summary-icon {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+
+/* Specific Icons Colors */
+.payroll-page .icon-hours {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+.payroll-page .icon-salary {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--color-success);
+}
+
+.payroll-page .icon-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--color-warning);
+}
+
+.payroll-page .summary-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.payroll-page .summary-label {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.payroll-page .summary-value {
+    color: var(--color-text-primary);
+    font-size: 26px;
+    /* Larger font */
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+}
+
+.payroll-page .summary-value small {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    margin-left: 2px;
+}
+
+.payroll-page .summary-value.warning {
+    color: var(--color-warning);
+}
+
+/* Time Badges - Dark Mode */
+.dark-theme .payroll-page .time-badge.secondary,
+[data-theme="dark"] .payroll-page .time-badge.secondary {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-primary);
+}
+
+.dark-theme .payroll-page .time-badge.warning,
+[data-theme="dark"] .payroll-page .time-badge.warning {
+    background: var(--color-warning-light);
+    color: var(--color-warning);
+}
+
+.dark-theme .payroll-page .time-badge.success,
+[data-theme="dark"] .payroll-page .time-badge.success {
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+/* Adjustment View Button */
+.payroll-page .btn-limit-view {
+    padding: 2px 8px;
+    /* Small size */
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.payroll-page .btn-limit-view.positive {
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+.payroll-page .btn-limit-view.positive:hover {
+    background: #d1fae5;
+}
+
+.payroll-page .btn-limit-view.negative {
+    background: var(--color-error-light);
+    color: var(--color-error);
+}
+
+.payroll-page .btn-limit-view.negative:hover {
+    background: #fee2e2;
+}
+
+/* Detail Table */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.table th {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+}
+
+.table td {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    vertical-align: middle;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-muted {
+    color: var(--color-text-muted) !important;
+}
+
+/* Dark Mode Support for Summary */
+.dark-theme .payroll-page .summary-card,
+[data-theme="dark"] .payroll-page .summary-card {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border-primary);
+    box-shadow: 0 4px 6px -1px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .payroll-page .icon-hours,
+[data-theme="dark"] .payroll-page .icon-hours {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+.dark-theme .payroll-page .icon-salary,
+[data-theme="dark"] .payroll-page .icon-salary {
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+.dark-theme .payroll-page .icon-warning,
+[data-theme="dark"] .payroll-page .icon-warning {
+    background: var(--color-warning-light);
+    color: var(--color-warning);
+}
+
+/* Tier Rate Badge */
+.payroll-page .tier-rate-badge {
+    display: inline-block;
+    background: var(--color-accent-gradient);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* Rate Badge in Table */
+.payroll-page .rate-badge {
+    display: inline-block;
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.payroll-page .rate-badge.no-rate {
+    background: var(--color-error-light);
+    color: var(--color-error);
+}
+
+/* Form Row - side by side */
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
+/* Header Buttons - Match system styles */
+.payroll-page .header-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--color-accent-hover);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.payroll-page .header-btn:hover {
+    background: #4338ca;
+    transform: translateY(-1px);
+}
+
+.payroll-page .header-btn.btn-secondary {
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-primary);
+}
+
+.payroll-page .header-btn.btn-secondary:hover {
+    border-color: var(--color-border-secondary);
+    background: var(--color-bg-hover);
+}
+
+.payroll-page .header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Filter Input - Month Picker */
+.payroll-page .filter-input {
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    min-width: 150px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.payroll-page .filter-input:focus {
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+/* Dark mode for header buttons */
+.dark-theme .payroll-page .header-btn.btn-secondary,
+[data-theme="dark"] .payroll-page .header-btn.btn-secondary {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .payroll-page .header-btn.btn-secondary:hover,
+[data-theme="dark"] .payroll-page .header-btn.btn-secondary:hover {
+    background: var(--color-bg-hover);
+    border-color: var(--color-border-secondary);
+}
+
+/* Money display */
+.payroll-page .money {
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+    font-weight: 600;
+}
+
+.text-success {
+    color: var(--color-success) !important;
+}
+
+.text-danger {
+    color: var(--color-error) !important;
+}
+
+.text-primary {
+    color: var(--color-accent-primary) !important;
+}
+
+.text-muted {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+/* Action buttons - Modern style */
+.payroll-page .action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.payroll-page .btn-action {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.payroll-page .btn-action:hover {
+    transform: translateY(-1px);
+}
+
+.payroll-page .btn-action.btn-assign {
+    background: var(--color-accent-gradient);
+    color: white;
+    border: none;
+}
+
+.payroll-page .btn-action.btn-assign:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.payroll-page .btn-action.btn-adjust {
+    background: linear-gradient(135deg, var(--color-success), #06d6a0);
+    color: white;
+    border: none;
+}
+
+.payroll-page .btn-action.btn-adjust:hover {
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+
+.payroll-page .btn-action.btn-edit {
+    background: var(--color-bg-secondary);
+    color: var(--color-warning);
+    border-color: var(--color-warning);
+}
+
+.payroll-page .btn-action.btn-edit:hover {
+    background: var(--color-warning-light);
+}
+
+.payroll-page .btn-action.btn-delete {
+    background: var(--color-bg-secondary);
+    color: var(--color-error);
+    border-color: var(--color-error);
+}
+
+.payroll-page .btn-action.btn-delete:hover {
+    background: var(--color-error-light);
+}
+
+.payroll-page .btn-action.btn-set-rate {
+    background: var(--color-accent-gradient);
+    color: white;
+    border: none;
+}
+
+.payroll-page .btn-action.btn-set-rate:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.payroll-page .btn-action.btn-log {
+    background: var(--color-bg-secondary);
+    color: var(--color-info);
+    border-color: var(--color-info);
+}
+
+.payroll-page .btn-action.btn-log:hover {
+    background: var(--color-info-light);
+}
+
+/* Salary Log List */
+.salary-log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--color-success);
+}
+
+.log-item.deleted {
+    opacity: 0.6;
+    border-left-color: var(--color-text-muted);
+}
+
+.log-rate {
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.log-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.log-deleted {
+    color: var(--color-error);
+}
+
+.log-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.log-badge.active {
+    background: var(--color-success-light);
+    color: var(--color-success);
+}
+
+.empty-log {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--color-text-muted);
+}
+
+/* Form styles */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-text-primary);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.form-control::placeholder {
+    color: var(--color-text-muted);
+}
+
+.payroll-page textarea.form-control {
+    resize: vertical;
+    min-height: 60px;
+}
+
+.form-divider {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    margin: 16px 0;
+    position: relative;
+}
+
+.form-divider::before,
+.form-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: var(--color-border-primary);
+}
+
+.form-divider::before {
+    left: 0;
+}
+
+.form-divider::after {
+    right: 0;
+}
+
+/* Modal actions */
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border-primary);
+}
+
+.btn {
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-secondary {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-primary);
+}
+
+.btn-secondary:hover {
+    background: var(--color-bg-hover);
+}
+
+.btn-primary {
+    background: var(--color-accent-gradient);
+    color: white;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--color-error), var(--color-error));
+    color: white;
+}
+
+.btn-danger:hover {
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* Badge styles */
+.payroll-page .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payroll-page .badge-info {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+/* Confirmation dialog */
+.confirm-message {
+    text-align: center;
+    padding: 20px 0;
+    color: var(--color-text-primary);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.confirm-message strong {
+    color: var(--color-error);
+}
+
+.confirm-message small {
+    display: block;
+    margin-top: 8px;
+    color: var(--color-text-muted);
+}
+
+/* Checkbox List for Multi-Select - SIMPLE VERSION */
+.checkbox-list {
+    border: 1px solid var(--color-border-primary);
+    border-radius: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: var(--color-bg-tertiary);
+}
+
+.checkbox-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--color-border-primary);
+    transition: background-color 0.15s;
+}
+
+.checkbox-item:last-child {
+    border-bottom: none;
+}
+
+.checkbox-item:hover {
+    background: var(--color-bg-hover);
+}
+
+.checkbox-item.select-all {
+    background: var(--color-bg-secondary);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 2px solid var(--color-border-primary);
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-accent-primary);
+    cursor: pointer;
+}
+
+.checkbox-item span {
+    font-size: 14px;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.checkbox-item span small {
+    color: var(--color-text-muted);
+    margin-left: 4px;
+    font-weight: normal;
+}
+
+.checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.checkbox-grid .checkbox-item {
+    border-right: 1px solid var(--color-border-primary);
+}
+
+.checkbox-grid .checkbox-item:nth-child(2n) {
+    border-right: none;
+}
+
+@media (max-width: 600px) {
+    .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .checkbox-grid .checkbox-item {
+        border-right: none;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .payroll-page .payroll-summary {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0 10px;
+    }
+
+    .payroll-page .summary-card {
+        padding: 16px;
+    }
+
+    .payroll-page .summary-value {
+        font-size: 20px;
+    }
+
+    .payroll-page .action-buttons {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .payroll-page .btn-action {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .payroll-page .payroll-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Payroll Guide */
+.payroll-guide-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 10px 0;
+}
+
+.guide-step {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-primary);
+}
+
+.guide-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background: var(--color-bg-tertiary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.guide-content h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0 0 4px 0;
+}
+
+.guide-content p {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Header Help Button */
+.payroll-page .btn-help {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 8px;
+}
+
+.payroll-page .btn-help:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
+}
+
+/* Header Filter Group Fix */
+.payroll-page .payroll-header-filter-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.payroll-page .payroll-header-filter-group label {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+/* ==================== BỘ CHỌN KỲ LƯƠNG ====================
+ * Trước đây header bày SONG SONG hai bộ lọc làm cùng một việc: "Custom Range
+ * FROM→TO" và "Month". Chúng loại trừ nhau trong logic nhưng hiển thị ngang
+ * hàng, nên nhìn không biết cái nào đang có hiệu lực — đó là nguyên nhân
+ * chính khiến đầu trang rối. Giờ là một bộ chọn chế độ, mỗi lúc chỉ hiện
+ * đúng một loại ô nhập.
+ */
+.payroll-page .period-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.payroll-page .period-modes {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+}
+
+.payroll-page .period-mode {
+  padding: 4px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.payroll-page .period-mode:hover {
+  color: var(--color-text-primary);
+}
+
+.payroll-page .period-mode.active {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.payroll-page .period-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payroll-page .period-arrow {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.payroll-page .period-input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.payroll-page .period-input:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+}
+
+.payroll-page .btn-help {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.payroll-page .btn-help:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-accent-primary);
+}
+
+/* Header nhiều thành phần -> cho xuống dòng gọn thay vì ép một hàng */
+.payroll-page .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Bút chì báo "ô này sửa được" — trước đây 16px màu xám đặc, đứng cạnh CẢ BA
+   cột tiền nên mỗi dòng có ba dấu bút chì kéo mắt. Thu nhỏ và làm mờ, chỉ rõ
+   hẳn khi rê chuột vào dòng. */
+.payroll-page .edit-hint {
+  color: var(--color-text-muted);
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.payroll-page tbody tr:hover .edit-hint {
+  opacity: 1;
+}
+
+.payroll-page .editable-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.payroll-page .summary-icon.icon-net {
+  background: var(--status-success-bg);
+  color: var(--status-success-ink);
+}

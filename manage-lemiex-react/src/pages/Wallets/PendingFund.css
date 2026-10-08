@@ -1,0 +1,319 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.pending-fund-page {
+  max-width: 100%;
+}
+
+.pending-fund-page .pending-fund-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+}
+
+.pending-fund-page .pending-fund-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--color-bg-secondary);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.pending-fund-page .pending-fund-empty .empty-icon {
+    background: linear-gradient(135deg, var(--color-success), var(--color-success));
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.pending-fund-page .pending-fund-empty h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: #1e293b;
+}
+
+.pending-fund-page .pending-fund-empty p {
+    font-size: 14px;
+    margin: 0;
+    color: var(--color-text-tertiary);
+}
+
+/* Seller Info Cell */
+.pending-fund-page .seller-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pending-fund-page .seller-username {
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.pending-fund-page .seller-email {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* Type Badge */
+.pending-fund-page .type-badge {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Action Buttons */
+.pending-fund-page .action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.pending-fund-page .btn-approve {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, var(--color-success), var(--color-success));
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pending-fund-page .btn-approve:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.pending-fund-page .btn-approve:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pending-fund-page .btn-reject {
+    padding: 8px 16px;
+    background: #fee2e2;
+    color: var(--color-error);
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pending-fund-page .btn-reject:hover:not(:disabled) {
+    background: #fecaca;
+}
+
+.pending-fund-page .btn-reject:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Reject Modal */
+/* Khong blur lop phu — xem chu thich o .modal-overlay trong base.css */
+.pending-fund-page .reject-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.pending-fund-page .reject-modal {
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--shadow-sm);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.pending-fund-page .reject-modal h3 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.pending-fund-page .reject-modal p {
+    margin: 0 0 20px 0;
+    color: var(--color-text-tertiary);
+    font-size: 14px;
+}
+
+.pending-fund-page .reject-modal textarea {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--color-bg-active);
+    border-radius: 8px;
+    font-size: 14px;
+    resize: none;
+    font-family: inherit;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+    transition: all 0.2s;
+}
+
+.pending-fund-page .reject-modal textarea:focus {
+    outline: none;
+    border-color: var(--color-accent-primary);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.pending-fund-page .reject-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.pending-fund-page .reject-modal-actions .btn-cancel {
+    padding: 12px 24px;
+    background: var(--color-bg-hover);
+    color: var(--color-text-tertiary);
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.pending-fund-page .reject-modal-actions .btn-cancel:hover {
+    background: var(--color-bg-active);
+}
+
+.pending-fund-page .reject-modal-actions .btn-confirm-reject {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--color-error), var(--color-error));
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.pending-fund-page .reject-modal-actions .btn-confirm-reject:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Dark Mode */
+.dark-theme .pending-fund-page,
+[data-theme="dark"] .pending-fund-page {
+    background: var(--color-bg-primary);
+}
+
+.dark-theme .pending-fund-page .pending-fund-empty,
+[data-theme="dark"] .pending-fund-page .pending-fund-empty {
+    background: var(--color-bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .pending-fund-page .pending-fund-empty h2,
+[data-theme="dark"] .pending-fund-page .pending-fund-empty h2 {
+    color: var(--color-text-primary);
+}
+
+.dark-theme .pending-fund-page .pending-fund-empty p,
+[data-theme="dark"] .pending-fund-page .pending-fund-empty p {
+    color: var(--color-text-tertiary);
+}
+
+.dark-theme .pending-fund-page .seller-username,
+[data-theme="dark"] .pending-fund-page .seller-username {
+    color: var(--color-text-primary);
+}
+
+.dark-theme .pending-fund-page .seller-email,
+[data-theme="dark"] .pending-fund-page .seller-email {
+    color: var(--color-text-tertiary);
+}
+
+.dark-theme .pending-fund-page .reject-modal,
+[data-theme="dark"] .pending-fund-page .reject-modal {
+    background: var(--color-bg-secondary);
+}
+
+.dark-theme .pending-fund-page .reject-modal h3,
+[data-theme="dark"] .pending-fund-page .reject-modal h3 {
+    color: var(--color-text-primary);
+}
+
+.dark-theme .pending-fund-page .reject-modal p,
+[data-theme="dark"] .pending-fund-page .reject-modal p {
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .pending-fund-page .reject-modal textarea,
+[data-theme="dark"] .pending-fund-page .reject-modal textarea {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .pending-fund-page .reject-modal-actions .btn-cancel,
+[data-theme="dark"] .pending-fund-page .reject-modal-actions .btn-cancel {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .pending-fund-page {
+        padding: 16px;
+    }
+
+    .pending-fund-page .action-buttons {
+        flex-direction: column;
+    }
+
+    .pending-fund-page .btn-approve,
+    .pending-fund-page .btn-reject {
+        padding: 6px 12px;
+        font-size: 12px;
+        justify-content: center;
+    }
+
+    .pending-fund-page .reject-modal {
+        margin: 16px;
+        padding: 20px;
+    }
+}

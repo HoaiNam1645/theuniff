@@ -1,0 +1,88 @@
+.stock-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stock-summary-cards .summary-card {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stock-summary-cards .summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stock-summary-cards .summary-card.blue {
+  border-left: 4px solid var(--color-info);
+}
+
+.stock-summary-cards .summary-card.orange {
+  border-left: 4px solid var(--color-warning);
+}
+
+.stock-summary-cards .summary-card.green {
+  border-left: 4px solid var(--color-success);
+}
+
+.stock-summary-cards .summary-card.red {
+  border-left: 4px solid var(--color-error);
+}
+
+.stock-summary-cards .card-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.stock-summary-cards .card-content {
+  flex: 1;
+}
+
+.stock-summary-cards .card-title {
+  font-size: 0.875rem;
+  color: var(--color-text-tertiary);
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.stock-summary-cards .card-value {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+  .stock-summary-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .stock-summary-cards .summary-card,
+[data-theme="dark"] .stock-summary-cards .summary-card {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-summary-cards .summary-card:hover,
+[data-theme="dark"] .stock-summary-cards .summary-card:hover {
+  box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .stock-summary-cards .card-title,
+[data-theme="dark"] .stock-summary-cards .card-title {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .stock-summary-cards .card-value,
+[data-theme="dark"] .stock-summary-cards .card-value {
+  color: var(--color-text-primary);
+}

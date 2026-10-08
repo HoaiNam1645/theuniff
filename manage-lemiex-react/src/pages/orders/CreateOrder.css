@@ -1,0 +1,393 @@
+/* ============================================================
+   Màn tạo đơn (Seller Ship + Label Ship)
+   ============================================================
+
+   File riêng, không dùng chung với CreateOrderNoDesign.css nữa — file đó
+   còn phục vụ EditOrder và ba form cũ, sửa vào đó là kéo theo cả bốn màn.
+
+   Khung chung (page-container, page-header, .btn, .form-group, ô nhập,
+   .form-actions) đã có trong base.css. Ở đây chỉ tả những gì riêng của hai
+   màn này: lưới 12 cột, thẻ sản phẩm, thẻ file thiết kế.
+
+   Toàn bộ màu lấy từ token, nên KHÔNG cần khối .dark-theme riêng — file cũ
+   phải viết thêm ~100 dòng dark mode chỉ vì nó đặt `background: white` cứng.
+   ============================================================ */
+
+.create-order-page .order-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* ===== Khối mục ===== */
+
+.create-order-page .form-section {
+    padding: 20px 22px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-secondary);
+}
+
+.create-order-page .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.create-order-page .section-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.create-order-page .section-header h2 svg {
+    color: var(--color-text-muted);
+}
+
+.create-order-page .section-badge {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-tertiary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* ===== Lưới 12 cột =====
+
+   Trước đây lưới là 2 cột (3 khi màn rộng) và ô nào cần rộng thì gắn
+   `full-width`. Hệ quả: chỉ có hai bề rộng khả dụng — một nửa hoặc cả hàng —
+   nên ô "Số lượng" to bằng ô "Tên sản phẩm", còn hàng nào lẻ ô thì thừa một
+   khoảng trống bên phải.
+
+   12 cột cho phép đặt đúng bề rộng theo nội dung: số lượng 2 cột, tên sản
+   phẩm 4 cột, URL 6 cột. */
+
+.create-order-page .form-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.create-order-page .form-grid > .col-2 { grid-column: span 2; }
+.create-order-page .form-grid > .col-3 { grid-column: span 3; }
+.create-order-page .form-grid > .col-4 { grid-column: span 4; }
+.create-order-page .form-grid > .col-5 { grid-column: span 5; }
+.create-order-page .form-grid > .col-6 { grid-column: span 6; }
+.create-order-page .form-grid > .col-8 { grid-column: span 8; }
+.create-order-page .form-grid > .col-12,
+.create-order-page .form-grid > .full-width { grid-column: 1 / -1; }
+
+/* ===== Thẻ một sản phẩm ===== */
+
+.create-order-page .line-item-card {
+    padding: 18px;
+    margin-top: 14px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-primary);
+}
+
+.create-order-page .line-item-card:first-of-type {
+    margin-top: 0;
+}
+
+.create-order-page .line-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.create-order-page .line-item-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+/* Số thứ tự tách khỏi tiêu đề: đơn nhiều item thì nhìn số nhanh hơn đọc chữ */
+.create-order-page .item-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-active);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ===== Khối file thiết kế =====
+   Trước đây khối này viết bằng style inline với `background: white` và
+   `#e5e7eb` cứng, nên ở chế độ tối nó vẫn trắng. Chuyển hết sang token. */
+
+.create-order-page .design-block {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--color-border-primary);
+}
+
+.create-order-page .design-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.create-order-page .design-block-header h4 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.create-order-page .design-block-header h4 svg {
+    color: var(--color-text-muted);
+}
+
+.create-order-page .design-card {
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+}
+
+.create-order-page .design-card:last-child {
+    margin-bottom: 0;
+}
+
+.create-order-page .design-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.create-order-page .design-card-header strong {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.create-order-page .design-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Ô tick "No Design" — label bọc checkbox nên phải tự dựng lại hàng ngang,
+   quy tắc chung trong base.css để label là display:block. */
+.create-order-page .nodesign-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-accent-primary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.create-order-page .nodesign-toggle input {
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--color-accent-primary);
+}
+
+/* ===== Hộp chú thích luồng đơn ===== */
+
+.create-order-page .info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border-primary);
+    border-left: 3px solid var(--color-accent-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+}
+
+.create-order-page .info-box strong {
+    color: var(--color-text-primary);
+}
+
+.create-order-page .info-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--color-accent-primary);
+}
+
+/* ===== Ô select đang nạp danh sách ===== */
+
+.create-order-page .loading-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border-secondary);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+}
+
+/* ===== Hàng nút cuối form =====
+   .form-actions của base.css chỉ có viền trên; hai màn này form dài nên bọc
+   thêm dáng thẻ cho khớp các khối bên trên. */
+
+.create-order-page .form-actions {
+    margin-top: 0;
+    padding: 16px 22px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-secondary);
+}
+
+/* ===== Co theo bề rộng =====
+
+   Một bậc trung gian 6 cột: màn laptop hẹp mà vẫn ép 12 cột thì ô "Số lượng"
+   chỉ còn hơn 100px. */
+
+@media (max-width: 1280px) {
+    .create-order-page .form-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .create-order-page .form-grid > .col-2 { grid-column: span 2; }
+    .create-order-page .form-grid > .col-3,
+    .create-order-page .form-grid > .col-4 { grid-column: span 3; }
+    .create-order-page .form-grid > .col-5,
+    .create-order-page .form-grid > .col-6,
+    .create-order-page .form-grid > .col-8 { grid-column: span 6; }
+}
+
+@media (max-width: 768px) {
+    .create-order-page .form-section,
+    .create-order-page .form-actions {
+        padding: 16px;
+    }
+
+    .create-order-page .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    /* Hết chỗ chia cột — mọi ô chiếm trọn hàng */
+    .create-order-page .form-grid > * {
+        grid-column: 1 / -1;
+    }
+
+    .create-order-page .line-item-card {
+        padding: 14px;
+    }
+
+    .create-order-page .design-card {
+        padding: 12px;
+    }
+}
+
+/* Cảnh báo dưới ô nhập (vd: không tải được danh sách cửa hàng).
+   Dùng token thay cho mã màu cứng để chế độ tối không bị chói. */
+.create-order-page .hint-warning {
+    color: var(--color-warning, #d97706);
+    font-weight: 600;
+}
+
+/* Dòng mô tả dưới tiêu đề trang. base.css có .page-title nhưng không có
+   .page-subtitle — nó vốn nằm trong file CSS dùng chung mà hai màn này
+   không còn nạp nữa. */
+.create-order-page .page-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-text-tertiary);
+}
+
+/* ===== Mockup: mở/đóng từng mặt ===== */
+
+/* Nhãn có nút thao tác nằm cùng hàng. base.css để label là display:block nên
+   phải tự dựng lại hàng ngang ở đây. */
+.create-order-page .label-with-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.create-order-page .side-drop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.create-order-page .side-drop:hover {
+    background: var(--color-danger-light, var(--color-bg-active));
+    color: var(--color-danger, #ef4444);
+}
+
+/* Nút '+' mở thêm mặt mockup. Nằm trên hàng nhãn, cùng cỡ với nút '×' bỏ
+   mặt ở các ô bên cạnh. */
+.create-order-page .side-add-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px dashed var(--color-border-secondary);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.create-order-page .side-add-icon:hover {
+    border-style: solid;
+    border-color: var(--color-accent-primary);
+    background: var(--color-bg-tertiary);
+    color: var(--color-accent-primary);
+}

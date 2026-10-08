@@ -1,0 +1,148 @@
+/* ===== IDs Viewer Modal ===== */
+.ids-modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 60vh;
+}
+
+.ids-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--card-bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.ids-search {
+    flex: 1;
+    margin-right: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.ids-search:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: var(--card-bg);
+}
+
+.ids-count {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-right: 12px;
+    white-space: nowrap;
+}
+
+.btn-copy {
+    padding: 8px 16px;
+    background-color: var(--color-info) !important;
+    /* Fallback blue */
+    background: var(--primary-color, var(--color-info)) !important;
+    color: white !important;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.btn-copy:hover {
+    background-color: #2563eb !important;
+    background: var(--primary-hover, #2563eb) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-copy:active {
+    transform: translateY(0);
+}
+
+.ids-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--bg-secondary);
+}
+
+.id-badge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 4px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: 'SF Mono', 'Monaco', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-color);
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.id-badge:hover {
+    border-color: var(--primary-color);
+    background: var(--primary-light, #eff6ff);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Scrollbar styling */
+.ids-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.ids-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.ids-list::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+/* Clickable stacked row */
+.embroidery-progress-page .stacked-row.clickable {
+    cursor: pointer;
+    position: relative;
+}
+
+.embroidery-progress-page .stacked-row.clickable:hover .stacked-bar-bg {
+    filter: brightness(0.95);
+}
+
+.embroidery-progress-page .stacked-row.clickable:active .stacked-bar-bg {
+    filter: brightness(0.9);
+}
+
+/* Dark theme tweaks */
+[data-theme="dark"] .ids-search {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .id-badge {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-text-secondary);
+    color: var(--color-accent-primary);
+}
+
+[data-theme="dark"] .id-badge:hover {
+    background: var(--color-text-secondary);
+    border-color: var(--color-accent-primary);
+}

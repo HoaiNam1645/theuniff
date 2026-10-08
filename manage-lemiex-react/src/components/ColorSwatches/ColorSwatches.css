@@ -1,0 +1,114 @@
+/* Ô màu xếp chồng lấn nhau như dãy avatar: 8 màu chỉ chiếm chỗ bằng ~5 ô
+   rời, mà vẫn đếm được từng cái. Rê chuột thì ô nhô lên để xem rõ. */
+.swatches {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 3px;
+}
+
+.swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: 0 0 0 1.5px var(--color-bg-secondary);
+    margin-left: -3px;
+    flex-shrink: 0;
+    position: relative;
+    transition: transform var(--transition-fast), z-index 0s;
+    cursor: default;
+}
+
+.swatch:hover {
+    transform: scale(1.35);
+    z-index: 2;
+}
+
+/* Màu quá sáng (trắng, ivory, butter) chìm vào nền thẻ nên cần viền thật */
+.swatch-pale {
+    box-shadow: 0 0 0 1.5px var(--color-bg-secondary),
+        inset 0 0 0 1px var(--color-border-secondary);
+}
+
+/* Vải heather là sợi pha hai tông, không phải màu trơn — vẽ vân chéo mảnh
+   để phân biệt với bản trơn cùng gam. */
+.swatch-heather {
+    background-image: repeating-linear-gradient(45deg,
+            rgba(255, 255, 255, 0.45) 0 1.5px,
+            transparent 1.5px 3px);
+}
+
+/* Chưa có mã màu: gạch chéo, KHÔNG tô xám — xám cũng là một màu vải có thật */
+.swatch-unknown {
+    background:
+        linear-gradient(45deg, transparent 45%, var(--color-text-muted) 45% 55%, transparent 55%),
+        var(--color-bg-tertiary);
+    box-shadow: 0 0 0 1.5px var(--color-bg-secondary),
+        inset 0 0 0 1px var(--color-border-secondary);
+}
+
+.swatch-more {
+    height: 18px;
+    min-width: 22px;
+    margin-left: 1px;
+    padding: 0 5px;
+    border: 1px solid var(--color-border-secondary);
+    border-radius: 9px;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.swatch-more:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+.swatches-empty {
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+/* Bảng đầy đủ — dựng qua portal nên không bị ô bảng cắt mất */
+.swatch-popover {
+    position: fixed;
+    transform: translateX(-50%);
+    z-index: 9998;
+    max-width: 300px;
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+}
+
+.swatch-popover-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 4px;
+    border-radius: var(--radius-sm);
+}
+
+.swatch-popover-row:hover {
+    background: var(--color-bg-hover);
+}
+
+.swatch-popover-row .swatch {
+    margin-left: 0;
+}
+
+.swatch-popover-name {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}

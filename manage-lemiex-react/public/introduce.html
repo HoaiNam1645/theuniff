@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/jpeg" href="/images/logo/logo-theuniff.jpg" />
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Theuniff - Multi-Channel Seller Operations Platform</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#8a5a32", // Wood brown
+                        "secondary": "#a17146", // Warm wood
+                        "background-light": "#ffffff",
+                        "background-dark": "#f8fafc", // Slate 50
+                        "text-main": "#0f172a", // Slate 900
+                        "text-muted": "#475569", // Slate 600 - Darker for better contrast in light mode
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-pill {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        .font-logo {
+            font-family: 'Great Vibes', cursive;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light text-text-main font-display overflow-x-hidden selection:bg-primary selection:text-white antialiased">
+    <nav class="fixed top-6 inset-x-0 z-50 flex justify-center pointer-events-none px-4 md:px-0">
+        <div
+            class="pointer-events-auto w-full max-w-[90%] md:max-w-5xl nav-pill rounded-full px-2 py-2 md:px-3 md:py-2 flex items-center justify-between transition-all duration-300">
+            <div class="flex items-center gap-2 pl-3 md:pl-4">
+                <img src="/images/logo/logo-theuniff.jpg" alt="Theuniff Logo"
+                    class="h-9 w-auto rounded-md object-contain">
+                <span class="text-3xl font-logo text-primary hidden xs:block pt-1">Theuniff</span>
+            </div>
+            <div
+                class="hidden md:flex items-center gap-1 bg-slate-50/80 p-1.5 rounded-full border border-slate-200/60 shadow-inner">
+                <a class="px-5 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-primary hover:bg-amber-50/90 transition-all"
+                    href="#story">Story</a>
+                <a class="px-5 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-primary hover:bg-amber-50/90 transition-all"
+                    href="#process">Process</a>
+                <a class="px-5 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-primary hover:bg-amber-50/90 transition-all"
+                    href="#gallery">Gallery</a>
+                <a class="px-5 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-primary hover:bg-amber-50/90 transition-all"
+                    href="#contact">Contact</a>
+            </div>
+            <div class="flex items-center gap-3 pr-1">
+                <a href="/login" target="_parent"
+                    class="hidden md:flex items-center justify-center h-10 px-6 rounded-full bg-primary hover:bg-secondary text-white text-sm font-bold transition-all shadow-lg shadow-amber-200 hover:shadow-amber-300">
+                    Login
+                </a>
+                <button
+                    class="md:hidden w-10 h-10 flex items-center justify-center rounded-full text-slate-900 hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <section class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="w-full h-full bg-cover bg-center parallax-bg scale-105 animate-pulse-slow"
+                data-alt="Close up cinematic shot of embroidery machine needles in slow motion with dramatic lighting"
+                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA_Ju1bfhfpHJpRMtGbnRxaBGqi9BuI5q22HF-CYMF8KF4i_bNU1y5Td24Xz26B9ngi6xBO7jlknORROZEYsKVBLycZ9ERkmuGOPfJ0K4g6gVpn7BKO-IAYjwmzaRQ-mFx4gO2bV63fN2Alr0F5hGh8BAXTvwckyaYp-icoBJFugvpQt3eYfmerAuvTTqmsIckut3UuAQXD7q0gFJRfuG7KR9X7qacrcc6Gyg89UlH_69W1DWoGEpfymaAic0ntFIAT1pRw2iEJ98cc");'>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-white/20 via-white/50 to-background-light"></div>
+            <div
+                class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent">
+            </div>
+        </div>
+        <div class="relative z-10 flex flex-col items-center text-center px-4 max-w-4xl mx-auto mt-24">
+            <h1
+                class="text-7xl md:text-9xl lg:text-[10rem] font-logo font-normal text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary tracking-wide mb-6 leading-[1.1] drop-shadow-sm pb-4 px-4 pt-4">
+                Theuniff
+            </h1>
+            <p
+                class="text-xl md:text-2xl text-primary font-medium tracking-wide mb-12 border-l-4 border-primary pl-6 py-1">
+                Multi-channel order management and fulfillment automation for Etsy sellers and growing marketplace teams
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <a href="/login" target="_parent"
+                    class="h-14 px-10 rounded-full bg-primary text-white font-bold text-sm uppercase tracking-wider hover:bg-secondary transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 flex items-center justify-center">
+                    Connect your Etsy shop
+                </a>
+                <a href="#process"
+                    class="h-14 px-10 rounded-full bg-white/50 backdrop-blur-md border border-white text-slate-900 font-bold text-sm uppercase tracking-wider hover:bg-white transition-all flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-1 group">
+                    <span
+                        class="material-symbols-outlined text-xl group-hover:text-primary transition-colors">play_arrow</span>
+                    View how it works
+                </a>
+            </div>
+        </div>
+        <div
+            class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-60 animate-bounce">
+            <span class="text-[10px] uppercase tracking-[0.3em] text-slate-900 font-bold">Scroll</span>
+            <span class="material-symbols-outlined text-slate-900">keyboard_arrow_down</span>
+        </div>
+    </section>
+    <section class="relative py-32 flex items-center" id="story">
+        <div class="absolute inset-0 z-0 parallax-bg opacity-30 mix-blend-multiply"
+            data-alt="Macro photography of luxurious dark blue silk fabric texture"
+            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBkPfdk2Bo6MsEEocVSCCj9JOJ3SFisFSTgkHIHWT2LITUI6xh-vsQip--0_GWSsgClWT7FPMafCZwyPSDWFtHttRAq-omcpbNW8MmwErdnIuqyPxaAmNLPIs4HVRsSaSUYR5P6qmobt8oREQ-CUPEMloxJ86Yzmr3Yy4MwBtbRk3MiAkjapxcbUkdsYpvKhwB7Z7WtAiHtVRUvV-VEbWlfgs6DaZKhUwo0VkQnhaFTs3_tLcj2atLOVepOsIfk6_54yxomU9sgVPY-");'>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-b from-background-light via-transparent to-background-light"></div>
+        <div class="layout-container relative z-10 w-full px-6 md:px-20 lg:px-40">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div class="glass-panel p-8 md:p-12 rounded-3xl border border-white/60">
+                    <div class="w-12 h-1.5 bg-gradient-to-r from-primary to-secondary mb-8 rounded-full"></div>
+                    <h2 class="text-3xl md:text-5xl font-bold text-slate-900 mb-6 tracking-tight">Built for Marketplace Seller Operations
+                    </h2>
+                    <p class="text-slate-600 text-lg leading-relaxed mb-8 font-light">
+                        <span class="font-logo text-2xl text-primary px-1">Theuniff</span> is a platform
+                        designed for Etsy sellers and multi-channel merchants. Centralize orders, inventory, and fulfillment
+                        workflows from Etsy, TikTok Shop, Temu, and other connected channels in one control panel.
+                    </p>
+                    <ul class="space-y-3 text-slate-600 text-sm md:text-base list-disc pl-5">
+                        <li>Order synchronization across marketplaces in one queue</li>
+                        <li>Inventory management to prevent overselling</li>
+                        <li>Fulfillment automation with operational rules</li>
+                        <li>Unified status tracking and exception resolution</li>
+                    </ul>
+                </div>
+                <div class="relative h-full min-h-[500px] hidden md:block">
+                    <div
+                        class="absolute top-0 right-0 w-3/4 h-3/4 rounded-3xl overflow-hidden shadow-2xl shadow-amber-200/50 border-4 border-white">
+                        <div class="w-full h-full bg-cover bg-center transition-transform hover:scale-105 duration-700"
+                            data-alt="Close up of gold embroidery thread on dark fabric"
+                            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA8cdD88nE0n8buh3MHP4O0BK4fbl4WvgaVvyqq_rcursxZBwcqCO_-W_s0e24wqSt16NkrFVPT4XuPkA7iOpi1uJroN-mDYByFc3l_W-XAD7w1sM1btgyKL40UBdPBEgmz1oaaZZ6pJWGpkGfd9QKWv3RnM5f5Ucik_iySE56jjJV7H49C-mpR98rLaed5nDtjxcMFYqtljQ0P9-pvBz1kKltfVVyeJU78ALLbc1G23TXyM_dNGageows7hp41YhDNlp9yeS7JEhn6");'>
+                        </div>
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-2/3 h-2/3 rounded-3xl overflow-hidden shadow-2xl shadow-slate-200/50 nav-pill p-3">
+                        <div class="w-full h-full rounded-2xl bg-cover bg-center"
+                            data-alt="Artisan working on detailed embroidery machine"
+                            style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA3dg_F4itt1kerFrimgP1TdUiZJ1BMPwSIDsK2yhxxk--Jhe8IrWFhfx2ByFKrvxyJeXtMiHYVvmdEZ3K1ycQCtCDwbZMZ-pt2umwLb23vNGL8n89NAUqbXhsJjXhLV0ppkAHII-_sBGqbnKpp3uDmTfq6qhXuB52cQ8ynR7v-Eg1ZsKPM33FpNEks6o97CURq-PejJGU9keMtXtTZmhQuE0QeTAflgIWE-OzL1tXQLNUK5d9sUUPTO3VnUz-6tVJkHKMLmSEt6AWS");'>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="border-y border-slate-100 bg-background-dark relative overflow-hidden">
+        <div class="absolute top-0 left-1/4 w-1/2 h-full bg-primary/5 blur-[100px] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 py-20">
+            <div
+                class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-slate-200/60">
+                <div class="p-8 hover:bg-white/50 transition-colors rounded-2xl">
+                    <p
+                        class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary mb-3 drop-shadow-sm">
+                        5+</p>
+                    <p class="text-slate-500 font-semibold tracking-widest text-xs uppercase">Years of Experience</p>
+                </div>
+                <div class="p-8 hover:bg-white/50 transition-colors rounded-2xl">
+                    <p
+                        class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary mb-3 drop-shadow-sm">
+                        50k+</p>
+                    <p class="text-slate-500 font-semibold tracking-widest text-xs uppercase">Products Delivered</p>
+                </div>
+                <div class="p-8 hover:bg-white/50 transition-colors rounded-2xl">
+                    <p
+                        class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary mb-3 drop-shadow-sm">
+                        100%</p>
+                    <p class="text-slate-500 font-semibold tracking-widest text-xs uppercase">Client Satisfaction</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-32 bg-background-light relative" id="process">
+        <div class="layout-container px-6 md:px-20 lg:px-40">
+            <div class="max-w-[960px] mx-auto">
+                <div class="mb-20 text-center">
+                    <span
+                        class="inline-block py-1 px-3 rounded-full bg-amber-50 text-primary text-xs font-bold tracking-[0.2em] uppercase mb-4 border border-amber-100">Our
+                        Method</span>
+                    <h2 class="text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">How It Works
+                    </h2>
+                </div>
+                <div class="relative">
+                    <div
+                        class="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/10 via-primary/40 to-secondary/10 md:-ml-[1px]">
+                    </div>
+                    <div class="relative flex flex-col md:flex-row gap-12 mb-20 group">
+                        <div class="hidden md:flex flex-1 justify-end items-center pr-12">
+                            <div
+                                class="glass-panel p-8 rounded-2xl hover:border-primary/20 transition-all hover:shadow-lg w-full max-w-sm text-right">
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">Connect Sales Channels</h3>
+                                <p class="text-slate-500 text-sm leading-relaxed">Connect Etsy, TikTok Shop, Temu, and other channels to create one unified order workflow.</p>
+                            </div>
+                        </div>
+                        <div class="flex-none flex items-center justify-center z-10">
+                            <div
+                                class="w-12 h-12 rounded-full bg-white border-4 border-amber-50 flex items-center justify-center text-primary font-bold shadow-lg shadow-amber-100 text-lg">
+                                1</div>
+                        </div>
+                        <div class="flex-1 md:pl-12 flex items-center">
+                            <div class="md:hidden glass-panel p-8 rounded-2xl border border-white w-full shadow-sm">
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">Connect Sales Channels</h3>
+                                <p class="text-slate-500 text-sm">Link multiple marketplaces and manage them in one system.</p>
+                            </div>
+                            <div class="hidden md:block w-full max-w-sm aspect-video rounded-xl bg-cover bg-center group-hover:scale-105 transition-transform duration-500 shadow-xl shadow-slate-200"
+                                data-alt="Computer screen showing embroidery software digitizing a logo"
+                                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAImHp0zv3eRPP9ksLfch3elS5ipKlD3YBlgMABl4tHrz1SmxInLGkVXnjy2TuqQwUZSUhXmKN3V4_A_8zH1FKwvameiPIQVHD9Rkme3Ee_jXrPGjAHGj5dA1ZEUVCc8QM_fz8Em5M6HXGJ9VBawCSubkmOOps3VeB_b0nfLQ6oVpx3OCjmE8fNQF57j85nNvBnLXuOJq4ID7bD3kommJ2B77tZ1O-JH0VUIoUW8VGbMpx1wdQE-iEN0y1pBCZ6Ktlgde_KnYH-BD7y");'>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative flex flex-col md:flex-row gap-12 mb-20 group">
+                        <div class="hidden md:flex flex-1 justify-end items-center pr-12">
+                            <div class="w-full max-w-sm aspect-video rounded-xl bg-cover bg-center group-hover:scale-105 transition-transform duration-500 shadow-xl shadow-slate-200"
+                                data-alt="Colorful spools of thread arranged neatly"
+                                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAq03HnMrp8xJSQKGppoeHxAFfOJFGB8dGRFuioXoSw1C3Vv1M80RNsaE6Jh7gXcZW7KKLDM9M9viHAeKSpMLVV4N3b2k3kPxF9UK2DYIsxYl485sHSnCfoxGDJ-7XFsWKQfXFJybTRF9rBpa84JwpXM1M6ljUqp2JYV8mPzB1YetXiMe38ipFu2nNcE95xUKppFNDw3O2uEp9-Dcnyz12JaULGmB-EVJ7fAPal62r7sJohH4ykJDM4_94__pUkHqvVGKPsRiV6erSL");'>
+                            </div>
+                        </div>
+                        <div class="flex-none flex items-center justify-center z-10">
+                            <div
+                                class="w-12 h-12 rounded-full bg-white border-4 border-amber-50 flex items-center justify-center text-primary font-bold shadow-lg shadow-amber-100 text-lg">
+                                2</div>
+                        </div>
+                        <div class="flex-1 md:pl-12 flex items-center">
+                            <div
+                                class="glass-panel p-8 rounded-2xl hover:border-primary/20 transition-all hover:shadow-lg w-full max-w-sm md:text-left">
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">Sync Orders and Inventory</h3>
+                                <p class="text-slate-500 text-sm leading-relaxed">Automatically sync new orders and keep inventory levels aligned across channels.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative flex flex-col md:flex-row gap-12 mb-20 group">
+                        <div class="hidden md:flex flex-1 justify-end items-center pr-12">
+                            <div
+                                class="glass-panel p-8 rounded-2xl hover:border-primary/20 transition-all hover:shadow-lg w-full max-w-sm text-right">
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">Automate Fulfillment</h3>
+                                <p class="text-slate-500 text-sm leading-relaxed">Apply routing and fulfillment rules to speed up picking, packing, and shipping operations.</p>
+                            </div>
+                        </div>
+                        <div class="flex-none flex items-center justify-center z-10">
+                            <div
+                                class="w-12 h-12 rounded-full bg-white border-4 border-amber-50 flex items-center justify-center text-primary font-bold shadow-lg shadow-amber-100 text-lg">
+                                3</div>
+                        </div>
+                        <div class="flex-1 md:pl-12 flex items-center">
+                            <div class="md:hidden glass-panel p-8 rounded-2xl border border-white w-full shadow-sm">
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">Automate Fulfillment</h3>
+                                <p class="text-slate-500 text-sm">Run standardized fulfillment steps with fewer manual tasks.</p>
+                            </div>
+                            <div class="hidden md:block w-full max-w-sm aspect-video rounded-xl bg-cover bg-center group-hover:scale-105 transition-transform duration-500 shadow-xl shadow-slate-200"
+                                data-alt="Industrial embroidery machine in operation"
+                                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuArQTP8fPU6PbxqOv27k9X-eIkvUzQx8KxtACVHhC7cujeXQY8Vns2b96taM9Ou6YkAKzOTD06qGdhcgF7rXoxxhd-RkzHr6w1oL7jwAuJzEwmKXaNxUaJ6cq1O3HMoFDr8yuLeWfh_znYyWMNo-ge_VjGJCbXwumB1Lgc5lBndwC3vC3LKi9cKrWz3q6LXNdERQiHvSMucn4AN6nno6FqAIBk1xK0yvHDAKNqAuyYjGflffIhPIH0SDCuSzbXOOBD4Bwzjj2DWyHUo");'>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative flex flex-col md:flex-row gap-12 group">
+                        <div class="hidden md:flex flex-1 justify-end items-center pr-12">
+                            <div class="w-full max-w-sm aspect-video rounded-xl bg-cover bg-center group-hover:scale-105 transition-transform duration-500 shadow-xl shadow-slate-200"
+                                data-alt="Close up of a person inspecting an embroidered cap"
+                                style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAOO_tuZz_RtL9UsvgbzYhLBcuQ0SE0yNxlnmSoXFQXOAFIiBRPLkW247wFwFET2buFAUOIgoqCtyPvSYV1V9vFzVyXMjIHtN5INu1TS-hcsn5ahTIaaiPo2WvMPjPmluS-6RteSfOCGcxXPbNwB6YtdcP2BF6T21hQIimpP9gM33Q4YXSOgIV4a8uHSWWARPCxXXDSuF7Y6osxxLr4n8uA79uzV6BKQkELkMFhBnFnMk-z8Gx_xdTMlUT9ReobAl3HYYNylHzT5xlW");'>
+                            </div>
+                        </div>
+                        <div class="flex-none flex items-center justify-center z-10">
+                            <div
+                                class="w-12 h-12 rounded-full bg-white border-4 border-amber-50 flex items-center justify-center text-primary font-bold shadow-lg shadow-amber-100 text-lg">
+                                4</div>
+                        </div>
+                        <div class="flex-1 md:pl-12 flex items-center">
+                            <div
+                                class="glass-panel p-8 rounded-2xl hover:border-primary/20 transition-all hover:shadow-lg w-full max-w-sm md:text-left">
+                                <h3 class="text-xl font-bold text-slate-900 mb-3">Track and Resolve Exceptions</h3>
+                                <p class="text-slate-500 text-sm leading-relaxed">Monitor statuses in real time and resolve delays, stock conflicts, and failed syncs quickly.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-32 bg-background-dark" id="gallery">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Key Features</h2>
+                    <p class="text-slate-500 text-lg">Operational capabilities for multi-channel sellers.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 auto-rows-[250px]">
+                <div
+                    class="lg:col-span-2 lg:row-span-2 rounded-3xl overflow-hidden relative group cursor-pointer shadow-xl hover:shadow-2xl transition-all duration-300">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="High quality embroidered leather jacket back piece"
+                        style='background-image: url("https://p16-oec-general-useast5.ttcdn-us.com/tos-useast5-i-omjb5zjo8w-tx/c07eab1d217f40a98e8f8846c15da0e9~tplv-fhlh96nyum-origin-jpeg.jpeg?dr=12178&from=645250395&idc=useast5&ps=933b5bde&shcp=9b759fb9&shp=2675bd5b&t=555f072d");'>
+                    </div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-bold text-2xl mb-1">Order Synchronization</p>
+                        <p class="text-slate-200 text-sm opacity-0 group-hover:opacity-100 transition-opacity delay-75">
+                            Centralize Etsy, TikTok Shop, Temu, and more into one order queue.</p>
+                    </div>
+                </div>
+                <div
+                    class="lg:row-span-2 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Embroidered baseball cap with 3D puff stitching"
+                        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCrAw9sbjgBV9NTS2VBL6N6oITQ-ph29oLqEV-TYjgQuQxhyNLHSS7Zb3-r3nG90Hd-rNYU8c0-hCpDIj3oJtKxI_-3lZWd6nwis5Tj8vD7juPEIb8vEouJj8Gr5UKiQ-_aESWa1-c4IG_Sqm7TnQ0XavcuYDAjfnSyC2INvc4EU4xkoE4ei3J0X85xZY7RM39666gXIDaP6kSq0RFSN7NKNoBDYimixIY4GBBwIErVz6hrcZL3PTF6XeoZRcQA2mQQbMpYGObjx9ye");'>
+                    </div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-bold text-xl">Inventory Management</p>
+                    </div>
+                </div>
+                <div
+                    class="rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Close up of uniform patch"
+                        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBiTt0H3FTnjfA-ZSjmNA2eX0dflFbJEPxanTsnrebzBaLOBd1SW63CvIAM7nwjw2UJK0iBq1BdilP4eSoTg-QRFbs-_i_3vtGQPzYomxtgtDGwmjq56k23poLFgQkzk5_pcI7gBdowDGoCNAOjNTG8UAxl_7RkxxQqZlyrPgxiv3cNrXyyBuZ_MgYvQVTMDQlRODa_G8EX3Qr-uQNXu_1EtgSoSXPfAGI-jNRG1uPyLirFvOGhRlH-o-9kUekMAPWDVT_gCtWdaHQU");'>
+                    </div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 p-6 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-bold text-lg">Fulfillment Automation</p>
+                    </div>
+                </div>
+                <div
+                    class="rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Detailed floral embroidery on denim"
+                        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCJh99sBpjpw2eW6D_URJWmT5WstVhAlVrfiW0Mk3hzvg4edUEqfFfZytHRHgsXYWjoqUx-DC2NrYzJ-cIStPUG6quagnls5YXkeMt62kVpfCasEu_NiY4RLZwJKGIog0bP5i3kXN_WCB3PLeG4x4eh7dWG1mNDofgqSpUT-Xab_efMcXK5rfkTA7zgsXs_1sIsYrLsFxgkaOa-vMN_R8AyuERoAhzy4uSh_3B7ClglFgIKShw8rLqEz_6265ILDU7QBPYsKff0SKs8");'>
+                    </div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 p-6 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-bold text-lg">Unified Tracking</p>
+                    </div>
+                </div>
+                <div
+                    class="lg:col-span-2 rounded-3xl overflow-hidden relative group cursor-pointer shadow-lg hover:shadow-xl transition-all duration-300">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                        data-alt="Canvas tote bag with minimalist embroidery"
+                        style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuB1rVbCvNCcJcLNTWtiDN-w-WqNRDZ3hprYjbeeP70VcGeX8RJEOs3vMPySBzavc_pN6IZt67pFNies6MuJkIA27jzr0r5inKhdGpNQdvJjP0psaJRWInp-YJN-JwAqaB9DraGIVCDbEPnEuVrkhxLuTA9WPo9QihvQw5RY1GJudgIwyn9Xw0nFIM18TRugjPIrW0Va-CR9FdV8f2uN2-RFCr343tDzKQP2KD2hLfUezVUMrMCcwNRobFGblbAR8_fskfeRzEaggO-S");'>
+                    </div>
+                    <div
+                        class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 p-8 translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                        <p class="text-white font-bold text-xl">Exception Handling</p>
+                    </div>
+                </div>
+            </div>
+            <a class="flex md:hidden items-center justify-center gap-2 text-primary hover:text-secondary transition-colors mt-8 py-4 glass-panel rounded-xl font-bold"
+                href="#">
+                View Platform Features <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+        </div>
+    </section>
+    <section class="relative py-32 flex items-center justify-center overflow-hidden" id="contact">
+        <div class="absolute inset-0 bg-white z-0"></div>
+        <div
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-amber-500/10 blur-[120px] rounded-full pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-stone-600/10 blur-[100px] rounded-full pointer-events-none">
+        </div>
+        <div class="relative z-10 text-center max-w-3xl px-6">
+            <h2 class="text-5xl md:text-6xl font-black text-slate-900 tracking-tight mb-8">Run your marketplace operations from one SaaS platform
+            </h2>
+            <p class="text-slate-600 text-xl mb-12 font-light"><span
+                    class="font-logo text-3xl text-primary px-1">Theuniff</span> helps sellers synchronize orders,
+                manage inventory, and automate fulfillment across Etsy, TikTok Shop, Temu, and other channels.</p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+                <a href="/login" target="_parent"
+                    class="w-full sm:w-auto flex items-center justify-center h-14 px-10 rounded-full bg-slate-900 hover:bg-primary text-white font-bold text-base transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1">
+                    Connect your Etsy shop
+                </a>
+            </div>
+        </div>
+    </section>
+    <footer class="bg-slate-50 border-t border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2 text-slate-900">
+                <img src="/images/logo/logo-theuniff.jpg" alt="Theuniff Logo"
+                    class="h-7 w-auto object-contain">
+                <span class="text-sm font-medium">DragonBug LLC</span>
+            </div>
+            <div class="text-slate-500 text-xs">
+                © 2026 DragonBug LLC. All rights reserved.
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 mt-4 flex flex-wrap gap-3 justify-center text-xs text-slate-600">
+            <a href="/policies/privacy" target="_parent" class="hover:text-primary transition-colors">Privacy Policy</a>
+            <a href="/policies/terms" target="_parent" class="hover:text-primary transition-colors">Terms of Service</a>
+            <a href="/policies/refund" target="_parent" class="hover:text-primary transition-colors">Refund Policy</a>
+            <a href="/policies/shipping" target="_parent" class="hover:text-primary transition-colors">Shipping Policy</a>
+            <a href="/policies/contact" target="_parent" class="hover:text-primary transition-colors">Contact & Support</a>
+        </div>
+    </footer>
+    <!-- Video Modal -->
+    <div id="videoModal"
+        class="fixed inset-0 z-[100] hidden bg-slate-900/90 backdrop-blur-xl flex items-center justify-center p-4 md:p-8 transition-opacity duration-300 opacity-0">
+        <div id="videoContainer"
+            class="relative w-full max-w-6xl aspect-video bg-black rounded-3xl overflow-hidden shadow-[0_0_100px_-20px_rgba(99,102,241,0.5)] ring-1 ring-white/20 transform transition-all duration-500 scale-90 opacity-0 group">
+
+            <!-- Close Button -->
+            <button onclick="closeVideo()"
+                class="absolute top-6 right-6 z-30 group-hover:opacity-100 opacity-0 transition-opacity duration-300 bg-black/60 hover:bg-white text-white hover:text-red-500 rounded-full p-3 backdrop-blur-md border border-white/10 shadow-lg cursor-pointer">
+                <span
+                    class="material-symbols-outlined text-2xl font-bold block transition-transform group-hover:rotate-90">close</span>
+            </button>
+
+            <!-- Loading Spinner (Visible while loading) -->
+            <div class="absolute inset-0 flex items-center justify-center z-0 pointer-events-none">
+                <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+            </div>
+
+            <video id="promoVideo" class="relative z-10 w-full h-full object-contain" controls>
+                <source src="/lemiex.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+
+    <script>
+        function openVideo() {
+            const modal = document.getElementById('videoModal');
+            const container = document.getElementById('videoContainer');
+            const video = document.getElementById('promoVideo');
+
+            if (modal && video && container) {
+                modal.classList.remove('hidden');
+
+                requestAnimationFrame(() => {
+                    modal.classList.remove('opacity-0');
+                    // Scale Animation
+                    container.classList.remove('scale-90', 'opacity-0');
+                    container.classList.add('scale-100', 'opacity-100');
+
+                    video.play().catch(e => console.log("Auto-play prevented:", e));
+                });
+            }
+        }
+
+        function closeVideo() {
+            const modal = document.getElementById('videoModal');
+            const container = document.getElementById('videoContainer');
+            const video = document.getElementById('promoVideo');
+
+            if (modal && video && container) {
+                modal.classList.add('opacity-0');
+                container.classList.remove('scale-100', 'opacity-100');
+                container.classList.add('scale-90', 'opacity-0');
+
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    video.pause();
+                    video.currentTime = 0;
+                }, 300);
+            }
+        }
+
+        // Close on click outside
+        const modal = document.getElementById('videoModal');
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target.id === 'videoModal') closeVideo();
+            });
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('videoModal');
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                closeVideo();
+            }
+        });
+    </script>
+</body>
+
+</html>

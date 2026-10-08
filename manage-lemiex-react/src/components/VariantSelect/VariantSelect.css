@@ -1,0 +1,234 @@
+.variant-select {
+  position: relative;
+  width: 100%;
+}
+
+.variant-select .variant-select-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.variant-select .variant-input {
+  width: 100%;
+  padding: 12px 40px 12px 16px;
+  border: 2px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+}
+
+.variant-select .variant-input:focus {
+  outline: none;
+  border-color: var(--color-info);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.variant-select .variant-select-arrow {
+  position: absolute;
+  right: 16px;
+  color: var(--color-text-tertiary);
+  pointer-events: none;
+  font-size: 12px;
+}
+
+.variant-select .variant-select-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-border-primary);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+  max-height: 400px;
+  overflow-y: auto;
+  z-index: 1000;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.variant-select .variant-select-loading,
+.variant-select .variant-select-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+.variant-select .variant-select-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.variant-select .spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(59, 130, 246, 0.3);
+  border-top-color: var(--color-info);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.variant-select .variant-select-list {
+  padding: 8px;
+}
+
+.variant-select .variant-select-item {
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+
+.variant-select .variant-select-item:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.variant-select .variant-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.variant-select .variant-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.variant-select .variant-item-details {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.variant-select .variant-item-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.variant-select .variant-item-id {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-family: monospace;
+}
+
+.variant-select .variant-item-stock {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.variant-select .variant-item-stock.in-stock {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.variant-select .variant-item-stock.out-stock {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Scrollbar styling */
+.variant-select .variant-select-dropdown::-webkit-scrollbar {
+  width: 8px;
+}
+
+.variant-select .variant-select-dropdown::-webkit-scrollbar-track {
+  background: var(--color-bg-tertiary);
+  border-radius: 4px;
+}
+
+.variant-select .variant-select-dropdown::-webkit-scrollbar-thumb {
+  background: var(--color-border-secondary);
+  border-radius: 4px;
+}
+
+.variant-select .variant-select-dropdown::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .variant-select .variant-input,
+[data-theme="dark"] .variant-select .variant-input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .variant-select .variant-input:focus,
+[data-theme="dark"] .variant-select .variant-input:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .variant-select .variant-select-dropdown,
+[data-theme="dark"] .variant-select .variant-select-dropdown {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .variant-select .variant-select-loading,
+.dark-theme .variant-select .variant-select-empty,
+[data-theme="dark"] .variant-select .variant-select-loading,
+[data-theme="dark"] .variant-select .variant-select-empty {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .variant-select .variant-select-item:hover,
+[data-theme="dark"] .variant-select .variant-select-item:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-hover);
+}
+
+.dark-theme .variant-select .variant-item-name,
+[data-theme="dark"] .variant-select .variant-item-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .variant-select .variant-item-details,
+[data-theme="dark"] .variant-select .variant-item-details {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .variant-select .variant-item-id,
+[data-theme="dark"] .variant-select .variant-item-id {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .variant-select .variant-select-dropdown::-webkit-scrollbar-track,
+[data-theme="dark"] .variant-select .variant-select-dropdown::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+.dark-theme .variant-select .variant-select-dropdown::-webkit-scrollbar-thumb,
+[data-theme="dark"] .variant-select .variant-select-dropdown::-webkit-scrollbar-thumb {
+  background: var(--color-border-primary);
+}

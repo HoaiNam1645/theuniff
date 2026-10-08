@@ -1,0 +1,345 @@
+/* Modal Overlay */
+.add-fund-modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999 !important;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal Content */
+.add-fund-modal-overlay .add-fund-modal-content {
+  position: relative;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+.add-fund-modal-overlay .add-fund-modal-header {
+  padding: 24px 28px;
+  border-bottom: 2px solid var(--color-bg-tertiary);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.add-fund-modal-overlay .add-fund-modal-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.add-fund-modal-overlay .add-fund-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+.add-fund-modal-overlay .add-fund-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-bg-tertiary);
+  border-radius: 50%;
+  font-size: 24px;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.add-fund-modal-overlay .add-fund-modal-close:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+  transform: rotate(90deg);
+}
+
+/* Body */
+.add-fund-modal-overlay .add-fund-modal-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+
+/* Form Groups */
+.add-fund-modal-overlay .form-group {
+  margin-bottom: 20px;
+}
+
+.add-fund-modal-overlay .form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.add-fund-modal-overlay .required {
+  color: var(--color-error);
+}
+
+.add-fund-modal-overlay .form-input,
+.add-fund-modal-overlay .form-select,
+.add-fund-modal-overlay .form-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--color-bg-active);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+  background: var(--color-bg-secondary);
+}
+
+.add-fund-modal-overlay .form-textarea {
+  min-height: 80px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.add-fund-modal-overlay .form-input:focus,
+.add-fund-modal-overlay .form-select:focus,
+.add-fund-modal-overlay .form-textarea:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.add-fund-modal-overlay .form-input.error,
+.add-fund-modal-overlay .form-select.error,
+.add-fund-modal-overlay .form-textarea.error {
+  border-color: var(--color-error);
+}
+
+.add-fund-modal-overlay .form-input:disabled,
+.add-fund-modal-overlay .form-select:disabled,
+.add-fund-modal-overlay .form-textarea:disabled {
+  background: var(--color-bg-primary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.add-fund-modal-overlay .error-message {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-error);
+}
+
+.add-fund-modal-overlay .form-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* Footer */
+.add-fund-modal-overlay .add-fund-modal-footer {
+  padding: 20px 28px;
+  border-top: 2px solid var(--color-bg-tertiary);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.add-fund-modal-overlay .btn-cancel,
+.add-fund-modal-overlay .btn-submit {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-fund-modal-overlay .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+}
+
+.add-fund-modal-overlay .btn-cancel:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.add-fund-modal-overlay .btn-submit {
+  background: var(--color-accent-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.add-fund-modal-overlay .btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.add-fund-modal-overlay .btn-submit:disabled,
+.add-fund-modal-overlay .btn-cancel:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.add-fund-modal-overlay .spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .add-fund-modal-overlay .add-fund-modal-content {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .add-fund-modal-overlay .add-fund-modal-header,
+  .add-fund-modal-overlay .add-fund-modal-body,
+  .add-fund-modal-overlay .add-fund-modal-footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .add-fund-modal-overlay .add-fund-modal-content,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-modal-content {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .add-fund-modal-overlay .add-fund-modal-header,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-modal-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .add-fund-modal-overlay .add-fund-modal-header h2,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-modal-header h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .add-fund-modal-overlay .add-fund-subtitle,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .add-fund-modal-overlay .add-fund-modal-close,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-modal-close {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .add-fund-modal-overlay .add-fund-modal-close:hover,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-modal-close:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .add-fund-modal-overlay .form-label,
+[data-theme="dark"] .add-fund-modal-overlay .form-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .add-fund-modal-overlay .form-input,
+.dark-theme .add-fund-modal-overlay .form-select,
+.dark-theme .add-fund-modal-overlay .form-textarea,
+[data-theme="dark"] .add-fund-modal-overlay .form-input,
+[data-theme="dark"] .add-fund-modal-overlay .form-select,
+[data-theme="dark"] .add-fund-modal-overlay .form-textarea {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .add-fund-modal-overlay .form-input:focus,
+.dark-theme .add-fund-modal-overlay .form-select:focus,
+.dark-theme .add-fund-modal-overlay .form-textarea:focus,
+[data-theme="dark"] .add-fund-modal-overlay .form-input:focus,
+[data-theme="dark"] .add-fund-modal-overlay .form-select:focus,
+[data-theme="dark"] .add-fund-modal-overlay .form-textarea:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .add-fund-modal-overlay .form-input:disabled,
+.dark-theme .add-fund-modal-overlay .form-select:disabled,
+.dark-theme .add-fund-modal-overlay .form-textarea:disabled,
+[data-theme="dark"] .add-fund-modal-overlay .form-input:disabled,
+[data-theme="dark"] .add-fund-modal-overlay .form-select:disabled,
+[data-theme="dark"] .add-fund-modal-overlay .form-textarea:disabled {
+  background: var(--color-bg-primary);
+  opacity: 0.5;
+}
+
+.dark-theme .add-fund-modal-overlay .form-hint,
+[data-theme="dark"] .add-fund-modal-overlay .form-hint {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .add-fund-modal-overlay .add-fund-modal-footer,
+[data-theme="dark"] .add-fund-modal-overlay .add-fund-modal-footer {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .add-fund-modal-overlay .btn-cancel,
+[data-theme="dark"] .add-fund-modal-overlay .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .add-fund-modal-overlay .btn-cancel:hover,
+[data-theme="dark"] .add-fund-modal-overlay .btn-cancel:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}

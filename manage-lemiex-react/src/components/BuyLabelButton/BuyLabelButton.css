@@ -1,0 +1,341 @@
+.buy-label-button-container {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99998;
+  animation: buyLabelSlideUp 0.3s ease-out;
+}
+
+@keyframes buyLabelSlideUp {
+  from {
+    transform: translateX(-50%) translateY(100px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+.buy-label-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+}
+
+.buy-label-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.buy-label-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.buy-label-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.buy-label-button svg {
+  flex-shrink: 0;
+}
+
+.spinner-small {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   BUY LABEL CONFIRM MODAL - Unique prefix: blb-
+   ======================================== */
+/* Khong blur lop phu — xem chu thich o .modal-overlay trong base.css */
+.blb-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  padding: 20px;
+  animation: blbFadeIn 0.2s ease-out;
+}
+
+@keyframes blbFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.blb-modal-container {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: var(--shadow-sm);
+  animation: blbSlideUp 0.3s ease-out;
+  overflow: hidden;
+}
+
+@keyframes blbSlideUp {
+  from {
+    transform: translateY(40px) scale(0.95);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.blb-modal-header {
+  background: var(--color-accent-primary);
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.blb-modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-bg-secondary);
+}
+
+.blb-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: var(--color-bg-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.blb-modal-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+
+.blb-modal-body {
+  padding: 28px 24px;
+  text-align: center;
+}
+
+.blb-modal-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.blb-modal-text {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.blb-modal-text strong {
+  color: var(--color-accent-primary);
+  font-size: 18px;
+}
+
+.blb-modal-note {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-hover) 100%);
+  padding: 14px 16px;
+  border-radius: 8px;
+  margin: 0;
+  border: 1px solid var(--color-bg-active);
+}
+
+.blb-modal-footer {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px;
+  background: var(--color-bg-primary);
+  border-top: 1px solid var(--color-border-primary);
+}
+
+.blb-btn-cancel,
+.blb-btn-confirm {
+  flex: 1;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.blb-btn-cancel {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  border: 1px solid var(--color-bg-active);
+}
+
+.blb-btn-cancel:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  border-color: #cbd5e1;
+}
+
+.blb-btn-confirm {
+  background: var(--color-accent-primary);
+  color: white;
+}
+
+.blb-btn-confirm:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.blb-btn-cancel:disabled,
+.blb-btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .blb-modal-container {
+    max-width: 100%;
+    border-radius: 10px;
+  }
+
+  .blb-modal-header {
+    padding: 16px 20px;
+  }
+
+  .blb-modal-title {
+    font-size: 18px;
+  }
+
+  .blb-modal-body {
+    padding: 24px 20px;
+  }
+
+  .blb-modal-icon {
+    font-size: 40px;
+  }
+
+  .blb-modal-text {
+    font-size: 15px;
+  }
+
+  .blb-modal-footer {
+    flex-direction: column;
+    padding: 16px 20px;
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .buy-label-button-container {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 300px;
+  }
+
+  .buy-label-button {
+    padding: 12px 20px;
+    font-size: 14px;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .blb-modal-container,
+[data-theme="dark"] .blb-modal-container {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .blb-modal-header,
+[data-theme="dark"] .blb-modal-header {
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.dark-theme .blb-modal-close,
+[data-theme="dark"] .blb-modal-close {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .blb-modal-close:hover,
+[data-theme="dark"] .blb-modal-close:hover {
+  background: var(--color-text-secondary);
+}
+
+.dark-theme .blb-modal-text,
+[data-theme="dark"] .blb-modal-text {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .blb-modal-text strong,
+[data-theme="dark"] .blb-modal-text strong {
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .blb-modal-note,
+[data-theme="dark"] .blb-modal-note {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .blb-modal-footer,
+[data-theme="dark"] .blb-modal-footer {
+  background: var(--color-bg-tertiary);
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .blb-btn-cancel,
+[data-theme="dark"] .blb-btn-cancel {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .blb-btn-cancel:hover:not(:disabled),
+[data-theme="dark"] .blb-btn-cancel:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}

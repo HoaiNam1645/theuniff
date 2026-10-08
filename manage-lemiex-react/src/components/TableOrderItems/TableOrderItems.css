@@ -1,0 +1,526 @@
+/* Container */
+.table-items-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px 0;
+    width: 100%;
+    min-width: 0;
+    max-width: 360px;
+}
+
+.table-items-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.table-action-btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.table-action-btn:active {
+    transform: scale(0.95);
+}
+
+.table-action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.remake-des-btn {
+    background: var(--color-warning);
+}
+
+.remake-qr-btn {
+    background: var(--color-success);
+}
+
+
+
+.table-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* Card */
+.table-item-full-card {
+    border: 1px solid var(--color-border-secondary);
+    border-radius: var(--radius-md);
+    padding: 8px;
+    background-color: var(--color-bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Header Row */
+.item-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.item-main-info {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.item-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    accent-color: var(--color-accent-primary);
+}
+
+.item-index {
+    background: var(--color-bg-active);
+    color: var(--color-text-primary);
+    min-width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.item-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.item-name {
+    font-weight: 600;
+    color: var(--color-text-primary);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.item-sub-info {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+    min-width: 0;
+}
+
+.item-sub-info span {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item-qty {
+    background: var(--color-accent-subtle);
+    border: 1px solid color-mix(in srgb, var(--color-accent-primary) 30%, transparent);
+    color: var(--color-accent-primary);
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Attributes Grid */
+.item-attributes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    background: var(--color-bg-primary);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-primary);
+}
+
+.attr-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.attr-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+
+.attr-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.attr-val-color {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-primary);
+}
+
+/* Mockups */
+.item-mockups-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mockup-wrap {
+    position: relative;
+    display: block;
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.mockup-wrap:hover {
+    box-shadow: 0 0 0 2px var(--color-accent-primary);
+    transform: translateY(-1px);
+}
+
+.mockup-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-secondary);
+    display: block;
+}
+
+.mockup-label {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+/* Design Files */
+.item-designs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.design-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-bg-primary);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-primary);
+    min-width: 0;
+    overflow: hidden;
+}
+
+
+
+.design-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.design-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--color-warning);
+    margin: 0;
+}
+
+.design-pos {
+    background: var(--color-bg-active);
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 10px;
+    color: var(--color-text-primary);
+    height: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border-primary);
+}
+
+
+
+.design-files {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+/* Nút tải file — nhãn phân loại, không phải trạng thái, nên dùng chung một
+   kiểu trung tính. Chữ DST/EMB/PES/PDF đã đủ để phân biệt; trước đây mỗi loại
+   một màu làm cả dòng đơn trông như bảng màu. */
+.table-item-full-card .file-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    /* số mũi thẳng cột giữa các dòng */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-secondary);
+    color: var(--color-text-primary);
+    transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+/* DST là file máy thêu dùng để chạy sản xuất — cho nó màu nhấn để tách khỏi
+   nhóm file tham khảo (EMB/PES/PDF). Chỉ MỘT loại có màu nên vẫn không loạn. */
+.table-item-full-card .file-dst {
+    background: var(--color-accent-subtle);
+    border-color: color-mix(in srgb, var(--color-accent-primary) 35%, transparent);
+    color: var(--color-accent-primary);
+    font-weight: 700;
+}
+
+.table-item-full-card .file-dst:hover {
+    background: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+}
+
+.table-item-full-card .file-btn:hover {
+    background: var(--color-accent-subtle);
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+/* Merge Images (inline with mockups) */
+.mockup-wrap.merge-image {
+    border: 2px solid var(--color-success);
+}
+
+.mockup-wrap.merge-image .mockup-label {
+    background: rgba(16, 185, 129, 0.85);
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .table-item-full-card,
+[data-theme="dark"] .table-item-full-card {
+    background-color: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .item-name,
+[data-theme="dark"] .item-name {
+    color: var(--color-text-primary);
+}
+
+.dark-theme .item-sub-info,
+[data-theme="dark"] .item-sub-info {
+    color: var(--color-text-tertiary);
+}
+
+.dark-theme .item-attributes-grid,
+[data-theme="dark"] .item-attributes-grid {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .attr-label,
+[data-theme="dark"] .attr-label {
+    color: var(--color-text-muted);
+}
+
+.dark-theme .attr-val,
+.dark-theme .attr-val-color,
+[data-theme="dark"] .attr-val,
+[data-theme="dark"] .attr-val-color {
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .color-dot,
+[data-theme="dark"] .color-dot {
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .mockup-wrap img,
+[data-theme="dark"] .mockup-wrap img {
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .design-row,
+[data-theme="dark"] .design-row {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .design-pos,
+[data-theme="dark"] .design-pos {
+    background: var(--color-bg-active);
+    border-color: var(--color-border-secondary);
+    color: var(--color-text-primary);
+}
+
+/* Ở dark mode thứ tự sáng-tối đảo lại: thẻ item sáng nhất, hàng mặt tối hơn,
+   nút file sáng trở lại — vẫn giữ đúng ba tầng như bản sáng. */
+.dark-theme .table-item-full-card .file-btn,
+[data-theme="dark"] .table-item-full-card .file-btn {
+    background: var(--color-bg-active);
+    border-color: var(--color-border-secondary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .table-item-full-card .file-btn:hover,
+[data-theme="dark"] .table-item-full-card .file-btn:hover {
+    background: var(--color-accent-subtle);
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+/* ==================== KHUNG XEM ẢNH MOCKUP ====================
+ * Trước đây bấm mockup là nhảy sang tab mới, mất chỗ đang đứng trong bảng.
+ * Giờ mở ngay trong trang, đóng bằng Esc hoặc bấm ra ngoài.
+ */
+.mockup-preview-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(24, 22, 20, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    animation: mockup-preview-in 0.12s ease-out;
+}
+
+@keyframes mockup-preview-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.mockup-preview-box {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-primary);
+    box-shadow: var(--shadow-lg);
+    max-width: min(760px, 92vw);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.mockup-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 12px 10px 16px;
+    border-bottom: 1px solid var(--color-border-primary);
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--color-text-primary);
+}
+
+.mockup-preview-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mockup-preview-open {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-accent-primary);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.mockup-preview-open:hover {
+    background: var(--color-accent-subtle);
+}
+
+.mockup-preview-close {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-sm);
+    font-size: 17px;
+    line-height: 1;
+    color: var(--color-text-secondary);
+}
+
+.mockup-preview-close:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+.mockup-preview-box img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(90vh - 46px);
+    object-fit: contain;
+    background: var(--color-bg-primary);
+}
+
+.table-items-empty {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}

@@ -1,0 +1,846 @@
+/* Product Variant Detail Page */
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.product-variant-detail-page {
+  max-width: 100%;
+}
+
+/* Back Button */
+.product-variant-detail-page .btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 24px;
+}
+
+.product-variant-detail-page .btn-back:hover {
+  background: var(--color-bg-primary);
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+}
+
+
+/* Product Info Card */
+.product-variant-detail-page .product-info-card {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  padding: 32px;
+  margin-bottom: 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border-primary);
+}
+
+.product-variant-detail-page .product-info-header {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+
+/* Large Mockup */
+.product-variant-detail-page .product-mockup-large {
+  width: 200px;
+  height: 200px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-primary);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.product-variant-detail-page .product-mockup-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-variant-detail-page .mockup-placeholder-large {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-border-secondary);
+}
+
+
+/* Product Info Content */
+.product-variant-detail-page .product-info-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.product-variant-detail-page .product-title-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.product-variant-detail-page .product-name {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.product-variant-detail-page .product-status-badge {
+  padding: 6px 16px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-variant-detail-page .product-status-badge.active {
+  background: #ecfdf5;
+  color: var(--color-success);
+}
+
+.product-variant-detail-page .product-status-badge.inactive {
+  background: #fef2f2;
+  color: var(--color-error);
+}
+
+/* Product Meta */
+.product-variant-detail-page .product-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.product-variant-detail-page .meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-variant-detail-page .meta-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-variant-detail-page .meta-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.product-variant-detail-page .style-badge {
+  padding: 4px 12px;
+  background: #f5f3ff;
+  color: var(--color-accent-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* Category Badge */
+.product-variant-detail-page .category-badge {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-variant-detail-page .category-badge.embroidery {
+  background: #f5f3ff;
+  color: var(--color-accent-secondary);
+}
+
+.product-variant-detail-page .category-badge.print {
+  background: #fff7ed;
+  color: #f97316;
+}
+
+/* Product Dates */
+.product-variant-detail-page .product-dates {
+  display: flex;
+  gap: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-bg-tertiary);
+}
+
+.product-variant-detail-page .date-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-variant-detail-page .date-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-variant-detail-page .date-value {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Summary Stats */
+.product-variant-detail-page .product-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 2px solid var(--color-bg-tertiary);
+}
+
+.product-variant-detail-page .stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-bg-primary);
+  border-radius: 8px;
+  border: 1px solid var(--color-border-primary);
+  transition: all 0.2s;
+}
+
+.product-variant-detail-page .stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.product-variant-detail-page .stat-icon {
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+
+.product-variant-detail-page .stat-content {
+  flex: 1;
+}
+
+.product-variant-detail-page .stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.product-variant-detail-page .stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.product-variant-detail-page .stat-sublabel {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* Variants Section */
+.product-variant-detail-page .variants-section {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--color-border-primary);
+}
+
+.product-variant-detail-page .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--color-bg-tertiary);
+}
+
+.product-variant-detail-page .section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.product-variant-detail-page .section-subtitle {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  font-weight: 500;
+}
+
+/* Table Button - Edit */
+.product-variant-detail-page .table-btn-edit {
+  background: #eff6ff;
+  border-color: #dbeafe;
+  color: var(--color-info);
+}
+
+.product-variant-detail-page .table-btn-edit:hover {
+  background: var(--color-info);
+  border-color: var(--color-info);
+  color: white;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .product-variant-detail-page .product-info-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .product-variant-detail-page .product-mockup-large {
+    width: 160px;
+    height: 160px;
+  }
+
+  .product-variant-detail-page .product-title-section {
+    flex-direction: column;
+  }
+
+  .product-variant-detail-page .product-meta {
+    justify-content: center;
+  }
+
+  .product-variant-detail-page .product-dates {
+    justify-content: center;
+  }
+
+  .product-variant-detail-page .product-summary-stats {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .product-variant-detail-page {
+    padding: 16px;
+  }
+
+  .product-variant-detail-page .product-info-card {
+    padding: 20px;
+  }
+
+  .product-variant-detail-page .product-name {
+    font-size: 24px;
+  }
+
+  .product-variant-detail-page .product-mockup-large {
+    width: 120px;
+    height: 120px;
+  }
+
+  .product-variant-detail-page .product-summary-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .product-variant-detail-page .stat-card {
+    padding: 16px;
+  }
+
+
+
+  .product-variant-detail-page .stat-value {
+    font-size: 20px;
+  }
+
+  .product-variant-detail-page .variants-section {
+    padding: 16px;
+  }
+}
+
+/* Inline Edit Styles */
+.product-variant-detail-page .inline-edit-input,
+.product-variant-detail-page .inline-edit-select {
+  width: 100%;
+  padding: 6px 10px;
+  border: 2px solid var(--color-accent-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  background: #f5f3ff;
+  transition: all 0.2s;
+}
+
+.product-variant-detail-page .inline-edit-input:focus,
+.product-variant-detail-page .inline-edit-select:focus {
+  outline: none;
+  border-color: var(--color-accent-hover);
+  background: var(--color-bg-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.product-variant-detail-page .inline-edit-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Table Button - Save */
+.product-variant-detail-page .table-btn-save {
+  background: #ecfdf5;
+  border-color: #d1fae5;
+  color: var(--color-success);
+  display: inline-flex;
+  align-items: center;
+}
+
+.product-variant-detail-page .table-btn-save:hover {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: white;
+}
+
+/* Table Button - Cancel */
+.product-variant-detail-page .table-btn-cancel {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-tertiary);
+}
+
+.product-variant-detail-page .table-btn-cancel:hover {
+  background: var(--color-border-primary);
+  border-color: var(--color-border-secondary);
+  color: var(--color-text-secondary);
+}
+
+/* Product Title Section with Button */
+.product-variant-detail-page .edit-product-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-info);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.product-variant-detail-page .edit-product-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+}
+
+.product-variant-detail-page .edit-product-btn:active {
+  transform: translateY(0);
+}
+
+.product-variant-detail-page .product-title-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.product-variant-detail-page .product-title-section>div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.product-variant-detail-page .btn-sm {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .product-variant-detail-page .product-title-section {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .product-variant-detail-page .product-title-section>div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .product-variant-detail-page .btn-sm {
+    width: 100%;
+  }
+}
+
+
+/* Tier Pricing Button in Table */
+.product-variant-detail-page .tier-pricing-btn-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.product-variant-detail-page .tier-pricing-btn-view:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.product-variant-detail-page .tier-pricing-btn-view:active {
+  transform: translateY(0);
+}
+
+.product-variant-detail-page .tier-pricing-btn-text {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.product-variant-detail-page .tier-pricing-btn-arrow {
+  opacity: 0.8;
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .product-variant-detail-page,
+[data-theme="dark"] .product-variant-detail-page {
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+}
+
+.dark-theme .product-variant-detail-page .btn-back,
+[data-theme="dark"] .product-variant-detail-page .btn-back {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .product-variant-detail-page .btn-back:hover,
+[data-theme="dark"] .product-variant-detail-page .btn-back:hover {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .product-variant-detail-page .product-info-card,
+[data-theme="dark"] .product-variant-detail-page .product-info-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .product-variant-detail-page .product-mockup-large,
+[data-theme="dark"] .product-variant-detail-page .product-mockup-large {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variant-detail-page .product-name,
+[data-theme="dark"] .product-variant-detail-page .product-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variant-detail-page .meta-label,
+[data-theme="dark"] .product-variant-detail-page .meta-label {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .product-variant-detail-page .meta-value,
+[data-theme="dark"] .product-variant-detail-page .meta-value {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variant-detail-page .style-badge,
+[data-theme="dark"] .product-variant-detail-page .style-badge {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .product-variant-detail-page .product-dates,
+[data-theme="dark"] .product-variant-detail-page .product-dates {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variant-detail-page .date-label,
+[data-theme="dark"] .product-variant-detail-page .date-label {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .product-variant-detail-page .date-value,
+[data-theme="dark"] .product-variant-detail-page .date-value {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variant-detail-page .product-summary-stats,
+[data-theme="dark"] .product-variant-detail-page .product-summary-stats {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variant-detail-page .stat-card,
+[data-theme="dark"] .product-variant-detail-page .stat-card {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variant-detail-page .stat-card:hover,
+[data-theme="dark"] .product-variant-detail-page .stat-card:hover {
+  box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .product-variant-detail-page .stat-value,
+[data-theme="dark"] .product-variant-detail-page .stat-value {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variant-detail-page .stat-label,
+[data-theme="dark"] .product-variant-detail-page .stat-label {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variant-detail-page .stat-sublabel,
+[data-theme="dark"] .product-variant-detail-page .stat-sublabel {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .product-variant-detail-page .variants-section,
+[data-theme="dark"] .product-variant-detail-page .variants-section {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .product-variant-detail-page .section-header,
+[data-theme="dark"] .product-variant-detail-page .section-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .product-variant-detail-page .section-title,
+[data-theme="dark"] .product-variant-detail-page .section-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variant-detail-page .section-subtitle,
+[data-theme="dark"] .product-variant-detail-page .section-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .product-variant-detail-page .table-btn-edit,
+[data-theme="dark"] .product-variant-detail-page .table-btn-edit {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .product-variant-detail-page .inline-edit-input,
+.dark-theme .product-variant-detail-page .inline-edit-select,
+[data-theme="dark"] .product-variant-detail-page .inline-edit-input,
+[data-theme="dark"] .product-variant-detail-page .inline-edit-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .product-variant-detail-page .inline-edit-input:focus,
+.dark-theme .product-variant-detail-page .inline-edit-select:focus,
+[data-theme="dark"] .product-variant-detail-page .inline-edit-input:focus,
+[data-theme="dark"] .product-variant-detail-page .inline-edit-select:focus {
+  background: var(--color-bg-secondary);
+}
+
+.dark-theme .product-variant-detail-page .table-btn-save,
+[data-theme="dark"] .product-variant-detail-page .table-btn-save {
+  background: var(--color-success-light);
+  border-color: var(--color-success-light);
+}
+
+.dark-theme .product-variant-detail-page .table-btn-cancel,
+[data-theme="dark"] .product-variant-detail-page .table-btn-cancel {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-tertiary);
+}
+
+/* Additional table styles for variant detail */
+.dark-theme .product-variant-detail-page .variants-section .data-table td,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td {
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .product-variant-detail-page .variants-section .data-table tbody tr:hover td,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table tbody tr:hover td {
+  color: var(--color-text-primary) !important;
+}
+
+/* Variant ID column - override inline color */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:first-child strong,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:first-child strong {
+  color: var(--color-text-primary) !important;
+  font-weight: 600;
+}
+
+/* SKU text - override inline color */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:first-child span,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:first-child span {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* Color name text next to dot - override inline color */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:nth-child(2) span,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:nth-child(2) span {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Size badge */
+.dark-theme .product-variant-detail-page .variants-section .size-badge,
+[data-theme="dark"] .product-variant-detail-page .variants-section .size-badge {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border-secondary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Supplier Price text - override inline color */
+.dark-theme .product-variant-detail-page .variants-section td:nth-child(5) span,
+[data-theme="dark"] .product-variant-detail-page .variants-section td:nth-child(5) span {
+  color: var(--color-text-primary) !important;
+}
+
+/* Weight and dimensions - override inline color */
+.dark-theme .product-variant-detail-page .variants-section td:nth-child(7),
+.dark-theme .product-variant-detail-page .variants-section td:nth-child(7) span,
+.dark-theme .product-variant-detail-page .variants-section td:nth-child(8),
+.dark-theme .product-variant-detail-page .variants-section td:nth-child(8) span,
+[data-theme="dark"] .product-variant-detail-page .variants-section td:nth-child(7),
+[data-theme="dark"] .product-variant-detail-page .variants-section td:nth-child(7) span,
+[data-theme="dark"] .product-variant-detail-page .variants-section td:nth-child(8),
+[data-theme="dark"] .product-variant-detail-page .variants-section td:nth-child(8) span {
+  color: var(--color-text-secondary) !important;
+}
+
+/* All strong/bold text - override inline color */
+.dark-theme .product-variant-detail-page .variants-section td strong,
+[data-theme="dark"] .product-variant-detail-page .variants-section td strong {
+  color: var(--color-text-primary) !important;
+}
+
+/* All spans in table cells - override inline colors */
+.dark-theme .product-variant-detail-page .variants-section .data-table td span[style],
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td span[style] {
+  color: inherit !important;
+}
+
+/* Tier pricing button */
+.dark-theme .product-variant-detail-page .tier-pricing-btn-view,
+[data-theme="dark"] .product-variant-detail-page .tier-pricing-btn-view {
+  color: white !important;
+}
+
+/* Stock column (4th) - stock badge with background */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:nth-child(4) span,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:nth-child(4) span {
+  background-color: var(--color-success-light) !important;
+  color: var(--color-success) !important;
+}
+
+/* Stock low warning */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:nth-child(4) span[style*="f59e0b"],
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:nth-child(4) span[style*="f59e0b"] {
+  background-color: var(--color-warning-light) !important;
+  color: var(--color-warning) !important;
+}
+
+/* Stock out of stock */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:nth-child(4) span[style*="ef4444"],
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:nth-child(4) span[style*="ef4444"] {
+  background-color: var(--color-error-light) !important;
+  color: var(--color-error) !important;
+}
+
+/* Status column (9th) - ACTIVE badge */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:nth-child(9)>span,
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:nth-child(9)>span {
+  background: var(--color-success-light) !important;
+  color: var(--color-success) !important;
+}
+
+/* Status inactive - based on inline color */
+.dark-theme .product-variant-detail-page .variants-section .data-table td:nth-child(9)>span[style*="ef4444"],
+[data-theme="dark"] .product-variant-detail-page .variants-section .data-table td:nth-child(9)>span[style*="ef4444"] {
+  background: var(--color-error-light) !important;
+  color: var(--color-error) !important;
+}
+/* Edit Product Button Dark Mode */
+.dark-theme .product-variant-detail-page .edit-product-btn,
+[data-theme="dark"] .product-variant-detail-page .edit-product-btn {
+  background: var(--color-info);
+  color: white;
+}
+
+.dark-theme .product-variant-detail-page .edit-product-btn:hover,
+[data-theme="dark"] .product-variant-detail-page .edit-product-btn:hover {
+  background: var(--color-accent-primary);
+  box-shadow: 0 4px 6px var(--color-accent-light);
+}
+
+/* ===== Ảnh mockup của biến thể ===== */
+
+/* Ô ảnh trong bảng. Kích thước cố định để mọi hàng cao bằng nhau dù ảnh
+   nguồn tỉ lệ khác nhau — ảnh lệch tỉ lệ sẽ được `cover` cắt bớt. */
+.product-variant-detail-page .variant-mockup-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-tertiary);
+  overflow: hidden;
+  color: var(--color-text-muted);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.product-variant-detail-page a.variant-mockup-cell:hover {
+  border-color: var(--color-accent-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.product-variant-detail-page .variant-mockup-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Ảnh mượn từ sản phẩm: làm nhạt để phân biệt với ảnh đặt riêng cho biến thể,
+   nét đứt để thấy ngay hàng nào chưa được gán ảnh. */
+.product-variant-detail-page .variant-mockup-cell.inherited {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.product-variant-detail-page a.variant-mockup-cell.inherited:hover {
+  opacity: 1;
+}
+
+.product-variant-detail-page .variant-mockup-cell.empty {
+  border-style: dashed;
+}
+
+/* Ảnh hỏng/404: <img> tự ẩn, ô này thế chỗ để bảng không bị thủng */
+.product-variant-detail-page .variant-mockup-broken {
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}

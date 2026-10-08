@@ -1,0 +1,1303 @@
+/* Base CSS - Theme Variables and Core Styles */
+
+/* ==================== THEME VARIABLES ==================== */
+/*
+ * Bảng màu: TRẮNG MÁT (nền #fbfcfb, chữ xám đen, nhấn nâu gỗ).
+ *
+ * Nguyên tắc:
+ *  1. Trung tính ám XANH LÁ RẤT NHẠT (#fbfcfb, #f1f3f1, #e8ebe8…) chứ không
+ *     phải xám trơ. Cả dải — nền, viền, chữ — dùng CHUNG một sắc: nếu chỉ đổi
+ *     nền mà để viền/thẻ ám nâu thì trang lạnh còn thẻ ấm, nhìn lệch tông.
+ *     Nền trắng ngả mát và chữ xám đen thay cho trắng/đen tuyệt đối.
+ *  2. Màu nhấn dùng TIẾT CHẾ: nút chính, mục đang chọn, ô đang focus. Không
+ *     dùng cho tiêu đề, viền khung hay nền bảng.
+ *  3. Không gradient. --color-accent-gradient giữ lại vì còn nơi tham chiếu,
+ *     nhưng trả về màu phẳng để những chỗ đó tự hết gradient.
+ *  4. Bốn màu ngữ nghĩa (success/warning/error/info) CHỈ dành cho trạng thái.
+ *     Nhãn phân loại — loại file, mức ưu tiên, kiểu thêu — dùng trung tính.
+ */
+:root {
+  /* Light Theme (Default) */
+  --color-bg-primary: #fbfcfb;
+  --color-bg-secondary: #ffffff;
+  --color-bg-tertiary: #f1f3f1;
+  --color-bg-hover: #f1f3f1;
+  --color-bg-active: #e7eae7;
+
+  --color-text-primary: #2f322f;
+  --color-text-secondary: #565a56;
+  --color-text-tertiary: #848984;
+  --color-text-muted: #a3a8a3;
+  --color-text-inverse: #ffffff;
+
+  --color-border-primary: #e8ebe8;
+  --color-border-secondary: #d9ddd9;
+  --color-border-light: #eef0ee;
+
+  /* Tông nhấn: nâu gỗ ấm, đủ đậm để nút chính dùng chữ trắng rõ ràng. */
+  --color-accent-primary: #8a5a32;
+  --color-accent-secondary: #a17146;
+  --color-accent-gradient: #8a5a32;
+  --color-accent-hover: #704624;
+  --color-accent-light: rgba(138, 90, 50, 0.12);
+  /* Nền nhạt cho mục đang chọn / tab đang mở */
+  --color-accent-subtle: #f6eee6;
+
+  --color-success: #047857;
+  --color-success-light: rgba(4, 120, 87, 0.1);
+  --color-warning: #b45309;
+  --color-warning-light: rgba(180, 83, 9, 0.1);
+  --color-error: #b91c1c;
+  --color-error-light: rgba(185, 28, 28, 0.1);
+  --color-info: #2383e2;
+  --color-info-light: rgba(35, 131, 226, 0.1);
+
+  /* Nền badge trạng thái — ngả ấm nhẹ cho hợp nền giấy, vẫn đủ tương phản chữ */
+  --status-success-bg: #e3f2e8;  --status-success-ink: #1a5c3a;
+  --status-warning-bg: #fbf0dc;  --status-warning-ink: #8a5312;
+  --status-error-bg: #fbe6e4;    --status-error-ink: #96201d;
+  --status-info-bg: #e4f0fb;     --status-info-ink: #1a5f96;
+  --status-neutral-bg: #f1f3f1;  --status-neutral-ink: #848984;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  /* Thang bo góc chặt — app bảng dữ liệu, góc tròn quá làm mất cảm giác
+     "thông tin xếp thẳng hàng" và ăn chỗ ở các thẻ nhỏ. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+  --transition-slow: 0.3s ease;
+}
+
+/* Dark Theme */
+.dark-theme,
+[data-theme="dark"] {
+  /* Dark mode dựng trên thang SLATE — chính tông sidebar đang dùng
+     (rgba(30,41,59) = slate-800). Trước đây token nền là #141614 gần đen ám
+     lục, còn sidebar lại ám lam, nên hai vùng nhìn như hai giao diện khác
+     nhau ghép lại.
+     Thẻ nội dung SÁNG HƠN nền trang, không phải tối hơn: trong bóng tối mắt
+     đọc theo lớp nổi lên, ngược lại với bản sáng. */
+  --color-bg-primary: #0f172a;
+  --color-bg-secondary: #1e293b;
+  --color-bg-tertiary: #29354a;
+  --color-bg-hover: #29354a;
+  --color-bg-active: #334155;
+
+  --color-text-primary: #e8edf4;
+  --color-text-secondary: #b4c2d4;
+  --color-text-tertiary: #8496ab;
+  --color-text-muted: #64748b;
+  --color-text-inverse: #0f172a;
+
+  --color-border-primary: #2c3a4f;
+  --color-border-secondary: #3d4d66;
+  --color-border-light: #29354a;
+
+  /* Nâu gỗ sáng hơn trên nền tối để giữ độ nổi cho nút và mục đang chọn. */
+  --color-accent-primary: #d19a5f;
+  --color-accent-secondary: #e0b783;
+  --color-accent-gradient: #d19a5f;
+  --color-accent-hover: #e0b783;
+  --color-accent-light: rgba(209, 154, 95, 0.18);
+  --color-accent-subtle: #3a2b20;
+
+  --color-success: #34d399;
+  --color-success-light: rgba(52, 211, 153, 0.15);
+  --color-warning: #fbbf24;
+  --color-warning-light: rgba(251, 191, 36, 0.15);
+  --color-error: #f87171;
+  --color-error-light: rgba(248, 113, 113, 0.15);
+  --color-info: #5aa9ee;
+  --color-info-light: rgba(90, 169, 238, 0.15);
+
+  --status-success-bg: #15352c;  --status-success-ink: #6ee7b7;
+  --status-warning-bg: #3a2f14;  --status-warning-ink: #fcd34d;
+  --status-error-bg: #3d2229;    --status-error-ink: #fca5a5;
+  --status-info-bg: #1c3149;     --status-info-ink: #93c5fd;
+  --status-neutral-bg: #29354a;  --status-neutral-ink: #8496ab;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Theme Transition */
+html.light-theme,
+html.dark-theme {
+  transition: background-color var(--transition-slow), color var(--transition-slow);
+}
+
+/* ==================== CSS RESET ==================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: neue-haas-unica, pragmatica-web, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-primary);
+  transition: background-color var(--transition-slow), color var(--transition-slow);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ==================== KHUNG TRANG DÙNG CHUNG ====================
+ *
+ * Bộ khối dựng sẵn cho mọi màn. Dùng đúng những class này thay vì mỗi màn tự
+ * đặt tên và tự tô màu — đó là nguyên nhân khiến CSS các màn ăn nhau trước đây.
+ *
+ *   <div class="page-container">        khung ngoài, canh lề trang
+ *     <PageHeader />                    tiêu đề + nút hành động
+ *     <div class="panel panel-pad">     thẻ trắng có đệm — dùng cho bộ lọc, form
+ *     <div class="panel">               thẻ trắng không đệm — dùng cho bảng
+ *     <div class="toolbar">             hàng ngang chứa nút / bộ lọc
+ *
+ * Quy ước:
+ *   - Nền trang là --color-bg-primary, mọi thẻ nội dung là --color-bg-secondary.
+ *   - Thẻ phân tách bằng VIỀN, không bằng đổ bóng nặng.
+ *   - Không đặt màu nhấn lên nền thẻ, đầu bảng hay tiêu đề.
+ */
+.page-container {
+  padding: 4px 0 24px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Thẻ nội dung chuẩn */
+.panel {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.panel-pad {
+  padding: 16px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.panel-title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* Hàng ngang chứa nút hoặc ô lọc */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+/* ==================== BASE HEADER ==================== */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border-primary);
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* ==================== SUSPENSE LOADING ==================== */
+.suspense-fallback {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg-primary);
+}
+
+/* ==================== BASE ELEMENTS ==================== */
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+a {
+  color: var(--color-accent-primary);
+}
+
+/* ==================== LAZY LOADING ==================== */
+.lazy-loading {
+  opacity: 0;
+  transition: opacity 0.2s ease-in;
+}
+
+.lazy-loaded {
+  opacity: 1;
+}
+
+/* ==================== SCROLLBAR (Dark Mode Support) ==================== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-tertiary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-text-muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* Dark theme scrollbar */
+.dark-theme ::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+  background: var(--color-border-secondary);
+}
+
+/* ==================== NÚT ====================
+ *
+ * Hình học nền gắn cho CẢ các biến thể đứng một mình, không chỉ cho .btn:
+ * nhiều màn viết className="btn-primary" / "btn-cancel" / "btn-submit" /
+ * "btn-save" mà KHÔNG kèm .btn — chỉ khai .btn thì các màn đó mất sạch đệm,
+ * viền và bo góc.
+ *
+ * Viền 1px đặt ngay ở base để nút có viền và nút không viền cùng chiều cao.
+ * Hover chỉ đổi màu nền: nút nằm trong hàng thao tác của bảng mà nhún lên
+ * (translateY) hoặc đổ bóng sẽ làm cả hàng giật.
+ * transition liệt kê rõ từng thuộc tính thay vì `all` để không kéo theo
+ * layout khi màn nào đó thêm width/height riêng.
+ */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-cancel,
+.btn-submit,
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  min-height: 36px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--transition-fast),
+              border-color var(--transition-fast),
+              color var(--transition-fast);
+}
+
+/* Ba tên gọi cùng một vai trò "hành động chính". .btn-save trước đây tô
+   --color-success là sai quy ước: bốn màu ngữ nghĩa chỉ dành cho TRẠNG THÁI,
+   còn "Lưu" là hành động nên phải là màu nhấn.
+   Chữ dùng --color-text-inverse nên cả hai chế độ đều đủ tương phản. */
+.btn-primary,
+.btn-submit,
+.btn-save {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-submit:hover:not(:disabled),
+.btn-save:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* Nút phụ = nền thẻ + viền + chữ chính. Đây là mẫu duy nhất không cần khối
+   dark riêng, vì `background: white` cứng làm nút loá trên nền tối.
+   .btn-cancel gộp chung: ở hầu hết nơi nó là nút phụ trung tính, không phải
+   hành động phá huỷ. */
+.btn-secondary,
+.btn-cancel {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Giữ nguyên viền, chỉ làm nền ấm lên — màu nhấn để dành cho nút chính và
+   mục đang chọn, không rải lên nút phụ. */
+.btn-secondary:hover:not(:disabled),
+.btn-cancel:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+/* Phẳng, không gradient, không bóng màu. --color-error hợp lệ ở đây vì xoá
+   là hành động nguy hiểm chứ không phải nhãn phân loại. */
+.btn-danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-text-inverse);
+}
+
+/* Không có token --color-error-hover; --status-error-ink đã đảo đúng chiều
+   theo theme (sáng thì đậm hơn, tối thì nhạt hơn) nên dùng làm màu hover. */
+.btn-danger:hover:not(:disabled) {
+  background: var(--status-error-ink);
+  border-color: var(--status-error-ink);
+}
+
+.btn:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled,
+.btn-cancel:disabled,
+.btn-submit:disabled,
+.btn-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Trước đây không nút nào có vòng focus, có nơi còn `outline: none` — bàn
+   phím mất dấu hoàn toàn. Dùng outline chứ không box-shadow để khỏi đổ bóng. */
+.btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-danger:focus-visible,
+.btn-cancel:focus-visible,
+.btn-submit:focus-visible,
+.btn-save:focus-visible,
+:where(button, a).btn-icon:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+/* Khai SAU biến thể màu nên thứ tự class trong JSX ("btn btn-sm btn-primary"
+   hay "btn btn-secondary btn-sm") đều cho cùng kết quả.
+   Nút nhỏ giữ bo góc nhỏ hơn hoặc bằng nút thường, không bo to hơn. */
+.btn-sm {
+  min-height: 28px;
+  padding: 4px 10px;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* Bắt buộc phải có: ba màn tạo/sửa đơn dùng "btn btn-primary btn-lg" nhưng
+   .btn-lg vốn chỉ được khai trong CSS của một màn và rò rỉ sang. */
+.btn-lg {
+  min-height: 44px;
+  padding: 12px 22px;
+  font-size: 15px;
+}
+
+/* Markup đặt <svg viewBox="0 0 24 24"> TRẦN, không có width/height — thiếu
+   rule này svg nở về 300x150px và phá vỡ nút. */
+.btn > svg,
+.btn-primary > svg,
+.btn-secondary > svg,
+.btn-danger > svg,
+.btn-cancel > svg,
+.btn-submit > svg,
+.btn-save > svg {
+  flex-shrink: 0;
+}
+
+
+/* CỐ Ý gắn thêm tên thẻ: có màn dùng <span className="btn-icon">⚡</span> làm
+   ký tự icon BÊN TRONG một nút khác — khai .btn-icon trần thì cái span đó
+   biến thành ô vuông 32x32 và phá vỡ nút chứa nó.
+   min-height: 0 để huỷ min-height 36px khi markup là "btn-icon btn-danger". */
+:where(button, a).btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+:where(button, a).btn-icon:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+:where(button, a).btn-icon > svg {
+  flex-shrink: 0;
+}
+
+/* Markup có sẵn "btn-icon btn-edit", "btn-icon btn-delete", "btn-icon
+   btn-danger". Riêng .btn-danger đã nhận nền đỏ đặc ở trên nên phải trả về
+   trung tính tại đây; chỉ lộ màu khi hover. */
+.btn-icon.btn-edit,
+.btn-icon.btn-delete,
+.btn-icon.btn-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-tertiary);
+}
+
+/* "Sửa" là hành động nên dùng màu nhấn, không dùng --color-info. */
+.btn-icon.btn-edit:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-accent-primary);
+}
+
+.btn-icon.btn-delete:hover,
+.btn-icon.btn-danger:hover {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* ==================== FORM ====================
+ *
+ * .form-group gộp hai mô hình đang tồn tại: flex-column lo khoảng cách
+ * label↔ô nhập, margin-bottom lo khoảng cách giữa các nhóm xếp dọc trong
+ * modal. Nhóm nào nằm trong lưới đã có gap thì margin bị tắt ngay bên dưới.
+ */
+:where(.form-group) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+/* Lưới cha đã có gap riêng — để nguyên margin thì mọi lưới form lệch hàng. */
+.form-grid > .form-group,
+.form-row > .form-group,
+.toolbar > .form-group {
+  margin-bottom: 0;
+}
+
+.form-group.full-width,
+.form-group.form-group-full {
+  grid-column: 1 / -1;
+}
+
+/* Phủ cả hai dạng markup: label có class .form-label và label trần trong
+   .form-group. KHÔNG uppercase — vài màn đang uppercase là lệch chuẩn.
+   display:block (không phải flex) để label bọc checkbox không đổi layout. */
+.form-label,
+:where(.form-group) > label {
+  display: block;
+  margin-bottom: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+/* MỘT công thức ô nhập duy nhất, phủ cả ô có class lẫn ô trần.
+ * :where(...) trong :not() để loại trừ checkbox/radio/file mà KHÔNG đội
+ * specificity lên — mỗi màn vẫn đè lại được bằng một class của mình.
+ * Nền dùng token thay cho `background: white` cứng: chính chỗ đó là lý do
+ * hàng chục file phải viết thêm khối .dark-theme chỉ để đổi lại màu nền.
+ */
+.form-input,
+.form-select,
+.form-textarea,
+:where(.form-group) input:not(:where([type="checkbox"], [type="radio"], [type="file"])),
+:where(.form-group) select,
+:where(.form-group) textarea,
+:where(.filter-group) input:not(:where([type="checkbox"], [type="radio"])),
+:where(.filter-group) select {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Vòng focus dùng màu nhấn, không dùng --color-info: "đang focus" không phải
+   một trạng thái ngữ nghĩa. */
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+:where(.form-group) input:focus,
+:where(.form-group) select:focus,
+:where(.form-group) textarea:focus,
+:where(.filter-group) input:focus,
+:where(.filter-group) select:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder,
+:where(.form-group) input::placeholder,
+:where(.form-group) textarea::placeholder,
+:where(.filter-group) input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Làm mờ bằng opacity thì chữ trên nền tối không đọc được — đổi màu bằng
+   token thay vì giảm opacity. */
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled,
+:where(.form-group) input:disabled,
+:where(.form-group) select:disabled,
+:where(.form-group) textarea:disabled,
+:where(.form-group) input[readonly],
+:where(.form-group) textarea[readonly] {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+  cursor: not-allowed;
+}
+
+.form-select,
+:where(.form-group) select,
+:where(.filter-group) select {
+  cursor: pointer;
+}
+
+/* Bắt buộc cho chế độ tối: thiếu rule này danh sách option ra chữ trắng
+   trên nền trắng do hệ điều hành tự vẽ. */
+.form-select option,
+:where(.form-group) select option,
+:where(.filter-group) select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.form-textarea,
+:where(.form-group) textarea {
+  min-height: 80px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Ô đang lỗi là TRẠNG THÁI nên dùng màu ngữ nghĩa là hợp lệ. Giữ viền đỏ cả
+   khi focus, nếu không focus vào là mất dấu hiệu lỗi. */
+.form-input.error,
+.form-select.error,
+.form-textarea.error,
+:where(.form-group) input.error,
+:where(.form-group) select.error,
+:where(.form-group) textarea.error {
+  border-color: var(--color-error);
+}
+
+.form-input.error:focus,
+.form-select.error:focus,
+.form-textarea.error:focus,
+:where(.form-group) input.error:focus,
+:where(.form-group) select.error:focus,
+:where(.form-group) textarea.error:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px var(--color-error-light);
+}
+
+/* Hai cơ chế cùng tên: .required là <span> chứa sẵn dấu * ở đa số màn, còn
+   vài màn dùng <label class="form-label required"> KHÔNG có span và trông
+   cậy hoàn toàn vào ::after. Phải giữ cả hai, và phải chặn .required tô đỏ
+   cả nhãn ở trường hợp sau. */
+.required {
+  color: var(--color-error);
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+.form-label.required,
+:where(.form-group) > label.required {
+  color: var(--color-text-secondary);
+}
+
+.form-label.required::after,
+:where(.form-group) > label.required::after {
+  content: " *";
+  color: var(--color-error);
+}
+
+/* Mọi .form-row hiện có đúng 2 con nên grid 2 cột chạy được cho cả ba biến
+   thể cũ; minmax(0,1fr) chặn ô nhập dài làm tràn lưới. */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Hàng nút cuối form: phân tách bằng VIỀN chứ không bằng nền trắng + đổ
+   bóng. Màn nào muốn dáng thẻ thì bọc ngoài bằng .panel .panel-pad. */
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+/* Ghi chú dưới ô nhập. Kèm `small` vì vài màn dùng thẻ trần. */
+.form-hint,
+:where(.form-group) small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-tertiary);
+}
+
+/* ==================== BỘ LỌC ====================
+ * .filter-group chỉ là hộp bọc: có nơi chứa ô nhập, có nơi chứa hàng chip
+ * hoặc khoảng ngày lồng nhiều lớp — nên KHÔNG ép kích thước lên mọi con.
+ * Nhãn nhắm `> label` để không đụng label con bên trong .filter-chips /
+ * .date-input-wrapper.
+ */
+:where(.filter-group) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+:where(.filter-group) > label,
+.filter-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+/* ==================== MODAL ====================
+ *
+ * Modal đi qua createPortal ra document.body nên KHÔNG thể scope theo trang —
+ * bản chuẩn bắt buộc nằm ở base.css và ở cấp top-level.
+ * z-index 9999: các modal cũ để 1000 đang nằm DƯỚI thanh nav dưới trên mobile;
+ * 9999 vẫn thấp hơn toast (99999) nên toast còn nổi lên trên modal.
+ * Hai tên .modal-content và .modal-container cùng trỏ một node (Modal.jsx
+ * dùng tên sau) nên gộp làm một, khỏi phải chọn bên nào thắng.
+ */
+/* Lop phu modal.
+ *
+ * KHONG dung backdrop-filter. No bat trinh duyet ve lai va lam mo toan bo phan
+ * trang nam duoi lop phu o MOI khung hinh, ke ca khi khong co gi thay doi —
+ * tren may yeu day chinh la nguyen nhan giat khi mo modal va khi cuon ben
+ * trong modal. Nen toi ben duoi da du tach modal khoi trang.
+ *
+ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  animation: modalOverlayIn var(--transition-normal);
+}
+
+
+/* flex column + overflow hidden là điều kiện để .modal-body cuộn riêng —
+   thiếu nó thì cả panel cuộn và tiêu đề trôi mất khi kéo.
+   Giữ đúng 1 class specificity để mỗi modal tự đặt max-width riêng vẫn đè
+   được mà không cần !important. */
+.modal-content,
+.modal-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: modalPanelIn var(--transition-normal);
+}
+
+/* Giữ đúng ba cỡ cũ của <Modal> để các màn đang dùng không đổi kích thước. */
+.modal-small { max-width: 400px; }
+.modal-medium { max-width: 500px; }
+.modal-large { max-width: 700px; }
+
+/* Header không tô nền khác: modal đọc liền một khối, tô nền phụ làm nó nhìn
+   như hai thẻ chồng nhau. flex-shrink:0 để header không bị bóp khi body dài. */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-primary);
+  background: var(--color-bg-secondary);
+}
+
+/* Ba cách đánh dấu cùng một vai trò (.modal-title, h2 trần, h3 trần) — thiếu
+   h2/h3 là sáu màn mất tiêu đề. */
+.modal-title,
+.modal-header h2,
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+/* Hai tên cùng đang được dùng cho nút đóng, bỏ tên nào cũng vỡ một màn.
+   Nút vừa chứa glyph "×" vừa chứa <svg> nên cần cả font-size lẫn hộp cố định. */
+.modal-close,
+.modal-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.modal-close:hover,
+.modal-close-btn:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+
+/* Modal là bẫy focus nên thiếu vòng focus ở nút đóng là lỗi tiếp cận cơ bản. */
+.modal-close:focus-visible,
+.modal-close-btn:focus-visible {
+  outline: 2px solid var(--color-accent-primary);
+  outline-offset: 2px;
+}
+
+/* min-height:0 là mảnh ghép hay bị quên: thiếu nó phần tử flex không co lại
+   được và overflow-y không có tác dụng. overscroll-behavior chặn cuộn lan ra
+   trang nền phía sau. Rule không gắn tên thẻ vì có màn đặt class này lên
+   chính thẻ <form>. */
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--color-border-primary);
+  background: var(--color-bg-secondary);
+}
+
+/* Tương thích bắt buộc: có màn đặt .modal-footer BÊN TRONG form.modal-body
+   chứ không phải anh em của body — để nguyên thì đệm ngang cộng dồn thành
+   40px và lệch hẳn so với nội dung. */
+.modal-body .modal-footer {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  margin-top: 20px;
+  background: transparent;
+}
+
+/* Sáu màn đặt hàng nút TRONG .modal-body thay vì dùng .modal-footer. Rule này
+   trước đây nằm trong CSS của trang Payroll, nghĩa là các màn kia chỉ có bố
+   cục đúng khi người dùng đã từng ghé trang Payroll trong cùng phiên. */
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+/* Tên riêng, KHÔNG dùng lại `fadeIn` / `modalFadeIn` / `slideUp`: @keyframes
+   là không gian tên toàn cục và các tên đó đang bị khai lại ở hơn mười file
+   với nội dung khác nhau — file nào tải sau sẽ ghi đè. */
+@keyframes modalOverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPanelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ==================== SPINNER ====================
+ *
+ * @keyframes spin đang bị chép lại ở gần hai chục file. Đưa về một chỗ; khi
+ * dọn các file kia nhớ giữ lại bản này, nếu không mọi spinner đứng im.
+ *
+ * Toàn repo, <div class="spinner"> LUÔN là spinner khối còn <span
+ * class="spinner"> LUÔN nằm trong nút — tách theo tên thẻ nên không phải
+ * sửa JSX.
+ */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 3px solid var(--color-border-primary);
+  border-top-color: var(--color-accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* currentColor + viền trên trong suốt: vòng xoay tự lấy màu chữ của nút —
+   trắng trong nút chính, màu chữ thường khi đứng cạnh ô nhập. Nhờ vậy bỏ
+   được cả ba biến thể màu cứng đang chỏi nhau. */
+span.spinner,
+.spinner-small {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ==================== VÙNG ĐANG TẢI / TRẠNG THÁI RỖNG ====================
+ *
+ * Không tô nền + đổ bóng ở đây: muốn thành thẻ thì bọc ngoài bằng .panel.
+ * Màu và cỡ chữ đặt cả trên container vì có màn chỉ đặt chữ "Loading..."
+ * trần, không có <p>.
+ */
+.loading-container,
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 200px;
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+.loading-container p,
+.loading-state p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+/* Thẻ phân tách bằng viền 1px, không viền đứt, không đổ bóng.
+   flex column giữ được cả markup cũ dạng block text-align:center. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 200px;
+  padding: 48px 24px;
+  text-align: center;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-tertiary);
+}
+
+/* Phải nhận CẢ hai tên icon và CẢ h2 lẫn h3: markup các màn không thống nhất,
+   thiếu một nhánh là màn đó rơi về cỡ chữ mặc định. */
+.empty-state-icon,
+.empty-state .empty-icon {
+  margin-bottom: 4px;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+/* Có màn đặt <svg> trực tiếp làm icon rỗng, không có div bọc. */
+.empty-state > svg {
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.empty-state h2,
+.empty-state h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+/* Kèm cả .btn-primary/.btn-secondary vì có nơi nút hành động là thẻ <a>
+   mang class biến thể trần, không có .btn. */
+.empty-state .btn,
+.empty-state .btn-primary,
+.empty-state .btn-secondary {
+  margin-top: 8px;
+}
+
+/* ==================== NHÃN TRẠNG THÁI ====================
+ *
+ * Mặc định TRUNG TÍNH: badge chưa khớp trạng thái nào thì không được ăn màu
+ * ngữ nghĩa. .status-badge-large nằm chung selector nền vì có màn dùng nó
+ * ĐƠN LẺ, không kèm .status-badge.
+ */
+.status-badge,
+.status-badge-large {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-ink);
+}
+
+.status-badge-large {
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+/* Danh sách modifier lấy đúng từ chuỗi trạng thái mà JSX sinh ra. */
+.status-badge.active,
+.status-badge.confirmed,
+.status-badge.completed,
+.status-badge.paid,
+.status-badge.approved,
+.status-badge.new {
+  background: var(--status-success-bg);
+  color: var(--status-success-ink);
+}
+
+.status-badge.pending,
+.status-badge.unconfirmed,
+.status-badge.update {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-ink);
+}
+
+.status-badge.banned,
+.status-badge.suspended,
+.status-badge.inactive,
+.status-badge.failed,
+.status-badge.cancelled {
+  background: var(--status-error-bg);
+  color: var(--status-error-ink);
+}
+
+/* MIẾNG VÁ TƯƠNG THÍCH — bỏ là chữ mất đọc. Vài màn đặt nền bão hoà bằng
+   style inline từ getStatusColor() và sống nhờ `color: white` cũ. Khi các
+   màn đó chuyển sang modifier class thì xoá rule này. */
+/* Nền do JS tô inline, luôn là màu đậm -> chữ trắng cố định, không dùng
+   --color-text-inverse vì token này đảo sang màu tối ở dark mode. */
+.status-badge[style],
+.status-badge-large[style] {
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* .badge là nhãn PHÂN LOẠI nên nền/chữ mặc định trung tính. Kèm
+   .badge-work-time trong cùng selector vì có màn dùng nó đơn lẻ, không có
+   class .badge nền. */
+.badge,
+.badge-work-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: var(--status-neutral-bg);
+  color: var(--color-text-secondary);
+}
+
+/* Nhập/xuất/điều chỉnh là LOẠI thao tác chứ không phải trạng thái — tô xanh
+   cho nhập và đỏ cho xuất khiến người đọc hiểu nhầm "xuất kho = lỗi".
+   Để chữ trong nhãn gánh việc phân biệt. */
+.badge-info,
+.badge-import,
+.badge-export,
+.badge-edit,
+.badge-adjustment {
+  background: var(--status-neutral-bg);
+  color: var(--color-text-secondary);
+}
+
+/* Ngoại lệ hợp lệ duy nhất: giờ công không hợp lệ là TRẠNG THÁI sai. Khai sau
+   .badge-work-time nên đè được mà không cần !important. */
+.badge-error {
+  background: var(--status-error-bg);
+  color: var(--status-error-ink);
+}
+
+/* ==================== BÁO LỖI / DẢI THÔNG BÁO ====================
+ * Cùng tên .error-message nhưng hai hình dạng: <span> cạnh ô nhập (đa số) và
+ * <div> là dải cảnh báo cả khối ở màn đăng nhập. Tách theo tên thẻ nên không
+ * phải sửa JSX.
+ */
+.error-message {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-error);
+}
+
+div.error-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-error-light);
+  border-radius: var(--radius-md);
+  background: var(--status-error-bg);
+  color: var(--status-error-ink);
+  font-size: 14px;
+}
+
+/* Giới hạn trong .error-message: .error-icon còn bị vài màn khai lại thành
+   icon 48px cho trang lỗi toàn màn. */
+.error-message .error-icon {
+  flex-shrink: 0;
+  color: var(--color-error);
+}
+
+/* align-items: flex-start để dòng dài không đẩy icon xuống giữa.
+   Viền trong suốt giữ sẵn chỗ, biến thể chỉ cần đổi border-color nên không
+   nhảy layout. */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--status-neutral-bg);
+  color: var(--color-text-secondary);
+}
+
+.alert-icon {
+  flex-shrink: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+/* Đủ bốn màu ngữ nghĩa để màn sau khỏi tự chế tên mới; hiện các màn cần cảnh
+   báo đang mượn .alert-error nên báo nhầm mức độ. */
+.alert-error {
+  background: var(--status-error-bg);
+  color: var(--status-error-ink);
+  border-color: var(--color-error-light);
+}
+
+.alert-success {
+  background: var(--status-success-bg);
+  color: var(--status-success-ink);
+  border-color: var(--color-success-light);
+}
+
+.alert-warning {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-ink);
+  border-color: var(--color-warning-light);
+}
+
+.alert-info {
+  background: var(--status-info-bg);
+  color: var(--status-info-ink);
+  border-color: var(--color-info-light);
+}
+
+/* ==================== MÀN HẸP ====================
+ * Gom các khối responsive đang lặp ở nhiều màn về một chỗ.
+ * column-reverse để nút chính (luôn đứng sau trong DOM) nằm trên cùng khi
+ * hàng nút xếp dọc.
+ */
+@media (max-width: 768px) {
+  .form-row,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-actions .btn,
+  .form-actions .btn-cancel,
+  .form-actions .btn-submit {
+    width: 100%;
+  }
+}
+
+/* Modal bám đáy màn trên mobile — dễ với ngón tay hơn là nổi giữa. */
+@media (max-width: 640px) {
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .modal-content,
+  .modal-container {
+    max-width: 100%;
+    max-height: 92vh;
+  }
+
+  .modal-header,
+  .modal-footer {
+    padding: 12px 16px;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+}
+
+/* Spinner làm chậm chứ không tắt hẳn: người dùng vẫn cần biết hệ thống đang
+   chạy. Modal thì bỏ hẳn hiệu ứng vì nó bật lên đột ngột giữa màn hình. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  span.spinner,
+  .spinner-small {
+    animation-duration: 2s;
+  }
+
+  .modal-overlay,
+  .modal-content,
+  .modal-container {
+    animation: none;
+  }
+}

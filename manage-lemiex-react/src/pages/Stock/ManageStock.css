@@ -1,0 +1,1120 @@
+/* ========================================
+   STOCK MANAGEMENT PAGE - Optimized
+   ======================================== */
+
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+/* Không đặt trần chiều rộng: vùng main do layout quyết định, màn nào
+   tự chặn 1400/1600px thì trên màn rộng sẽ hụt hai bên trong khi màn
+   khác lại đầy — nhìn như lỗi. */
+.stock-management-page {
+  /* Performance */
+  contain: layout style;
+}
+
+/* ========================================
+   PAGE HEADER
+   ======================================== */
+.stock-management-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border: 2px solid transparent;
+  background-image: linear-gradient(white, white), var(--color-accent-primary);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+.stock-management-page .page-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.stock-management-page .header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.stock-management-page .btn-import-export {
+  padding: 12px 24px;
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .stock-management-page .btn-import-export {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .stock-management-page .btn-import-export:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+/* ========================================
+   SUMMARY CARDS
+   ======================================== */
+.stock-management-page .summary-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stock-management-page .summary-card {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+}
+
+.stock-management-page .summary-card.card-blue {
+  border-left: 4px solid var(--color-info);
+}
+
+.stock-management-page .summary-card.card-orange {
+  border-left: 4px solid var(--color-warning);
+}
+
+.stock-management-page .summary-card.card-green {
+  border-left: 4px solid var(--color-success);
+}
+
+.stock-management-page .summary-card.card-red {
+  border-left: 4px solid var(--color-error);
+}
+
+.stock-management-page .card-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.stock-management-page .card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.stock-management-page .card-label {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.stock-management-page .card-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* ========================================
+   FILTERS SECTION
+   ======================================== */
+.stock-management-page .filters-section {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+}
+
+.stock-management-page .filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.stock-management-page .filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stock-management-page .filter-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.stock-management-page .filter-group input,
+.stock-management-page .filter-group select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--color-bg-secondary);
+}
+
+.stock-management-page .filter-group input:focus,
+.stock-management-page .filter-group select:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.stock-management-page .btn-reset {
+  padding: 10px 16px;
+  background: var(--color-text-tertiary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+
+.stock-management-page .btn-reset:hover {
+  background: var(--color-text-secondary);
+}
+
+/* ========================================
+   PRODUCT TABS
+   ======================================== */
+.stock-management-page .product-tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent-secondary) #f1f1f1;
+}
+
+.stock-management-page .product-tabs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.stock-management-page .product-tabs::-webkit-scrollbar-track {
+  background: var(--color-bg-tertiary);
+  border-radius: 4px;
+}
+
+.stock-management-page .product-tabs::-webkit-scrollbar-thumb {
+  background: var(--color-accent-secondary);
+  border-radius: 4px;
+}
+
+.stock-management-page .tab-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 18px;
+  background: var(--color-bg-primary);
+  border: 2px solid var(--color-border-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  min-width: 160px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .stock-management-page .tab-button {
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .stock-management-page .tab-button:hover {
+    border-color: var(--color-accent-secondary);
+    background: #f5f3ff;
+  }
+}
+
+.stock-management-page .tab-button.active {
+  background: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+  color: white;
+}
+
+.stock-management-page .tab-name {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+.stock-management-page .tab-style {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-bottom: 2px;
+}
+
+.stock-management-page .tab-count {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* ========================================
+   BULK ACTIONS PANEL
+   ======================================== */
+.stock-management-page .bulk-actions-panel {
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-accent-secondary);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.stock-management-page .bulk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  border-bottom: 1px solid #e9d5ff;
+}
+
+.stock-management-page .bulk-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stock-management-page .bulk-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--color-accent-primary);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: white;
+}
+
+.stock-management-page .selected-count {
+  font-weight: 700;
+  color: #5b21b6;
+  font-size: 16px;
+  margin-bottom: 2px;
+}
+
+.stock-management-page .selected-hint {
+  font-size: 12px;
+  color: var(--color-accent-hover);
+}
+
+.stock-management-page .btn-clear-selection {
+  width: 32px;
+  height: 32px;
+  background: var(--color-bg-secondary);
+  border: 1px solid #e9d5ff;
+  border-radius: 6px;
+  color: var(--color-accent-hover);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stock-management-page .btn-clear-selection:hover {
+  background: #fef3c7;
+  border-color: var(--color-warning);
+  color: #d97706;
+}
+
+.stock-management-page .bulk-form {
+  padding: 20px;
+}
+
+.stock-management-page .bulk-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.stock-management-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stock-management-page .form-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.stock-management-page .bulk-select,
+.stock-management-page .bulk-input {
+  padding: 10px 12px;
+  border: 2px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--color-bg-secondary);
+}
+
+.stock-management-page .bulk-select:focus,
+.stock-management-page .bulk-input:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.stock-management-page .btn-bulk-apply {
+  padding: 10px 20px;
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.stock-management-page .btn-bulk-apply:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.stock-management-page .btn-bulk-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   TABLE CUSTOMIZATIONS
+   ======================================== */
+.stock-management-page .variants-table-wrapper {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+}
+
+.stock-management-page .variant-code {
+  background: var(--color-bg-tertiary);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: 'SF Mono', 'Monaco', monospace;
+  font-size: 12px;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.stock-management-page .color-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--color-bg-tertiary);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.stock-management-page .size-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  background: var(--color-border-primary);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.stock-management-page .stock-low {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.stock-management-page .stock-normal {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.stock-management-page .stock-reserved {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.stock-management-page .stock-available {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.stock-management-page .stock-out {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+/* Toggle Switch */
+.stock-management-page .toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.stock-management-page .toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.stock-management-page .toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #cbd5e1;
+  border-radius: 12px;
+}
+
+.stock-management-page .toggle-slider:before {
+  position: absolute;
+  content: '';
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: var(--color-bg-secondary);
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  .stock-management-page .toggle-slider {
+    transition: background-color 0.2s;
+  }
+
+  .stock-management-page .toggle-slider:before {
+    transition: transform 0.2s;
+  }
+}
+
+.stock-management-page .toggle-switch input:checked+.toggle-slider {
+  background: var(--color-accent-primary);
+}
+
+.stock-management-page .toggle-switch input:checked+.toggle-slider:before {
+  transform: translateX(20px);
+}
+
+.stock-management-page .toggle-switch input:disabled+.toggle-slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Edit Inputs */
+.stock-management-page .edit-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 2px solid var(--color-accent-secondary);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.stock-management-page .edit-input-number {
+  width: 70px;
+}
+
+.stock-management-page .edit-input:focus {
+  outline: none;
+  border-color: var(--color-accent-hover);
+}
+
+/* Table Action Buttons */
+.stock-management-page .table-btn-save {
+  background: var(--color-success) !important;
+  border-color: var(--color-success) !important;
+  color: white !important;
+}
+
+.stock-management-page .table-btn-cancel {
+  background: var(--color-error) !important;
+  border-color: var(--color-error) !important;
+  color: white !important;
+}
+
+/* Row Stock Level Colors */
+.stock-management-page .variants-table-wrapper .data-table tbody tr.row-out-of-stock {
+  background: #fef2f2 !important;
+  border-left: 4px solid var(--color-error);
+}
+
+.stock-management-page .variants-table-wrapper .data-table tbody tr.row-low-stock {
+  background: #fffbeb !important;
+  border-left: 4px solid var(--color-warning);
+}
+
+/* Empty State */
+.stock-management-page .empty-state {
+  text-align: center;
+  padding: 60px 40px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--color-border-primary);
+}
+
+.stock-management-page .empty-icon {
+  margin-bottom: 16px;
+}
+
+.stock-management-page .empty-state h3 {
+  font-size: 22px;
+  color: var(--color-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.stock-management-page .empty-state p {
+  color: var(--color-text-tertiary);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+/* Tablet (≤1200px) */
+@media (max-width: 1200px) {
+  .stock-management-page .summary-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stock-management-page .bulk-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stock-management-page .form-group-reason {
+    grid-column: 1 / -1;
+  }
+
+  .stock-management-page .form-group-action {
+    grid-column: 1 / -1;
+  }
+
+  .stock-management-page .btn-bulk-apply {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Tablet (≤1024px) */
+@media (max-width: 1024px) {
+  .stock-management-page {
+    padding: 20px;
+  }
+
+  .stock-management-page .page-header {
+    padding: 20px;
+  }
+
+  .stock-management-page .page-title {
+    font-size: 24px;
+  }
+
+  .stock-management-page .filters-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+/* Mobile (≤768px) */
+@media (max-width: 768px) {
+  .stock-management-page {
+    padding: 16px;
+    padding-bottom: 100px;
+  }
+
+  .stock-management-page .page-header {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    align-items: stretch;
+  }
+
+  .stock-management-page .page-title {
+    font-size: 22px;
+    text-align: center;
+  }
+
+  .stock-management-page .header-actions {
+    justify-content: center;
+  }
+
+  .stock-management-page .btn-import-export {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .stock-management-page .summary-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stock-management-page .summary-card {
+    padding: 16px;
+  }
+
+  .stock-management-page .card-icon {
+    font-size: 28px;
+  }
+
+  .stock-management-page .card-value {
+    font-size: 22px;
+  }
+
+  .stock-management-page .filters-section {
+    padding: 16px;
+  }
+
+  .stock-management-page .filters-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stock-management-page .product-tabs {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .stock-management-page .tab-button {
+    min-width: 140px;
+    padding: 12px 14px;
+  }
+
+  .stock-management-page .bulk-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+    padding: 14px 16px;
+  }
+
+  .stock-management-page .btn-clear-selection {
+    align-self: flex-end;
+    position: absolute;
+    top: 14px;
+    right: 16px;
+  }
+
+  .stock-management-page .bulk-header {
+    position: relative;
+  }
+
+  .stock-management-page .bulk-form {
+    padding: 16px;
+  }
+
+  .stock-management-page .bulk-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stock-management-page .variants-table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+/* Small Mobile (≤480px) */
+@media (max-width: 480px) {
+  .stock-management-page {
+    padding: 12px;
+    padding-bottom: 100px;
+  }
+
+  .stock-management-page .page-header {
+    padding: 14px;
+  }
+
+  .stock-management-page .page-title {
+    font-size: 20px;
+  }
+
+  .stock-management-page .summary-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stock-management-page .summary-card {
+    padding: 14px;
+  }
+
+  .stock-management-page .card-icon {
+    font-size: 24px;
+  }
+
+  .stock-management-page .card-label {
+    font-size: 12px;
+  }
+
+  .stock-management-page .card-value {
+    font-size: 20px;
+  }
+
+  .stock-management-page .filters-section {
+    padding: 14px;
+  }
+
+  .stock-management-page .filters-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stock-management-page .filter-group input,
+  .stock-management-page .filter-group select {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .stock-management-page .tab-button {
+    min-width: 120px;
+    padding: 10px 12px;
+  }
+
+  .stock-management-page .tab-name {
+    font-size: 13px;
+  }
+
+  .stock-management-page .tab-style,
+  .stock-management-page .tab-count {
+    font-size: 11px;
+  }
+
+  .stock-management-page .bulk-info {
+    gap: 10px;
+  }
+
+  .stock-management-page .bulk-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .stock-management-page .selected-count {
+    font-size: 14px;
+  }
+
+  .stock-management-page .selected-hint {
+    font-size: 11px;
+  }
+
+  .stock-management-page .empty-state {
+    padding: 40px 20px;
+  }
+
+
+  .stock-management-page .empty-state h3 {
+    font-size: 18px;
+  }
+
+  .stock-management-page .empty-state p {
+    font-size: 14px;
+  }
+}
+
+/* ========================================
+   PERFORMANCE OPTIMIZATIONS
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+
+  .stock-management-page *,
+  .stock-management-page .toggle-slider,
+  .stock-management-page .toggle-slider:before,
+  .stock-management-page .btn-import-export,
+  .stock-management-page .tab-button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (hover: none) {
+
+  .stock-management-page .summary-card:hover,
+  .stock-management-page .tab-button:hover,
+  .stock-management-page .btn-import-export:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Contain for better performance */
+.stock-management-page .summary-card,
+.stock-management-page .tab-button,
+.stock-management-page .bulk-actions-panel {
+  contain: layout style;
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .stock-management-page,
+[data-theme="dark"] .stock-management-page {
+  background: var(--color-bg-primary);
+}
+
+.dark-theme .stock-management-page .page-header,
+[data-theme="dark"] .stock-management-page .page-header {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+  background-image: none;
+  border-color: var(--color-border-primary);
+}
+
+/* Summary Cards */
+.dark-theme .stock-management-page .summary-card,
+[data-theme="dark"] .stock-management-page .summary-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-management-page .card-label,
+[data-theme="dark"] .stock-management-page .card-label {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .stock-management-page .card-value,
+[data-theme="dark"] .stock-management-page .card-value {
+  color: var(--color-text-primary);
+}
+
+/* Filters Section */
+.dark-theme .stock-management-page .filters-section,
+[data-theme="dark"] .stock-management-page .filters-section {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-management-page .filter-group label,
+[data-theme="dark"] .stock-management-page .filter-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .stock-management-page .filter-group input,
+.dark-theme .stock-management-page .filter-group select,
+[data-theme="dark"] .stock-management-page .filter-group input,
+[data-theme="dark"] .stock-management-page .filter-group select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-management-page .filter-group input::placeholder,
+[data-theme="dark"] .stock-management-page .filter-group input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .stock-management-page .filter-group input:focus,
+.dark-theme .stock-management-page .filter-group select:focus,
+[data-theme="dark"] .stock-management-page .filter-group input:focus,
+[data-theme="dark"] .stock-management-page .filter-group select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .stock-management-page .btn-reset,
+[data-theme="dark"] .stock-management-page .btn-reset {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .stock-management-page .btn-reset:hover,
+[data-theme="dark"] .stock-management-page .btn-reset:hover {
+  background: var(--color-bg-hover);
+}
+
+/* Product Tabs */
+.dark-theme .stock-management-page .product-tabs,
+[data-theme="dark"] .stock-management-page .product-tabs {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-management-page .tab-button,
+[data-theme="dark"] .stock-management-page .tab-button {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.dark-theme .stock-management-page .tab-button:hover,
+[data-theme="dark"] .stock-management-page .tab-button:hover {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-light);
+  color: var(--color-text-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--color-accent-primary);
+}
+
+.dark-theme .stock-management-page .tab-button .tab-name,
+[data-theme="dark"] .stock-management-page .tab-button .tab-name {
+  color: inherit;
+}
+
+.dark-theme .stock-management-page .tab-button:hover .tab-name,
+[data-theme="dark"] .stock-management-page .tab-button:hover .tab-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-management-page .tab-button.active,
+[data-theme="dark"] .stock-management-page .tab-button.active {
+  background: var(--color-accent-primary) !important;
+  border-color: var(--color-accent-primary) !important;
+  color: white !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .stock-management-page .tab-button.active .tab-name,
+.dark-theme .stock-management-page .tab-button.active .tab-style,
+.dark-theme .stock-management-page .tab-button.active .tab-count,
+[data-theme="dark"] .stock-management-page .tab-button.active .tab-name,
+[data-theme="dark"] .stock-management-page .tab-button.active .tab-style,
+[data-theme="dark"] .stock-management-page .tab-button.active .tab-count {
+  color: white !important;
+}
+
+.dark-theme .stock-management-page .tab-name,
+[data-theme="dark"] .stock-management-page .tab-name {
+  color: inherit;
+}
+
+/* Bulk Actions Panel */
+.dark-theme .stock-management-page .bulk-actions-panel,
+[data-theme="dark"] .stock-management-page .bulk-actions-panel {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-accent-primary);
+}
+
+.dark-theme .stock-management-page .bulk-header,
+[data-theme="dark"] .stock-management-page .bulk-header {
+  background: var(--color-accent-light);
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .stock-management-page .selected-count,
+[data-theme="dark"] .stock-management-page .selected-count {
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .stock-management-page .selected-hint,
+[data-theme="dark"] .stock-management-page .selected-hint {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .stock-management-page .btn-clear-selection,
+[data-theme="dark"] .stock-management-page .btn-clear-selection {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .stock-management-page .form-group label,
+[data-theme="dark"] .stock-management-page .form-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .stock-management-page .bulk-select,
+.dark-theme .stock-management-page .bulk-input,
+[data-theme="dark"] .stock-management-page .bulk-select,
+[data-theme="dark"] .stock-management-page .bulk-input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-management-page .bulk-select:focus,
+.dark-theme .stock-management-page .bulk-input:focus,
+[data-theme="dark"] .stock-management-page .bulk-select:focus,
+[data-theme="dark"] .stock-management-page .bulk-input:focus {
+  border-color: var(--color-accent-primary);
+}
+
+/* Variants Table */
+.dark-theme .stock-management-page .variants-table-wrapper,
+[data-theme="dark"] .stock-management-page .variants-table-wrapper {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-management-page .variant-code,
+[data-theme="dark"] .stock-management-page .variant-code {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-management-page .color-badge,
+[data-theme="dark"] .stock-management-page .color-badge {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .stock-management-page .size-badge,
+[data-theme="dark"] .stock-management-page .size-badge {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+
+/* Edit Inputs */
+.dark-theme .stock-management-page .edit-input,
+[data-theme="dark"] .stock-management-page .edit-input {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-accent-primary);
+  color: var(--color-text-primary);
+}
+
+/* Row Stock Level Colors - Dark Mode */
+.dark-theme .stock-management-page .variants-table-wrapper .data-table tbody tr.row-out-of-stock,
+[data-theme="dark"] .stock-management-page .variants-table-wrapper .data-table tbody tr.row-out-of-stock {
+  background: var(--color-error-light) !important;
+}
+
+.dark-theme .stock-management-page .variants-table-wrapper .data-table tbody tr.row-low-stock,
+[data-theme="dark"] .stock-management-page .variants-table-wrapper .data-table tbody tr.row-low-stock {
+  background: var(--color-warning-light) !important;
+}
+
+/* Empty State */
+.dark-theme .stock-management-page .empty-state,
+[data-theme="dark"] .stock-management-page .empty-state {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .stock-management-page .empty-state h3,
+[data-theme="dark"] .stock-management-page .empty-state h3 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .stock-management-page .empty-state p,
+[data-theme="dark"] .stock-management-page .empty-state p {
+  color: var(--color-text-tertiary);
+}

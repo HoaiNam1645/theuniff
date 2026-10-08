@@ -1,0 +1,619 @@
+.creatroduct-page .create-product-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.creatroduct-page .create-product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.creatroduct-page .form-section {
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.creatroduct-page .form-section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 20px 0;
+}
+
+.creatroduct-page .form-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.creatroduct-page .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.creatroduct-page .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.creatroduct-page .form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.creatroduct-page .form-label.required::after {
+  content: ' *';
+  color: var(--color-error);
+}
+
+.creatroduct-page .form-input,
+.creatroduct-page .form-select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+}
+
+.creatroduct-page .form-input:focus,
+.creatroduct-page .form-select:focus {
+  outline: none;
+  border-color: var(--color-accent-secondary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.creatroduct-page .form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* Variants */
+.creatroduct-page .empty-variants {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--color-text-tertiary);
+  background: var(--color-bg-primary);
+  border-radius: 6px;
+}
+
+.creatroduct-page .variants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.creatroduct-page .variant-card {
+  border: 2px solid var(--color-border-primary);
+  border-radius: 8px;
+  padding: 20px;
+  background: var(--color-bg-primary);
+}
+
+.creatroduct-page .variant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.creatroduct-page .variant-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.creatroduct-page .btn-icon {
+  padding: 6px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.creatroduct-page .btn-icon:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.creatroduct-page .btn-icon.btn-danger:hover {
+  background: #fee2e2;
+  color: var(--color-error);
+}
+
+/* Prices */
+.creatroduct-page .variant-prices {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+.creatroduct-page .prices-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.creatroduct-page .prices-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.creatroduct-page .empty-prices {
+  text-align: center;
+  padding: 20px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.creatroduct-page .prices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.creatroduct-page .price-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 120px 40px;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Form Actions */
+.creatroduct-page .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Buttons */
+.creatroduct-page .btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.creatroduct-page .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.creatroduct-page .btn-primary {
+  background: var(--color-accent-secondary);
+  color: white;
+}
+
+.creatroduct-page .btn-primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.creatroduct-page .btn-secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.creatroduct-page .btn-secondary:hover:not(:disabled) {
+  background: var(--color-border-primary);
+}
+
+.creatroduct-page .btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .creatroduct-page .create-product-page {
+    padding: 8px 4px;
+  }
+
+  .creatroduct-page .page-header {
+    flex-direction: row;
+    gap: 8px;
+    padding: 12px 8px;
+  }
+
+  .creatroduct-page .page-title {
+    font-size: 18px;
+  }
+
+  .creatroduct-page .create-product-form {
+    gap: 12px;
+  }
+
+  .creatroduct-page .form-section {
+    padding: 16px 12px;
+    border-radius: 6px;
+  }
+
+  .creatroduct-page .form-section-title {
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+
+  .creatroduct-page .form-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .creatroduct-page .form-section-header .btn {
+    width: 100%;
+  }
+
+  .creatroduct-page .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .creatroduct-page .form-label {
+    font-size: 14px;
+  }
+
+  .creatroduct-page .form-input,
+  .creatroduct-page .form-select {
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .creatroduct-page .variant-card {
+    padding: 12px;
+    border-radius: 6px;
+  }
+
+  .creatroduct-page .variant-header {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+  }
+
+  .creatroduct-page .variant-title {
+    font-size: 15px;
+  }
+
+  .creatroduct-page .variant-prices {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .creatroduct-page .prices-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .creatroduct-page .prices-header .btn {
+    width: 100%;
+  }
+
+  .creatroduct-page .prices-title {
+    font-size: 14px;
+  }
+
+  .creatroduct-page .price-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 12px;
+    background: var(--color-bg-secondary);
+    border-radius: 6px;
+    border: 1px solid var(--color-border-primary);
+  }
+
+  .creatroduct-page .price-row .form-select,
+  .creatroduct-page .price-row .form-input {
+    width: 100%;
+  }
+
+  .creatroduct-page .price-row .btn-icon {
+    align-self: center;
+    padding: 8px;
+  }
+
+  .creatroduct-page .form-actions {
+    flex-direction: column;
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .creatroduct-page .btn {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+  }
+
+  .creatroduct-page .btn-sm {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .creatroduct-page .empty-variants {
+    padding: 30px 16px;
+    font-size: 14px;
+  }
+
+  .creatroduct-page .empty-prices {
+    padding: 16px;
+    font-size: 14px;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .creatroduct-page .form-section,
+[data-theme="dark"] .creatroduct-page .form-section {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .creatroduct-page .form-section-title,
+[data-theme="dark"] .creatroduct-page .form-section-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .creatroduct-page .form-label,
+[data-theme="dark"] .creatroduct-page .form-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .creatroduct-page .form-input,
+.dark-theme .creatroduct-page .form-select,
+[data-theme="dark"] .creatroduct-page .form-input,
+[data-theme="dark"] .creatroduct-page .form-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .creatroduct-page .form-input::placeholder,
+[data-theme="dark"] .creatroduct-page .form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .creatroduct-page .form-input:focus,
+.dark-theme .creatroduct-page .form-select:focus,
+[data-theme="dark"] .creatroduct-page .form-input:focus,
+[data-theme="dark"] .creatroduct-page .form-select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .creatroduct-page .empty-variants,
+[data-theme="dark"] .creatroduct-page .empty-variants {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .creatroduct-page .variant-card,
+[data-theme="dark"] .creatroduct-page .variant-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .creatroduct-page .variant-header,
+[data-theme="dark"] .creatroduct-page .variant-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .creatroduct-page .variant-title,
+[data-theme="dark"] .creatroduct-page .variant-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .creatroduct-page .btn-icon:hover,
+[data-theme="dark"] .creatroduct-page .btn-icon:hover {
+  background: var(--color-bg-hover);
+}
+
+/* Variant form labels */
+.dark-theme .creatroduct-page .variant-card .form-label,
+[data-theme="dark"] .creatroduct-page .variant-card .form-label {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Variant form inputs */
+.dark-theme .creatroduct-page .variant-card .form-input,
+.dark-theme .creatroduct-page .variant-card .form-select,
+[data-theme="dark"] .creatroduct-page .variant-card .form-input,
+[data-theme="dark"] .creatroduct-page .variant-card .form-select {
+  background: var(--color-bg-tertiary) !important;
+  border-color: var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .creatroduct-page .variant-card .form-input::placeholder,
+[data-theme="dark"] .creatroduct-page .variant-card .form-input::placeholder {
+  color: var(--color-text-muted) !important;
+}
+
+.dark-theme .creatroduct-page .variant-card .form-input:focus,
+.dark-theme .creatroduct-page .variant-card .form-select:focus,
+[data-theme="dark"] .creatroduct-page .variant-card .form-input:focus,
+[data-theme="dark"] .creatroduct-page .variant-card .form-select:focus {
+  border-color: var(--color-accent-primary) !important;
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+/* Select options */
+.dark-theme .creatroduct-page .variant-card .form-select option,
+[data-theme="dark"] .creatroduct-page .variant-card .form-select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Pricing section */
+.dark-theme .creatroduct-page .variant-prices,
+[data-theme="dark"] .creatroduct-page .variant-prices {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .creatroduct-page .prices-title,
+.dark-theme .creatroduct-page .prices-header h4,
+[data-theme="dark"] .creatroduct-page .prices-title,
+[data-theme="dark"] .creatroduct-page .prices-header h4 {
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .creatroduct-page .empty-prices,
+[data-theme="dark"] .creatroduct-page .empty-prices {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .creatroduct-page .form-actions,
+[data-theme="dark"] .creatroduct-page .form-actions {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.dark-theme .creatroduct-page .btn-secondary,
+[data-theme="dark"] .creatroduct-page .btn-secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .creatroduct-page .btn-secondary:hover:not(:disabled),
+[data-theme="dark"] .creatroduct-page .btn-secondary:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+}
+
+.dark-theme .creatroduct-page .price-row,
+[data-theme="dark"] .creatroduct-page .price-row {
+  /* background: var(--color-bg-tertiary); */
+  border-color: var(--color-border-primary);
+}
+
+/* Price row inputs and selects */
+.dark-theme .creatroduct-page .price-row .form-input,
+.dark-theme .creatroduct-page .price-row .form-select,
+[data-theme="dark"] .creatroduct-page .price-row .form-input,
+[data-theme="dark"] .creatroduct-page .price-row .form-select {
+  background: var(--color-bg-secondary) !important;
+  border-color: var(--color-border-primary) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.dark-theme .creatroduct-page .price-row .form-input::placeholder,
+[data-theme="dark"] .creatroduct-page .price-row .form-input::placeholder {
+  color: var(--color-text-muted) !important;
+}
+
+.dark-theme .creatroduct-page .price-row .form-select option,
+[data-theme="dark"] .creatroduct-page .price-row .form-select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .creatroduct-page .price-row .form-input:focus,
+.dark-theme .creatroduct-page .price-row .form-select:focus,
+[data-theme="dark"] .creatroduct-page .price-row .form-input:focus,
+[data-theme="dark"] .creatroduct-page .price-row .form-select:focus {
+  border-color: var(--color-accent-primary) !important;
+}
+
+/* Add Variant / Add Price buttons */
+.dark-theme .creatroduct-page .variant-card .btn-sm,
+[data-theme="dark"] .creatroduct-page .variant-card .btn-sm {
+  color: var(--color-text-secondary);
+}
+
+/* Delete button (X) in variant header */
+.dark-theme .creatroduct-page .btn-icon.btn-danger,
+[data-theme="dark"] .creatroduct-page .btn-icon.btn-danger {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .creatroduct-page .btn-icon.btn-danger:hover,
+[data-theme="dark"] .creatroduct-page .btn-icon.btn-danger:hover {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+
+/* Capability labels — a product may be embroidered, printed, or both.
+   Scoped to this page so the generic class names cannot leak to other screens. */
+.creatroduct-page .method-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.creatroduct-page .method-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--color-border-primary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.creatroduct-page .method-checkbox:hover {
+  border-color: #c7d2fe;
+}
+
+.creatroduct-page .method-checkbox:has(input:checked) {
+  border-color: var(--color-accent-primary);
+  background: #eef2ff;
+  font-weight: 600;
+}
+
+.creatroduct-page .method-checkbox input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-accent-primary);
+}
+
+.creatroduct-page .form-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  line-height: 1.5;
+}
+
+.dark-theme .creatroduct-page .method-checkbox,
+[data-theme="dark"] .creatroduct-page .method-checkbox {
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .creatroduct-page .method-checkbox:has(input:checked),
+[data-theme="dark"] .creatroduct-page .method-checkbox:has(input:checked) {
+  border-color: var(--color-accent-primary);
+  background: var(--color-accent-light);
+}
+
+.dark-theme .creatroduct-page .form-hint,
+[data-theme="dark"] .creatroduct-page .form-hint {
+  color: var(--color-text-muted);
+}

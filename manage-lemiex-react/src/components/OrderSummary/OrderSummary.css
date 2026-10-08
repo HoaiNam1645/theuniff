@@ -1,0 +1,442 @@
+/* Order Summary Component */
+.order-summary {
+  background: var(--color-accent-primary);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.order-summary .summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.order-summary .summary-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.order-summary .role-badge {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.order-summary .admin-badge {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fecaca;
+}
+
+.order-summary .staff-badge {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  color: #bfdbfe;
+}
+
+.order-summary .seller-badge {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #a7f3d0;
+}
+
+/* Summary Grid */
+.order-summary .summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.order-summary .summary-section {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.order-summary .summary-section h4 {
+  margin: 0 0 16px 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* Stats Rows */
+.order-summary .stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+}
+
+.order-summary .stat-item {
+  text-align: center;
+}
+
+.order-summary .stat-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.order-summary .stat-label {
+  display: block;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Status Grid */
+.order-summary .status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.order-summary .status-count {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .status-label {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Revenue Grid */
+.order-summary .revenue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .revenue-item {
+  text-align: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.order-summary .revenue-value {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .revenue-value.growth-rate {
+  color: #a7f3d0;
+}
+
+.order-summary .revenue-label {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Tier Grid */
+.order-summary .tier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .tier-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.order-summary .tier-item.diamond {
+  background: var(--color-accent-primary);
+}
+
+.order-summary .tier-item.platinum {
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  color: var(--color-text-secondary);
+}
+
+.order-summary .tier-item.gold {
+  background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+  color: var(--color-text-secondary);
+}
+
+.order-summary .tier-item.silver {
+  background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
+  color: var(--color-text-secondary);
+}
+
+.order-summary .tier-count {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .tier-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Production Metrics */
+.order-summary .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .metric-item {
+  text-align: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.order-summary .metric-value {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .metric-label {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Workload Grid */
+.order-summary .workload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .workload-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.order-summary .workload-item.priority {
+  background: rgba(236, 72, 153, 0.2);
+  border: 1px solid rgba(236, 72, 153, 0.3);
+}
+
+.order-summary .workload-item.overdue {
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.order-summary .workload-count {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .workload-label {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Performance Grid */
+.order-summary .performance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .performance-item {
+  text-align: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.order-summary .performance-value {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .performance-label {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Earnings Grid */
+.order-summary .earnings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.order-summary .earnings-item {
+  text-align: center;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.order-summary .earnings-item.growth {
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.order-summary .earnings-item.pending {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.order-summary .earnings-value {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.order-summary .earnings-label {
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .order-summary {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .order-summary .summary-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .order-summary .summary-header h3 {
+    font-size: 1.25rem;
+  }
+
+  .order-summary .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .order-summary .summary-section {
+    padding: 16px;
+  }
+
+  .order-summary .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .order-summary .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .order-summary .status-grid,
+  .order-summary .revenue-grid,
+  .order-summary .tier-grid,
+  .order-summary .metrics-grid,
+  .order-summary .workload-grid,
+  .order-summary .performance-grid,
+  .order-summary .earnings-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .order-summary {
+    padding: 12px;
+  }
+
+  .order-summary .summary-section {
+    padding: 12px;
+  }
+
+  .order-summary .stats-row {
+    grid-template-columns: 1fr;
+  }
+
+  .order-summary .stat-value {
+    font-size: 1.125rem;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+/* Most styles are using white text on gradients/dark backgrounds, 
+   so minimal changes needed, mainly for container shadows or specific light backgrounds */
+
+.dark-theme .order-summary,
+[data-theme="dark"] .order-summary {
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .order-summary .summary-section,
+[data-theme="dark"] .order-summary .summary-section {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .order-summary .stat-item,
+.dark-theme .order-summary .status-item,
+.dark-theme .order-summary .revenue-item,
+.dark-theme .order-summary .tier-item,
+.dark-theme .order-summary .metric-item,
+.dark-theme .order-summary .workload-item,
+.dark-theme .order-summary .performance-item,
+.dark-theme .order-summary .earnings-item,
+[data-theme="dark"] .order-summary .stat-item,
+[data-theme="dark"] .order-summary .status-item,
+[data-theme="dark"] .order-summary .revenue-item,
+[data-theme="dark"] .order-summary .tier-item,
+[data-theme="dark"] .order-summary .metric-item,
+[data-theme="dark"] .order-summary .workload-item,
+[data-theme="dark"] .order-summary .performance-item,
+[data-theme="dark"] .order-summary .earnings-item {
+  background: var(--color-bg-secondary);
+}
+
+.dark-theme .order-summary .admin-badge,
+[data-theme="dark"] .order-summary .admin-badge {
+  background: var(--color-error-light);
+  color: var(--status-error-ink);
+  border-color: var(--color-error-light);
+}
+
+.dark-theme .order-summary .staff-badge,
+[data-theme="dark"] .order-summary .staff-badge {
+  background: var(--color-accent-light);
+  color: var(--status-info-ink);
+  border-color: var(--color-accent-light);
+}
+
+.dark-theme .order-summary .seller-badge,
+[data-theme="dark"] .order-summary .seller-badge {
+  background: var(--color-success-light);
+  color: var(--status-success-ink);
+  border-color: var(--color-success-light);
+}

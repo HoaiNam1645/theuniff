@@ -1,0 +1,455 @@
+/* Modal Overlay */
+.create-store-modal-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999 !important;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal Content */
+.create-store-modal-overlay .create-store-modal-content {
+  position: relative;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  width: 90%;
+  max-width: 550px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+.create-store-modal-overlay .create-store-modal-header {
+  padding: 24px 28px;
+  border-bottom: 2px solid var(--color-bg-tertiary);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.create-store-modal-overlay .create-store-modal-header h2 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.create-store-modal-overlay .create-store-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+}
+
+.create-store-modal-overlay .create-store-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--color-bg-tertiary);
+  border-radius: 50%;
+  font-size: 24px;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.create-store-modal-overlay .create-store-modal-close:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+  transform: rotate(90deg);
+}
+
+/* Body */
+.create-store-modal-overlay .create-store-modal-body {
+  padding: 24px 28px;
+  overflow-y: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-secondary) var(--color-bg-primary);
+}
+
+.create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+  border-radius: 4px;
+}
+
+.create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar-thumb {
+  background: var(--color-border-secondary);
+  border-radius: 4px;
+}
+
+/* Loading State */
+.create-store-modal-overlay .create-store-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 16px;
+}
+
+.create-store-modal-overlay .create-store-loading p {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+}
+
+.create-store-modal-overlay .spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-bg-tertiary);
+  border-top-color: var(--color-accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Form Groups */
+.create-store-modal-overlay .form-group {
+  margin-bottom: 20px;
+}
+
+.create-store-modal-overlay .form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.create-store-modal-overlay .required {
+  color: var(--color-error);
+}
+
+.create-store-modal-overlay .form-input,
+.create-store-modal-overlay .form-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--color-bg-active);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+  background: var(--color-bg-secondary);
+}
+
+.create-store-modal-overlay .form-input:focus,
+.create-store-modal-overlay .form-select:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.create-store-modal-overlay .form-input.error,
+.create-store-modal-overlay .form-select.error {
+  border-color: var(--color-error);
+}
+
+.create-store-modal-overlay .form-input:disabled,
+.create-store-modal-overlay .form-select:disabled {
+  background: var(--color-bg-primary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.create-store-modal-overlay .error-message {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-error);
+}
+
+.create-store-modal-overlay .form-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* API Key Group */
+.create-store-modal-overlay .api-key-group {
+  display: flex;
+  gap: 8px;
+}
+
+.create-store-modal-overlay .api-key-input {
+  flex: 1;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.5px;
+}
+
+.create-store-modal-overlay .btn-refresh-key {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-bg-active);
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.create-store-modal-overlay .btn-refresh-key svg {
+  color: var(--color-text-tertiary);
+  transition: all 0.2s;
+}
+
+.create-store-modal-overlay .btn-refresh-key:hover {
+  border-color: var(--color-accent-primary);
+  background: var(--color-bg-primary);
+}
+
+.create-store-modal-overlay .btn-refresh-key:hover svg {
+  color: var(--color-accent-primary);
+  transform: rotate(180deg);
+}
+
+.create-store-modal-overlay .btn-refresh-key:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Footer */
+.create-store-modal-overlay .create-store-modal-footer {
+  padding: 20px 28px;
+  border-top: 2px solid var(--color-bg-tertiary);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.create-store-modal-overlay .btn-cancel,
+.create-store-modal-overlay .btn-submit {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.create-store-modal-overlay .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+}
+
+.create-store-modal-overlay .btn-cancel:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.create-store-modal-overlay .btn-submit {
+  background: var(--color-accent-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.create-store-modal-overlay .btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.create-store-modal-overlay .btn-submit:disabled,
+.create-store-modal-overlay .btn-cancel:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.create-store-modal-overlay .spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .create-store-modal-overlay .create-store-modal-content {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .create-store-modal-overlay .create-store-modal-header,
+  .create-store-modal-overlay .create-store-modal-body,
+  .create-store-modal-overlay .create-store-modal-footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .create-store-modal-overlay .create-store-modal-content,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-content {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-header,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-header h2,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-header h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-subtitle,
+[data-theme="dark"] .create-store-modal-overlay .create-store-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-close,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-close {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-close:hover,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-close:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar-track,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar-thumb,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-body::-webkit-scrollbar-thumb {
+  background: var(--color-border-primary);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-loading p,
+[data-theme="dark"] .create-store-modal-overlay .create-store-loading p {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .create-store-modal-overlay .spinner,
+[data-theme="dark"] .create-store-modal-overlay .spinner {
+  border-color: var(--color-bg-tertiary);
+  border-top-color: var(--color-accent-primary);
+}
+
+.dark-theme .create-store-modal-overlay .form-label,
+[data-theme="dark"] .create-store-modal-overlay .form-label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-store-modal-overlay .form-input,
+.dark-theme .create-store-modal-overlay .form-select,
+[data-theme="dark"] .create-store-modal-overlay .form-input,
+[data-theme="dark"] .create-store-modal-overlay .form-select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .create-store-modal-overlay .form-input:focus,
+.dark-theme .create-store-modal-overlay .form-select:focus,
+[data-theme="dark"] .create-store-modal-overlay .form-input:focus,
+[data-theme="dark"] .create-store-modal-overlay .form-select:focus {
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.dark-theme .create-store-modal-overlay .form-input:disabled,
+.dark-theme .create-store-modal-overlay .form-select:disabled,
+[data-theme="dark"] .create-store-modal-overlay .form-input:disabled,
+[data-theme="dark"] .create-store-modal-overlay .form-select:disabled {
+  background: var(--color-bg-primary);
+  opacity: 0.5;
+}
+
+.dark-theme .create-store-modal-overlay .form-hint,
+[data-theme="dark"] .create-store-modal-overlay .form-hint {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .create-store-modal-overlay .btn-refresh-key,
+[data-theme="dark"] .create-store-modal-overlay .btn-refresh-key {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .create-store-modal-overlay .btn-refresh-key svg,
+[data-theme="dark"] .create-store-modal-overlay .btn-refresh-key svg {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-store-modal-overlay .btn-refresh-key:hover,
+[data-theme="dark"] .create-store-modal-overlay .btn-refresh-key:hover {
+  border-color: var(--color-accent-primary);
+  background: var(--color-bg-hover);
+}
+
+.dark-theme .create-store-modal-overlay .create-store-modal-footer,
+[data-theme="dark"] .create-store-modal-overlay .create-store-modal-footer {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .create-store-modal-overlay .btn-cancel,
+[data-theme="dark"] .create-store-modal-overlay .btn-cancel {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .create-store-modal-overlay .btn-cancel:hover,
+[data-theme="dark"] .create-store-modal-overlay .btn-cancel:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}

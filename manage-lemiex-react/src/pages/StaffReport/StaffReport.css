@@ -1,0 +1,575 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.staff-report-page {
+  max-width: 100%;
+}
+
+.staff-report-page .report-filters {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    background: var(--color-bg-secondary);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.staff-report-page .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.staff-report-page .filter-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+}
+
+.staff-report-page .filter-input,
+.staff-report-page .filter-select {
+    padding: 10px 14px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    transition: all 0.2s;
+}
+
+.staff-report-page .filter-input:focus,
+.staff-report-page .filter-select:focus {
+    border-color: var(--color-accent-primary);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-accent-light);
+}
+
+.staff-report-page .btn-filter,
+.staff-report-page .btn-refresh {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    height: 42px;
+    /* Align with inputs */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.staff-report-page .btn-filter {
+    background: var(--color-accent-primary);
+    color: white;
+    border: none;
+}
+
+.staff-report-page .btn-filter:hover {
+    background: var(--color-accent-hover);
+}
+
+.staff-report-page .btn-refresh {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+    color: var(--color-text-secondary);
+}
+
+.staff-report-page .btn-refresh:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+.staff-report-page .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin-bottom: 16px;
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.staff-report-page .summary-section {
+    margin-bottom: 32px;
+}
+
+.staff-report-page .progress-bar {
+    height: 8px;
+    width: 100%;
+    background-color: var(--color-bg-tertiary);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.staff-report-page .progress-fill {
+    height: 100%;
+    background: var(--color-accent-primary);
+    border-radius: 4px;
+}
+
+/* Dark Mode Support */
+
+
+.dark-theme .staff-report-page .report-filters {
+    background: var(--color-bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .staff-report-page .btn-refresh {
+    background: transparent;
+    border-color: var(--color-border-primary);
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .staff-report-page .btn-refresh:hover {
+    background: var(--color-bg-hover);
+}
+
+.staff-report-page .total-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-left: auto; /* Push to the right if parent is flex */
+    border: 1px solid var(--color-border-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.staff-report-page .total-badge strong {
+    color: var(--color-accent-primary);
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* Leaderboard rank badges */
+.staff-report-page .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.staff-report-page .rank-badge--gold {
+    background: linear-gradient(135deg, #ffd700, var(--color-warning));
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+}
+
+.staff-report-page .rank-badge--silver {
+    background: linear-gradient(135deg, var(--color-border-primary), var(--color-text-muted));
+    box-shadow: 0 2px 8px rgba(156, 163, 175, 0.4);
+}
+
+.staff-report-page .rank-badge--bronze {
+    background: linear-gradient(135deg, #fbbf24, #b45309);
+    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.4);
+}
+
+.staff-report-page .rank-badge--plain {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    border: 1px solid var(--color-border-primary);
+}
+
+/* Top 3 staff name accent */
+.staff-report-page .staff-name {
+    font-weight: 600;
+}
+
+.staff-report-page .staff-name--top1 {
+    color: #d97706;
+    font-weight: 700;
+}
+
+.staff-report-page .staff-name--top2 {
+    color: var(--color-text-tertiary);
+    font-weight: 700;
+}
+
+.staff-report-page .staff-name--top3 {
+    color: #b45309;
+    font-weight: 700;
+}
+
+/* Total processed column */
+.staff-report-page .total-count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.staff-report-page .total-count__value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.1;
+}
+
+.staff-report-page .total-count__value--top1 { color: #d97706; }
+.staff-report-page .total-count__value--top2 { color: var(--color-text-tertiary); }
+.staff-report-page .total-count__value--top3 { color: #b45309; }
+
+.staff-report-page .total-count__share {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+/* Performance bar — relative to top performer */
+.staff-report-page .perf-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 12px;
+}
+
+.staff-report-page .perf-bar__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    min-width: 80px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.staff-report-page .perf-bar__track {
+    flex: 1;
+    height: 10px;
+    background: var(--color-bg-tertiary);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.staff-report-page .perf-bar__fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-accent-primary);
+    transition: width 0.4s ease;
+}
+
+.staff-report-page .perf-bar__fill--top1 {
+    background: linear-gradient(90deg, #ffd700, var(--color-warning));
+}
+
+.staff-report-page .perf-bar__fill--top2 {
+    background: linear-gradient(90deg, var(--color-border-primary), var(--color-text-muted));
+}
+
+.staff-report-page .perf-bar__fill--top3 {
+    background: linear-gradient(90deg, #fbbf24, #b45309);
+}
+
+/* Quick range chips */
+.staff-report-page .quick-range-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 4px 0;
+}
+
+.staff-report-page .quick-range-label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    margin-right: 4px;
+}
+
+.staff-report-page .chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-primary);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.staff-report-page .chip:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary);
+}
+
+.staff-report-page .chip--active {
+    background: var(--color-accent-primary);
+    color: white;
+    border-color: var(--color-accent-primary);
+}
+
+.staff-report-page .chip--active:hover {
+    color: white;
+}
+
+.staff-report-page .quick-range-current {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-family: monospace;
+}
+
+/* Position breakdown pills */
+.staff-report-page .position-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.staff-report-page .position-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 4px 3px 10px;
+    border-radius: 999px;
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.staff-report-page .position-pill__label {
+    color: var(--color-text-secondary);
+    font-weight: 500;
+}
+
+.staff-report-page .position-pill__count {
+    background: var(--color-accent-primary);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    min-width: 22px;
+    text-align: center;
+}
+
+.staff-report-page .position-pill--front .position-pill__count { background: #4f8cff; }
+.staff-report-page .position-pill--back .position-pill__count { background: var(--color-accent-secondary); }
+.staff-report-page .position-pill--sleeve_left .position-pill__count { background: var(--color-success); }
+.staff-report-page .position-pill--sleeve_right .position-pill__count { background: #14b8a6; }
+.staff-report-page .position-pill--neck .position-pill__count { background: var(--color-warning); }
+
+/* Staff multi-select */
+.staff-report-page .filter-group--staff {
+    min-width: 240px;
+}
+
+.staff-report-page .staff-multiselect {
+    position: relative;
+    width: 100%;
+}
+
+.staff-report-page .staff-multiselect__trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.staff-report-page .staff-multiselect__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.staff-report-page .staff-multiselect__panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    padding: 10px;
+    max-height: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.staff-report-page .staff-multiselect__search {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+}
+
+.staff-report-page .staff-multiselect__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.staff-report-page .staff-multiselect__actions .staff-multiselect__count {
+    margin-left: auto;
+}
+
+.staff-report-page .staff-multiselect__action {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-primary);
+    background: transparent;
+    color: var(--color-accent-primary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.staff-report-page .staff-multiselect__action:hover:not(:disabled) {
+    background: var(--color-bg-hover);
+}
+
+.staff-report-page .staff-multiselect__action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.staff-report-page .staff-multiselect__count {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.staff-report-page .staff-multiselect__list {
+    overflow-y: auto;
+    max-height: 240px;
+    display: flex;
+    flex-direction: column;
+}
+
+.staff-report-page .staff-multiselect__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--color-text-primary);
+}
+
+.staff-report-page .staff-multiselect__item:hover {
+    background: var(--color-bg-hover);
+}
+
+.staff-report-page .staff-multiselect__item input[type="checkbox"] {
+    accent-color: var(--color-accent-primary);
+    cursor: pointer;
+}
+
+.staff-report-page .staff-multiselect__name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.staff-report-page .staff-multiselect__role {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-primary);
+    flex-shrink: 0;
+}
+
+.staff-report-page .staff-multiselect__empty {
+    padding: 12px;
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+/* ===== Độ khó theo số mũi =====
+   Ba bậc dùng thang màu nóng dần — nhìn lướt là thấy ai gánh des nặng. */
+.stitch-levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.stitch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill, 999px);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stitch-pill__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill, 999px);
+    background: rgb(255 255 255 / 0.75);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.stitch-pill--nhe {
+    background: var(--color-success-light, rgba(4, 120, 87, 0.1));
+    border-color: var(--color-success, #047857);
+    color: var(--color-success, #047857);
+}
+
+.stitch-pill--vua {
+    background: var(--color-warning-light, rgba(180, 83, 9, 0.1));
+    border-color: var(--color-warning, #b45309);
+    color: var(--color-warning, #b45309);
+}
+
+.stitch-pill--nang {
+    background: var(--color-danger-light, rgba(220, 38, 38, 0.1));
+    border-color: var(--color-danger, #dc2626);
+    color: var(--color-danger, #dc2626);
+}
+
+/* Điểm quy đổi đặt dưới số đầu việc, nhỏ hơn nhưng vẫn đọc được */
+.total-count__score {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.total-count__score strong {
+    color: var(--color-accent-primary);
+}

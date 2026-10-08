@@ -1,0 +1,837 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.shortage-report-page {
+  max-width: 100%;
+}
+
+/* Summary Cards */
+.shortage-report-page .shortage-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.shortage-report-page .summary-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.shortage-report-page .summary-icon {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+
+.shortage-report-page .shortage-card .summary-icon {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+    color: var(--color-error);
+}
+
+.shortage-report-page .variants-card .summary-icon {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2));
+    color: var(--color-warning);
+}
+
+.shortage-report-page .orders-card .summary-icon {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+.shortage-report-page .demand-card .summary-icon {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.2));
+    color: var(--color-success);
+}
+
+.shortage-report-page .summary-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.shortage-report-page .summary-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+}
+
+.shortage-report-page .summary-label {
+    font-size: 13px;
+    color: var(--color-text-tertiary);
+    font-weight: 500;
+}
+
+/* Filters */
+.shortage-report-page .shortage-filters {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    padding: 20px;
+    background: var(--color-bg-secondary);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.shortage-report-page .shortage-filters .filter-input {
+    padding: 10px 16px;
+    border: 2px solid var(--color-bg-active);
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 140px;
+    background: var(--color-bg-secondary);
+    transition: all 0.2s;
+}
+
+.shortage-report-page .shortage-filters .filter-input:focus {
+    border-color: var(--color-accent-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+.shortage-report-page .btn-clear-filters {
+    padding: 10px 16px;
+    background: var(--color-bg-tertiary);
+    border: 2px solid var(--color-bg-active);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    transition: all 0.2s;
+    height: fit-content;
+}
+
+.shortage-report-page .btn-clear-filters:hover {
+    background: var(--color-bg-active);
+    color: #1e293b;
+}
+
+/* Export Button */
+.shortage-report-page .btn-export {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--color-bg-secondary);
+    color: var(--color-accent-primary);
+    border: 2px solid var(--color-accent-primary);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.shortage-report-page .btn-export:hover:not(:disabled) {
+    background: var(--color-accent-primary);
+    color: white;
+}
+
+.shortage-report-page .btn-export:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Table Styles */
+.shortage-report-page .shortage-table-container {
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin-bottom: 24px;
+}
+
+.shortage-report-page .expand-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--color-accent-light);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-accent-primary);
+    transition: all 0.2s;
+}
+
+.shortage-report-page .expand-btn:hover {
+    background: var(--color-accent-primary);
+    color: white;
+}
+
+.shortage-report-page .color-badge {
+    padding: 4px 10px;
+    background: var(--color-accent-light);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-accent-primary);
+}
+
+.shortage-report-page .size-badge {
+    padding: 4px 10px;
+    background: var(--color-bg-tertiary);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.shortage-report-page .shortage-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background: linear-gradient(135deg, var(--color-error), var(--color-error));
+    color: white;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Filter Group */
+.shortage-report-page .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.shortage-report-page .filter-group label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+}
+
+/* Days Badge */
+.shortage-report-page .days-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #e0f2fe;
+    color: #0369a1;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.shortage-report-page .days-badge.warning {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.shortage-report-page .days-badge.critical {
+    background: #fee2e2;
+    color: var(--color-error);
+}
+
+/* Affected Orders Panel */
+.shortage-report-page .affected-orders-panel {
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 2px solid var(--color-accent-primary);
+}
+
+.shortage-report-page .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: var(--color-accent-primary);
+    color: white;
+}
+
+.shortage-report-page .panel-header h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.shortage-report-page .panel-header code {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.shortage-report-page .btn-close-panel {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.shortage-report-page .btn-close-panel:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.shortage-report-page .affected-orders-panel .orders-loading,
+.shortage-report-page .affected-orders-panel .no-orders {
+    padding: 40px 20px;
+}
+
+.shortage-report-page .affected-orders-panel .affected-orders-table {
+    margin: 0;
+}
+
+.shortage-report-page .orders-loading {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.shortage-report-page .no-orders {
+    color: var(--color-text-tertiary);
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+}
+
+.shortage-report-page .affected-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.shortage-report-page .affected-orders-table th {
+    background: var(--color-bg-active);
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #475569;
+}
+
+.shortage-report-page .affected-orders-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-bg-active);
+    color: var(--color-text-secondary);
+}
+
+.shortage-report-page .affected-orders-table code {
+    font-family: monospace;
+    font-size: 11px;
+    background: var(--color-bg-tertiary);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Loading & Empty States */
+.shortage-report-page .shortage-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+}
+
+.shortage-report-page .shortage-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--color-bg-secondary);
+    border-radius: 10px;
+}
+
+/* Dark Mode */
+.dark-theme .shortage-report-page,
+[data-theme="dark"] .shortage-report-page {
+    background: var(--color-bg-primary);
+}
+
+.dark-theme .shortage-report-page .summary-card,
+[data-theme="dark"] .shortage-report-page .summary-card {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .shortage-report-page .summary-value,
+[data-theme="dark"] .shortage-report-page .summary-value {
+    color: var(--color-text-primary);
+}
+
+/* Dark Mode - Filters */
+.dark-theme .shortage-report-page .shortage-filters,
+[data-theme="dark"] .shortage-report-page .shortage-filters {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-primary);
+}
+
+.dark-theme .shortage-report-page .shortage-filters .filter-input,
+[data-theme="dark"] .shortage-report-page .shortage-filters .filter-input {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .shortage-report-page .shortage-filters .filter-input::placeholder,
+[data-theme="dark"] .shortage-report-page .shortage-filters .filter-input::placeholder {
+    color: var(--color-text-tertiary);
+}
+
+.dark-theme .shortage-report-page .filter-group label,
+[data-theme="dark"] .shortage-report-page .filter-group label {
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .shortage-report-page .btn-clear-filters,
+[data-theme="dark"] .shortage-report-page .btn-clear-filters {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .shortage-report-page .btn-clear-filters:hover,
+[data-theme="dark"] .shortage-report-page .btn-clear-filters:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+}
+
+/* Dark Mode - Table */
+.dark-theme .shortage-report-page .shortage-table-container,
+[data-theme="dark"] .shortage-report-page .shortage-table-container,
+.dark-theme .shortage-report-page .shortage-empty,
+[data-theme="dark"] .shortage-report-page .shortage-empty {
+    background: var(--color-bg-secondary);
+}
+
+.dark-theme .shortage-report-page .expand-btn,
+[data-theme="dark"] .shortage-report-page .expand-btn {
+    background: var(--color-accent-light);
+}
+
+.dark-theme .shortage-report-page .color-badge,
+[data-theme="dark"] .shortage-report-page .color-badge {
+    background: var(--color-accent-light);
+}
+
+.dark-theme .shortage-report-page .size-badge,
+[data-theme="dark"] .shortage-report-page .size-badge {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+}
+
+/* Dark Mode - Affected Orders Panel */
+.dark-theme .shortage-report-page .affected-orders-panel,
+[data-theme="dark"] .shortage-report-page .affected-orders-panel {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-accent-secondary);
+}
+
+.dark-theme .shortage-report-page .affected-orders-table th,
+[data-theme="dark"] .shortage-report-page .affected-orders-table th {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .shortage-report-page .affected-orders-table td,
+[data-theme="dark"] .shortage-report-page .affected-orders-table td {
+    border-bottom-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .shortage-report-page .affected-orders-table code,
+[data-theme="dark"] .shortage-report-page .affected-orders-table code {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .shortage-report-page .no-orders,
+[data-theme="dark"] .shortage-report-page .no-orders {
+    color: var(--color-text-secondary);
+}
+
+/* Dark Mode - Days Badge */
+.dark-theme .shortage-report-page .days-badge,
+[data-theme="dark"] .shortage-report-page .days-badge {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+.dark-theme .shortage-report-page .days-badge.warning,
+[data-theme="dark"] .shortage-report-page .days-badge.warning {
+    background: var(--color-warning-light);
+    color: var(--color-warning);
+}
+
+.dark-theme .shortage-report-page .days-badge.critical,
+[data-theme="dark"] .shortage-report-page .days-badge.critical {
+    background: var(--color-error-light);
+    color: var(--color-error);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .shortage-report-page .shortage-summary-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .shortage-report-page .shortage-summary-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .shortage-report-page .shortage-filters {
+        flex-direction: column;
+    }
+
+    .shortage-report-page .shortage-filters .filter-input {
+        width: 100%;
+    }
+}
+
+/* Order-centric Table Styles */
+.shortage-report-page .shortage-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.shortage-report-page .shortage-orders-table th {
+    background: linear-gradient(135deg, var(--color-bg-primary), var(--color-bg-hover));
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #475569;
+    border-bottom: 2px solid var(--color-bg-active);
+}
+
+.shortage-report-page .shortage-orders-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-bg-hover);
+    color: var(--color-text-secondary);
+    vertical-align: middle;
+}
+
+.shortage-report-page .shortage-orders-table tbody tr:hover {
+    background: var(--color-bg-primary);
+}
+
+.shortage-report-page .shortage-orders-table tbody tr.expanded {
+    background: var(--color-accent-light);
+}
+
+/* Reason Badges */
+.shortage-report-page .reason-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.shortage-report-page .reason-badge.shortage {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+    color: var(--color-error);
+}
+
+.shortage-report-page .reason-badge.missing-files {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2));
+    color: #b45309;
+}
+
+.shortage-report-page .reason-badge.unknown {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-tertiary);
+}
+
+.shortage-report-page .reason-badge.awaiting-allocation {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.2));
+    color: #2563eb;
+}
+
+.shortage-report-page .reason-badge.no-items {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.2));
+    color: var(--color-error);
+}
+
+
+/* View Order Button */
+.shortage-report-page .btn-view-order {
+    padding: 6px 14px;
+    background: var(--color-accent-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.shortage-report-page .btn-view-order:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+/* Expanded Row */
+.shortage-report-page .expanded-row td {
+    padding: 0 !important;
+    background: var(--color-bg-primary);
+}
+
+.shortage-report-page .expanded-content {
+    padding: 20px 24px;
+    border-top: 2px solid var(--color-bg-active);
+}
+
+/* Shortage Variants Section */
+.shortage-report-page .shortage-variants-section {
+    margin-bottom: 16px;
+}
+
+.shortage-report-page .shortage-variants-section h5,
+.shortage-report-page .missing-files-section h5 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 12px 0;
+}
+
+/* Variants DataTable - Override default DataTable styles */
+.shortage-report-page .variants-datatable .data-table-wrapper {
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 2px solid transparent;
+    background: linear-gradient(white, white) padding-box,
+        var(--color-accent-primary) border-box;
+}
+
+.dark-theme .shortage-report-page .variants-datatable .data-table-wrapper,
+[data-theme="dark"] .shortage-report-page .variants-datatable .data-table-wrapper {
+    background: linear-gradient(var(--color-bg-secondary), var(--color-bg-secondary)) padding-box,
+        var(--color-accent-primary) border-box;
+}
+
+.shortage-report-page .variants-datatable .data-table-container {
+    border-radius: 6px;
+}
+
+/* Gradient header */
+.shortage-report-page .variants-datatable .data-table thead {
+    background: var(--color-accent-primary) !important;
+}
+
+.shortage-report-page .variants-datatable .data-table th {
+    background: transparent;
+    color: white !important;
+    font-size: 12px !important;
+    padding: 12px 16px !important;
+    font-weight: 600;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: none !important;
+}
+
+.shortage-report-page .variants-datatable .data-table td {
+    font-size: 13px !important;
+    padding: 12px 16px !important;
+    color: var(--color-text-secondary);
+    vertical-align: middle;
+}
+
+/* Prevent hover effect on header */
+.shortage-report-page .variants-datatable .data-table thead tr:hover {
+    background: transparent !important;
+}
+
+/* Row hover */
+.shortage-report-page .variants-datatable .data-table tbody tr:hover {
+    background: var(--color-bg-primary) !important;
+}
+
+
+/* Missing Files Section */
+.shortage-report-page .missing-files-section,
+.shortage-report-page .awaiting-allocation-section,
+.shortage-report-page .no-items-section,
+.shortage-report-page .unknown-reason-section {
+    margin-top: 16px;
+}
+
+.shortage-report-page .missing-files-section h5,
+.shortage-report-page .awaiting-allocation-section h5,
+.shortage-report-page .no-items-section h5,
+.shortage-report-page .unknown-reason-section h5 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+}
+
+.shortage-report-page .awaiting-allocation-section h5 {
+    color: #2563eb;
+}
+
+.shortage-report-page .no-items-section h5 {
+    color: var(--color-error);
+}
+
+.shortage-report-page .unknown-reason-section h5 {
+    color: var(--color-text-tertiary);
+}
+
+.shortage-report-page .missing-files-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.shortage-report-page .missing-file-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2));
+    color: #b45309;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: monospace;
+}
+
+/* Files Card */
+.shortage-report-page .files-card .summary-icon {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.2));
+    color: var(--color-warning);
+}
+
+/* Filter Select */
+.shortage-report-page .filter-select {
+    padding: 10px 16px;
+    border: 2px solid var(--color-bg-active);
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 160px;
+    background: var(--color-bg-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.shortage-report-page .filter-select:focus {
+    border-color: var(--color-accent-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Dark Mode - Order Table */
+.dark-theme .shortage-report-page .shortage-orders-table th,
+[data-theme="dark"] .shortage-report-page .shortage-orders-table th {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+    border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .shortage-report-page .shortage-orders-table td,
+[data-theme="dark"] .shortage-report-page .shortage-orders-table td {
+    border-bottom-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .shortage-report-page .shortage-orders-table tbody tr:hover,
+[data-theme="dark"] .shortage-report-page .shortage-orders-table tbody tr:hover {
+    background: var(--color-bg-hover);
+}
+
+.dark-theme .shortage-report-page .shortage-orders-table tbody tr.expanded,
+[data-theme="dark"] .shortage-report-page .shortage-orders-table tbody tr.expanded {
+    background: var(--color-accent-light);
+}
+
+.dark-theme .shortage-report-page .expanded-row td,
+[data-theme="dark"] .shortage-report-page .expanded-row td {
+    background: var(--color-bg-tertiary);
+}
+
+.dark-theme .shortage-report-page .expanded-content,
+[data-theme="dark"] .shortage-report-page .expanded-content {
+    border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .shortage-report-page .shortage-variants-section h5,
+.dark-theme .shortage-report-page .missing-files-section h5,
+[data-theme="dark"] .shortage-report-page .shortage-variants-section h5,
+[data-theme="dark"] .shortage-report-page .missing-files-section h5 {
+    color: var(--color-text-primary);
+}
+
+/* Dark mode - Variants DataTable */
+.dark-theme .shortage-report-page .variants-datatable .data-table th,
+[data-theme="dark"] .shortage-report-page .variants-datatable .data-table th {
+    color: white !important;
+}
+
+.dark-theme .shortage-report-page .variants-datatable .data-table td,
+[data-theme="dark"] .shortage-report-page .variants-datatable .data-table td {
+    color: var(--color-text-primary);
+    border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .shortage-report-page .variants-datatable .data-table thead tr:hover,
+[data-theme="dark"] .shortage-report-page .variants-datatable .data-table thead tr:hover {
+    background: transparent !important;
+}
+
+.dark-theme .shortage-report-page .variants-datatable .data-table tbody tr:hover,
+[data-theme="dark"] .shortage-report-page .variants-datatable .data-table tbody tr:hover {
+    background: var(--color-bg-hover) !important;
+}
+
+
+.dark-theme .shortage-report-page .missing-file-badge,
+[data-theme="dark"] .shortage-report-page .missing-file-badge {
+    background: var(--color-warning-light);
+}
+
+.dark-theme .shortage-report-page .filter-select,
+[data-theme="dark"] .shortage-report-page .filter-select {
+    background: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .shortage-report-page .reason-badge.shortage,
+[data-theme="dark"] .shortage-report-page .reason-badge.shortage {
+    background: var(--color-error-light);
+    color: var(--color-error);
+}
+
+.dark-theme .shortage-report-page .reason-badge.missing-files,
+[data-theme="dark"] .shortage-report-page .reason-badge.missing-files {
+    background: var(--color-warning-light);
+    color: var(--color-warning);
+}
+
+.dark-theme .shortage-report-page .reason-badge.unknown,
+[data-theme="dark"] .shortage-report-page .reason-badge.unknown {
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .shortage-report-page .reason-badge.awaiting-allocation,
+[data-theme="dark"] .shortage-report-page .reason-badge.awaiting-allocation {
+    background: var(--color-accent-light);
+    color: var(--color-accent-primary);
+}
+
+.dark-theme .shortage-report-page .reason-badge.no-items,
+[data-theme="dark"] .shortage-report-page .reason-badge.no-items {
+    background: var(--color-error-light);
+    color: var(--color-error);
+}

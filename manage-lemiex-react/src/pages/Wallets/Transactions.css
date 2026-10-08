@@ -1,0 +1,295 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+.transactions-page {
+  max-width: 100%;
+}
+
+.transactions-page .transactions-header-content {
+    display: flex;
+    gap: 12px;
+}
+
+.transactions-page .btn-export {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--color-bg-secondary);
+    color: var(--color-accent-primary);
+    border: 2px solid var(--color-accent-primary);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.transactions-page .btn-add-transaction {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--color-accent-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+    transition: all 0.3s;
+}
+
+.transactions-page .transactions-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: var(--color-bg-secondary);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.transactions-page .transactions-filters.admin-view {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+.transactions-page .filter-input,
+.transactions-page .filter-select {
+    padding: 12px 16px;
+    border: 2px solid var(--color-bg-active);
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    background-color: var(--color-bg-secondary);
+    color: #1a1a1a;
+}
+
+.transactions-page .filter-search {
+    padding: 12px 16px 12px 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a0aec0'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 16px center;
+    background-size: 20px;
+}
+
+.transactions-page .transactions-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+}
+
+.transactions-page .transactions-empty {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--color-bg-secondary);
+    border-radius: 8px;
+}
+
+/* Status Badges */
+.transactions-page .status-badge {
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.transactions-page .type-badge {
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Dark Mode */
+.dark-theme .transactions-page,
+[data-theme="dark"] .transactions-page {
+    background: var(--color-bg-primary);
+}
+
+.dark-theme .transactions-page .transactions-filters,
+[data-theme="dark"] .transactions-page .transactions-filters,
+.dark-theme .transactions-page .transactions-empty,
+[data-theme="dark"] .transactions-page .transactions-empty {
+    background: var(--color-bg-secondary);
+    box-shadow: 0 2px 8px var(--shadow-color, rgba(0, 0, 0, 0.4));
+}
+
+.dark-theme .transactions-page .filter-input,
+.dark-theme .transactions-page .filter-select,
+[data-theme="dark"] .transactions-page .filter-input,
+[data-theme="dark"] .transactions-page .filter-select {
+    background-color: var(--color-bg-tertiary);
+    border-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+}
+
+.dark-theme .transactions-page .btn-export,
+[data-theme="dark"] .transactions-page .btn-export {
+    background: transparent;
+    color: var(--color-text-primary);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .transactions-page .transactions-empty h2,
+[data-theme="dark"] .transactions-page .transactions-empty h2 {
+    color: var(--color-text-primary);
+}
+
+.dark-theme .transactions-page .transactions-empty p,
+[data-theme="dark"] .transactions-page .transactions-empty p {
+    color: var(--color-text-tertiary);
+}
+
+@media (max-width: 1024px) {
+
+    .transactions-page .transactions-filters,
+    .transactions-page .transactions-filters.admin-view {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .transactions-page .transactions-filters,
+    .transactions-page .transactions-filters.admin-view {
+        grid-template-columns: 1fr;
+    }
+
+    .transactions-page .transactions-header-content {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.transactions-page .transactions-tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--color-bg-active);
+    padding-bottom: 0;
+}
+
+.transactions-page .tab-btn {
+    padding: 12px 20px;
+    border: none;
+    background: none;
+    color: var(--color-text-tertiary);
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-size: 14px;
+    margin-bottom: -2px;
+    white-space: nowrap;
+}
+
+.transactions-page .tab-btn:hover {
+    color: var(--color-accent-primary);
+}
+
+.transactions-page .tab-btn.active {
+    color: var(--color-accent-primary);
+    border-bottom-color: var(--color-accent-primary);
+    font-weight: 600;
+}
+
+/* Dark Mode styles for tabs */
+.dark-theme .transactions-page .transactions-tabs,
+[data-theme="dark"] .transactions-page .transactions-tabs {
+    border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .transactions-page .tab-btn,
+[data-theme="dark"] .transactions-page .tab-btn {
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .transactions-page .tab-btn:hover,
+[data-theme="dark"] .transactions-page .tab-btn:hover,
+.dark-theme .transactions-page .tab-btn.active,
+[data-theme="dark"] .transactions-page .tab-btn.active {
+    color: var(--color-accent-secondary);
+}
+
+.dark-theme .transactions-page .tab-btn.active,
+[data-theme="dark"] .transactions-page .tab-btn.active {
+    border-bottom-color: var(--color-accent-secondary);
+}
+
+/* Transactions Summary Bar */
+.transactions-page .transactions-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 16px 24px;
+    background: var(--color-accent-primary);
+    border: 1px solid var(--color-accent-primary)30;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+.transactions-page .transactions-summary-bar .summary-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.transactions-page .transactions-summary-bar .summary-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+}
+
+.transactions-page .transactions-summary-bar .summary-value {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.transactions-page .transactions-summary-bar .summary-value.positive {
+    color: var(--color-success);
+}
+
+.transactions-page .transactions-summary-bar .summary-value.negative {
+    color: var(--color-error);
+}
+
+.transactions-page .transactions-summary-bar .summary-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--color-accent-primary)40;
+}
+
+/* Dark Mode for Summary Bar */
+.dark-theme .transactions-page .transactions-summary-bar,
+[data-theme="dark"] .transactions-page .transactions-summary-bar {
+    background: var(--color-accent-light);
+    border-color: var(--color-border-primary);
+}
+
+.dark-theme .transactions-page .transactions-summary-bar .summary-label,
+[data-theme="dark"] .transactions-page .transactions-summary-bar .summary-label {
+    color: var(--color-text-secondary);
+}
+
+.dark-theme .transactions-page .transactions-summary-bar .summary-divider,
+[data-theme="dark"] .transactions-page .transactions-summary-bar .summary-divider {
+    background: var(--color-accent-light);
+}
+
+/* Responsive for Summary Bar */
+@media (max-width: 768px) {
+    .transactions-page .transactions-summary-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .transactions-page .transactions-summary-bar .summary-divider {
+        display: none;
+    }
+}

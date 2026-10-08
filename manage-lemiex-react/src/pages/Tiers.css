@@ -1,0 +1,934 @@
+/* Nền, lề và bo góc do khung layout lo — trang không tự vẽ thẻ
+   bo tròn phía sau nữa. */
+/* Không đặt trần chiều rộng: vùng main do layout quyết định, màn nào
+   tự chặn 1400/1600px thì trên màn rộng sẽ hụt hai bên trong khi màn
+   khác lại đầy — nhìn như lỗi. */
+.tiers-container {
+  width: 100%;
+}
+
+.tiers-container .tiers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tiers-container .tiers-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 4px 0;
+}
+
+.tiers-container .tiers-subtitle {
+  font-size: 14px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+.tiers-container .btn-add-tier {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--color-accent-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.tiers-container .btn-add-tier:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+
+/* Tiers List */
+.tiers-container .tiers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tiers-container .tier-card {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  border: 1px solid var(--color-border-primary);
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.tiers-container .tier-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.tiers-container .tier-card.expanded {
+  box-shadow: var(--shadow-sm);
+}
+
+.tiers-container .tier-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.tiers-container .tier-card-header:hover {
+  background: var(--color-bg-primary);
+}
+
+.tiers-container .tier-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.tiers-container .tier-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Bốn bậc giá dùng nền phẳng + chữ đậm cùng tông. Bản cũ dùng gradient và
+   mã màu cứng; riêng .platinum còn sai cú pháp (`var(...) 100%)`) nên trình
+   duyệt bỏ luôn dòng background, để lại chữ trắng trên thẻ trắng — huy hiệu
+   TIER 2 tàng hình. */
+.tiers-container .tier-badge.silver {
+  background: var(--color-bg-active);
+  color: var(--color-text-secondary);
+}
+
+.tiers-container .tier-badge.gold {
+  background: var(--status-warning-bg);
+  color: var(--status-warning-ink);
+}
+
+.tiers-container .tier-badge.platinum {
+  background: var(--status-info-bg);
+  color: var(--status-info-ink);
+}
+
+.tiers-container .tier-badge.diamond {
+  background: var(--status-success-bg);
+  color: var(--status-success-ink);
+}
+
+.tiers-container .tier-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.tiers-container .tier-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.tiers-container .tier-stats .stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+
+.tiers-container .tier-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tiers-container .btn-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.tiers-container .btn-icon svg {
+  flex-shrink: 0;
+}
+
+.tiers-container .btn-icon.btn-edit {
+  background: transparent;
+  color: var(--color-text-tertiary);
+}
+
+.tiers-container .btn-icon.btn-edit:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-accent-primary);
+}
+
+.tiers-container .btn-icon.btn-delete {
+  background: transparent;
+  color: var(--color-text-tertiary);
+}
+
+.tiers-container .btn-icon.btn-delete:hover {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.tiers-container .expand-icon {
+  color: var(--color-text-muted);
+  transition: transform 0.3s;
+  margin-left: 8px;
+}
+
+.tiers-container .tier-card.expanded .expand-icon {
+  transform: rotate(180deg);
+}
+
+/* Tier Content */
+.tiers-container .tier-card-content {
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--color-border-primary);
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tiers-container .fee-section {
+  margin-top: 20px;
+}
+
+.tiers-container .fee-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tiers-container .fee-section-header h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.tiers-container .btn-add-fee {
+  padding: 8px 14px;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tiers-container .btn-add-fee:hover {
+  background: var(--color-accent-primary);
+  color: white;
+  border-color: var(--color-accent-primary);
+}
+
+/* Fee Table */
+.tiers-container .fee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tiers-container .fee-table th,
+.tiers-container .fee-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+}
+
+.tiers-container .fee-table th {
+  background: var(--color-bg-primary);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tiers-container .fee-table td {
+  color: var(--color-text-secondary);
+}
+
+.tiers-container .fee-table td.amount {
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.tiers-container .fee-table td.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tiers-container .btn-table-action {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.tiers-container .btn-table-action.edit {
+  background: #eff6ff;
+  color: var(--color-info);
+}
+
+.tiers-container .btn-table-action.edit:hover {
+  background: var(--color-info);
+  color: white;
+}
+
+.tiers-container .btn-table-action.delete {
+  background: #fef2f2;
+  color: var(--color-error);
+}
+
+.tiers-container .btn-table-action.delete:hover {
+  background: var(--color-error);
+  color: white;
+}
+
+.tiers-container .no-data {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-style: italic;
+  padding: 16px 0;
+}
+
+/* Embroidery Section */
+.tiers-container .embroidery-section .fee-section-header h4 {
+  color: var(--color-accent-hover);
+}
+
+.tiers-container .embroidery-type-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.tiers-container .embroidery-type-badge.standard {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+}
+
+.tiers-container .embroidery-type-badge.metallic {
+  background: linear-gradient(135deg, #fbbf24 0%, var(--color-warning) 100%);
+  color: #78350f;
+}
+
+/* Kiểu thêu là nhãn phân loại, không phải trạng thái -> dùng trung tính,
+   phân biệt bằng chữ. (.puff trước đây cũng sai cú pháp như .platinum.) */
+.tiers-container .embroidery-type-badge.glow,
+.tiers-container .embroidery-type-badge.puff {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.form-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* Modal Styles */
+.tier-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100000;
+  padding: 20px;
+}
+
+.tier-modal {
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--shadow-sm);
+  animation: modalSlideUp 0.3s ease-out;
+}
+
+.tier-modal-sm {
+  max-width: 400px;
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tier-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.tier-modal-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: none;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-tertiary);
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.modal-close:hover {
+  background: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.tier-modal-body {
+  padding: 24px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--color-accent-primary);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.tier-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border-primary);
+  background: var(--color-bg-primary);
+  border-radius: 0 0 10px 10px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-secondary {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-secondary);
+}
+
+.btn-secondary:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.btn-primary {
+  background: var(--color-accent-primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--color-error) 0%, var(--color-error) 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.delete-warning {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.delete-warning strong {
+  color: var(--color-text-primary);
+}
+
+/* Loading & Empty States */
+.tiers-container .loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--color-text-tertiary);
+}
+
+.tiers-container .empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--color-bg-secondary);
+  border-radius: 10px;
+  border: 1px solid var(--color-border-primary);
+}
+
+.tiers-container .empty-state-icon {
+  margin-bottom: 16px;
+}
+
+.tiers-container .empty-state h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0 0 8px 0;
+}
+
+.tiers-container .empty-state p {
+  color: var(--color-text-tertiary);
+  margin: 0 0 20px 0;
+}
+
+.tiers-container .alert-error {
+  padding: 12px 16px;
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tiers-container {
+    padding: 16px;
+  }
+
+  .tiers-container .tiers-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tiers-container .btn-add-tier {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tiers-container .tier-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .tiers-container .tier-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .tiers-container .tier-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tiers-container .tier-stats {
+    flex-wrap: wrap;
+  }
+
+  .tiers-container .fee-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tiers-container .btn-add-fee {
+    width: 100%;
+    text-align: center;
+  }
+
+  .tiers-container .fee-table {
+    font-size: 12px;
+  }
+
+  .tiers-container .fee-table th,
+  .tiers-container .fee-table td {
+    padding: 8px 10px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tier-modal {
+    margin: 16px;
+    max-width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  .tiers-container {
+    padding-bottom: 100px;
+  }
+
+  .tiers-container .tier-card-content {
+    padding: 0 16px 16px;
+  }
+
+  .tiers-container .fee-table td.actions {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tiers-container .btn-table-action {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ==================== DARK MODE ==================== */
+.dark-theme .tiers-container,
+[data-theme="dark"] .tiers-container {
+  background: var(--color-bg-primary);
+}
+
+.dark-theme .tiers-container .tiers-title,
+[data-theme="dark"] .tiers-container .tiers-title {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .tiers-container .tiers-subtitle,
+[data-theme="dark"] .tiers-container .tiers-subtitle {
+  color: var(--color-text-tertiary);
+}
+
+/* Tier Card */
+.dark-theme .tiers-container .tier-card,
+[data-theme="dark"] .tiers-container .tier-card {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .tiers-container .tier-card:hover,
+[data-theme="dark"] .tiers-container .tier-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .tiers-container .tier-card-header:hover,
+[data-theme="dark"] .tiers-container .tier-card-header:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.dark-theme .tiers-container .tier-name,
+[data-theme="dark"] .tiers-container .tier-name {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .tiers-container .tier-stats .stat,
+[data-theme="dark"] .tiers-container .tier-stats .stat {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .tiers-container .expand-icon,
+[data-theme="dark"] .tiers-container .expand-icon {
+  color: var(--color-text-muted);
+}
+
+/* Tier Content */
+.dark-theme .tiers-container .tier-card-content,
+[data-theme="dark"] .tiers-container .tier-card-content {
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .tiers-container .fee-section-header h4,
+[data-theme="dark"] .tiers-container .fee-section-header h4 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .tiers-container .btn-add-fee,
+[data-theme="dark"] .tiers-container .btn-add-fee {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+/* Fee Table */
+.dark-theme .tiers-container .fee-table th,
+[data-theme="dark"] .tiers-container .fee-table th {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .tiers-container .fee-table td,
+[data-theme="dark"] .tiers-container .fee-table td {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .tiers-container .fee-table th,
+[data-theme="dark"] .tiers-container .fee-table th {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .tiers-container .no-data,
+[data-theme="dark"] .tiers-container .no-data {
+  color: var(--color-text-muted);
+}
+
+/* Action buttons */
+.dark-theme .tiers-container .btn-icon.btn-edit,
+[data-theme="dark"] .tiers-container .btn-icon.btn-edit {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .tiers-container .btn-icon.btn-delete,
+[data-theme="dark"] .tiers-container .btn-icon.btn-delete {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+.dark-theme .tiers-container .btn-table-action.edit,
+[data-theme="dark"] .tiers-container .btn-table-action.edit {
+  background: var(--color-accent-light);
+  color: var(--color-accent-primary);
+}
+
+.dark-theme .tiers-container .btn-table-action.delete,
+[data-theme="dark"] .tiers-container .btn-table-action.delete {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* Modal */
+.dark-theme .tier-modal,
+[data-theme="dark"] .tier-modal {
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.dark-theme .tier-modal-header,
+[data-theme="dark"] .tier-modal-header {
+  border-bottom-color: var(--color-border-primary);
+}
+
+.dark-theme .tier-modal-header h3,
+[data-theme="dark"] .tier-modal-header h3 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .modal-close,
+[data-theme="dark"] .modal-close {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .modal-close:hover,
+[data-theme="dark"] .modal-close:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .form-group label,
+[data-theme="dark"] .form-group label {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .form-group input,
+.dark-theme .form-group select,
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-primary);
+}
+
+.dark-theme .form-hint,
+[data-theme="dark"] .form-hint {
+  color: var(--color-text-muted);
+}
+
+.dark-theme .tier-modal-footer,
+[data-theme="dark"] .tier-modal-footer {
+  background: var(--color-bg-tertiary);
+  border-top-color: var(--color-border-primary);
+}
+
+.dark-theme .btn-secondary,
+[data-theme="dark"] .btn-secondary {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .delete-warning,
+[data-theme="dark"] .delete-warning {
+  color: var(--color-text-secondary);
+}
+
+.dark-theme .delete-warning strong,
+[data-theme="dark"] .delete-warning strong {
+  color: var(--color-text-primary);
+}
+
+/* Empty/Loading */
+.dark-theme .tiers-container .loading-container,
+[data-theme="dark"] .tiers-container .loading-container {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .tiers-container .empty-state,
+[data-theme="dark"] .tiers-container .empty-state {
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-primary);
+}
+
+.dark-theme .tiers-container .empty-state h2,
+[data-theme="dark"] .tiers-container .empty-state h2 {
+  color: var(--color-text-primary);
+}
+
+.dark-theme .tiers-container .empty-state p,
+[data-theme="dark"] .tiers-container .empty-state p {
+  color: var(--color-text-tertiary);
+}
+
+.dark-theme .tiers-container .alert-error,
+[data-theme="dark"] .tiers-container .alert-error {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* No Design Fee inline editor (single amount per tier) */
+.tiers-container .no-design-fee-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tiers-container .no-design-fee-editor > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.tiers-container .no-design-fee-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tiers-container .no-design-fee-input-row input {
+  width: 160px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.tiers-container .no-design-fee-input-row .btn {
+  white-space: nowrap;
+}
