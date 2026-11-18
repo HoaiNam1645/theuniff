@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp, Copy, Download, X } from 'lucide-react';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
+import { ChevronDown, ChevronUp, Copy, Download } from 'lucide-react';
 import productService from '../../services/productService';
 import orderService from '../../services/orderService';
 import './OrderFilters.css';
@@ -207,35 +208,10 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
     { value: 'test_order', label: 'Test Order', color: '#9ca3af' },
   ];
 
-  // Get user role from localStorage
-  const getUserRole = () => {
-    try {
-      const userStr = localStorage.getItem('user');
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        return user?.role?.name || user?.role_name || null;
-      }
-    } catch (e) {
-      console.error('Error parsing user from localStorage:', e);
-    }
-    return null;
-  };
-
-  // Filter statuses for Seller role - show grouped statuses only
-  // Seller sees: new_order, confirm (includes pending_stock), producing (includes in_stock, qc_pass), 
-  // shipped (includes packed), on_hold, cancelled_refund_shipping, cancelled, closed
-  const userRole = getUserRole();
-  const isSeller = userRole === 'Seller' || userRole === 'seller';
-  const isAdmin = userRole === 'Admin' || userRole === 'admin';
-
-  const sellerVisibleStatuses = [
-    'new_order', 'confirm', 'producing', 'shipped',
-    'on_hold', 'cancelled_refund_shipping', 'cancelled', 'closed'
-  ];
-
-  const fulfillStatusesConfig = isSeller
-    ? allFulfillStatuses.filter(s => sellerVisibleStatuses.includes(s.value))
-    : allFulfillStatuses.filter(s => isAdmin || s.value !== 'awaiting_shipped');
+  const visibleStatusValues = ['new_order', 'confirm', 'producing', 'shipped'];
+  const fulfillStatusesConfig = allFulfillStatuses.filter((status) =>
+    visibleStatusValues.includes(status.value)
+  );
 
   // Fetch status counts on mount and when category changes
   useEffect(() => {
@@ -276,7 +252,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
             value={localFilters.order_id || ''}
             onChange={(e) => handleInputChange('order_id', e.target.value)}
             onKeyPress={handleKeyPress}
-            title="Enter multiple IDs separated by space"
+            title="Nhập nhiều mã, phân tách bằng khoảng trắng"
           />
         </div>
 
@@ -284,7 +260,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
           <label>{t('orders.filters.variantId', 'Variant ID')}</label>
           <input
             type="text"
-            placeholder="Variant ID"
+            placeholder="Mã biến thể"
             value={localFilters.variant_id || ''}
             onChange={(e) => handleInputChange('variant_id', e.target.value)}
             onKeyPress={handleKeyPress}
@@ -295,7 +271,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
           <label>{t('orders.filters.refId')}</label>
           <input
             type="text"
-            placeholder="Reference ID"
+            placeholder="Mã tham chiếu"
             value={localFilters.ref_id || ''}
             onChange={(e) => handleInputChange('ref_id', e.target.value)}
             onKeyPress={handleKeyPress}
@@ -306,7 +282,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
           <label>{t('orders.filters.trackingNumber')}</label>
           <input
             type="text"
-            placeholder="Tracking #"
+            placeholder="Mã vận đơn"
             value={localFilters.tracking_number || ''}
             onChange={(e) => handleInputChange('tracking_number', e.target.value)}
             onKeyPress={handleKeyPress}
@@ -325,7 +301,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
               className="btn btn-secondary"
               onClick={onGetIds}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              title="Copy all matching Order IDs to clipboard"
+              title="Sao chép tất cả mã đơn phù hợp"
             >
               <Copy size={16} />
               {t('orders.actions.getIds')}
@@ -357,51 +333,6 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
 
       {isExpanded && (
         <div className="filters-expanded">
-          {/* Group 1: Button Filters (Top) */}
-
-          {/* Exclude Status - Multi-select */}
-          {/* Exclude Status - Multi-select */}
-          <div className="filter-group">
-            <label>{t('orders.filters.excludeStatus')}</label>
-            <div className="filter-chips">
-              {(() => {
-                const isAdmin = userRole === 'Admin' || userRole === 'Support' || userRole === 'Staff';
-                const defaultExcludeOptions = [
-                  { value: 'confirm', label: 'Confirm' },
-                  { value: 'in_stock', label: 'In Stock' },
-                  { value: 'pending_stock', label: 'Pending Stock' },
-                  { value: 'qc_pass', label: 'QC Pass' },
-                  { value: 'packed', label: 'Packed' },
-                ];
-
-                const options = isAdmin ? allFulfillStatuses : defaultExcludeOptions;
-
-                return options.map(status => (
-                  <button
-                    key={status.value}
-                    className={`filter-chip monochrome ${((localFilters.exclude_status || []).includes(status.value)) ? 'active' : ''}`}
-                    onClick={() => handleStatusToggle('exclude_status', status.value)}
-                  >
-                    <X size={16} /> {status.label}
-                  </button>
-                ));
-              })()}
-            </div>
-          </div>
-
-          {/* Missing Shipping Info Filter */}
-          <div className="filter-group">
-            <label>{t('orders.filters.shippingInfo', 'Shipping Info')}</label>
-            <div className="filter-chips">
-              <button
-                className={`filter-chip monochrome ${localFilters.missing_shipping_info ? 'active' : ''}`}
-                onClick={() => handleInputChange('missing_shipping_info', !localFilters.missing_shipping_info)}
-              >
-                {t('orders.filters.missingShippingInfo', 'Missing Info (Label/Tracking/Convert)')}
-              </button>
-            </div>
-          </div>
-
           {/* Fulfill Status */}
           <div className="filter-group">
             <label>{t('orders.filters.fulfillStatus')}</label>
@@ -412,7 +343,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
                   className={`filter-chip monochrome ${localFilters.fulfill_status?.includes(status.value) ? 'active' : ''}`}
                   onClick={() => handleStatusToggle('fulfill_status', status.value)}
                 >
-                  {status.label} ({statusCounts[status.value] || 0})
+                  {getOrderStatusLabel(status.value, t)} ({statusCounts[status.value] || 0})
                 </button>
               ))}
             </div>
@@ -532,7 +463,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
               <div className="search-input-group" style={{ margin: 0 }}>
                 <input
                   type="text"
-                  placeholder="Product Name"
+                  placeholder="Tên sản phẩm"
                   value={localFilters.product_name || ''}
                   onChange={(e) => handleInputChange('product_name', e.target.value)}
                   onKeyPress={handleKeyPress}

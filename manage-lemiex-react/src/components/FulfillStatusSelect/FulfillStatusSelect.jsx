@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import orderService from '../../services/orderService';
 import { useToast } from '../../contexts/ToastContext';
 import { useFulfillStatuses } from '../../contexts/FulfillStatusContext';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './FulfillStatusSelect.css';
 
 const FulfillStatusSelect = ({ orderId, currentStatus, onStatusChange, disabled = false }) => {
@@ -11,36 +12,10 @@ const FulfillStatusSelect = ({ orderId, currentStatus, onStatusChange, disabled 
   const [changing, setChanging] = useState(false);
   const toast = useToast();
 
-  // Get user role from localStorage
-  const getUserRole = () => {
-    try {
-      const userStr = localStorage.getItem('user');
-      if (userStr) {
-        const user = JSON.parse(userStr);
-        return user?.role?.name || user?.role_name || null;
-      }
-    } catch (e) {
-      console.error('Error parsing user from localStorage:', e);
-    }
-    return null;
-  };
-
-  // Filter statuses based on role and current status
-  const getFilteredStatuses = () => {
-    const userRole = getUserRole();
-    const isSeller = userRole === 'Seller' || userRole === 'seller';
-
-    // For Sellers with new_order status, only allow on_hold and cancelled
-    if (isSeller && currentStatus === 'new_order') {
-      return statuses.filter(s =>
-        s.value === 'on_hold' || s.value === 'cancelled'
-      );
-    }
-
-    return statuses;
-  };
-
-  const filteredStatuses = getFilteredStatuses();
+  const allowedStatusValues = ['new_order', 'confirm', 'producing', 'shipped'];
+  const filteredStatuses = statuses.filter((status) =>
+    allowedStatusValues.includes(status.value)
+  );
 
   const handleChange = async (e) => {
     const newStatus = e.target.value;
@@ -141,15 +116,15 @@ const FulfillStatusSelect = ({ orderId, currentStatus, onStatusChange, disabled 
       disabled={disabled || changing}
       style={{ cursor: changing ? 'wait' : 'pointer' }}
     >
-      {/* Always include current status option so it displays correctly */}
+      {/* Keep legacy current statuses displayable without showing them in the menu. */}
       {!filteredStatuses.find(s => s.value === currentStatus) && (
-        <option key={currentStatus} value={currentStatus}>
-          {currentStatus.replace('_', ' ').toUpperCase()}
+        <option key={currentStatus} value={currentStatus} hidden>
+          {getOrderStatusLabel(currentStatus, t)}
         </option>
       )}
       {filteredStatuses.map((status) => (
         <option key={status.value} value={status.value}>
-          {status.label}
+          {getOrderStatusLabel(status.value, t)}
         </option>
       ))}
     </select>

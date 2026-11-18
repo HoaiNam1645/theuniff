@@ -9,7 +9,7 @@ const LanguageSwitcher = () => {
         { code: 'vi', label: 'VI', flag: '🇻🇳' }
     ];
 
-    const currentLanguage = i18n.language?.substring(0, 2) || 'en';
+    const currentLanguage = i18n.language?.substring(0, 2) || 'vi';
 
     const handleLanguageChange = (langCode) => {
         i18n.changeLanguage(langCode);

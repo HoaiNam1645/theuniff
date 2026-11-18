@@ -84,7 +84,7 @@ const VariantSelect = ({ value, onChange, onVariantSelect }) => {
           value={isOpen ? search : displayValue}
           onChange={(e) => setSearch(e.target.value)}
           onFocus={() => setIsOpen(true)}
-          placeholder="Search by name, color, size, or variant ID..."
+          placeholder="Tìm theo tên, màu, kích thước hoặc mã biến thể..."
           className="variant-input"
         />
         <span className="variant-select-arrow">{isOpen ? '▲' : '▼'}</span>
@@ -95,7 +95,7 @@ const VariantSelect = ({ value, onChange, onVariantSelect }) => {
           {loading ? (
             <div className="variant-select-loading">
               <span className="spinner-small"></span>
-              Loading variants...
+              Đang tải biến thể...
             </div>
           ) : variants.length > 0 ? (
             <div className="variant-select-list">

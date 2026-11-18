@@ -28,7 +28,7 @@ const TicketExistsModal = ({ isOpen, onClose, orderId, onContinueCreate }) => {
             <AlertTriangle size={24} />
           </div>
           <h2>{t('ticket.alreadyExists', 'Ticket Already Exists')}</h2>
-          <button className="btn-close-modal" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="btn-close-modal" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="modal-body">

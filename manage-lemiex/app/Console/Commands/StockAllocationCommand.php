@@ -141,6 +141,7 @@ class StockAllocationCommand extends Command
      */
     protected function getEligibleOrders()
     {
+        $deductForAllSellers = (bool) config('services.immediate_stock_deduction_all_sellers', false);
         $immediateStockSellerIds = array_values(array_filter(array_map(
             'intval',
             explode(',', (string) config('services.immediate_stock_deduction_seller_ids', ''))
@@ -156,10 +157,13 @@ class StockAllocationCommand extends Command
             ->where('created_at', '<=', now()->subMinutes(40)) // Only process orders created > 40 mins ago
             ->orderBy('created_at', 'asc')
             ->orderBy('id', 'asc')
-            ->when(!empty($immediateStockSellerIds), function ($query) use ($immediateStockSellerIds) {
-                $query->where(function ($query) use ($immediateStockSellerIds) {
-                    $query->whereNotIn('seller_id', $immediateStockSellerIds)
-                        ->orWhereDoesntHave('items')
+            ->when($deductForAllSellers || !empty($immediateStockSellerIds), function ($query) use ($deductForAllSellers, $immediateStockSellerIds) {
+                $query->where(function ($query) use ($deductForAllSellers, $immediateStockSellerIds) {
+                    if (!$deductForAllSellers) {
+                        $query->whereNotIn('seller_id', $immediateStockSellerIds);
+                    }
+
+                    $query->orWhereDoesntHave('items')
                         ->orWhereHas('items', function ($itemQuery) {
                             $itemQuery->whereDoesntHave('productions', function ($productionQuery) {
                                 $productionQuery->where('status', 'mapped');

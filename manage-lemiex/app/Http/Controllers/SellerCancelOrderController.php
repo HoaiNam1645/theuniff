@@ -7,13 +7,19 @@ use App\Enums\OrderFulfillStatus;
 use App\Enums\OrderPaymentStatus;
 use App\Models\Order;
 use App\Models\Timeline;
+use App\Services\OrderFulfillStatusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class SellerCancelOrderController extends Controller
 {
+    public function __construct(
+        protected OrderFulfillStatusService $orderFulfillStatusService
+    ) {}
+
     /**
      * Seller self-cancel unpaid order
      * 
@@ -21,7 +27,8 @@ class SellerCancelOrderController extends Controller
      * - Are still in 'new_order' status
      * - Have NOT been paid yet
      * 
-     * No refund or production cancel is needed since the order hasn't started processing.
+     * No payment refund is needed. Any stock mapped early is restored before
+     * the production records are cancelled.
      * 
      * @param Request $request
      * @return JsonResponse
@@ -82,19 +89,27 @@ class SellerCancelOrderController extends Controller
                 ], HttpCode::BAD_REQUEST);
             }
 
-            // All checks passed - simply update status
-            $order->fulfill_status = OrderFulfillStatus::CANCELLED;
-            $order->save();
-
-            // Create timeline entry
             $username = $user->username ?? 'Seller';
-            Timeline::create([
-                'object' => 'order',
-                'object_id' => $order->id,
-                'owner_id' => $user->id,
-                'action' => 'cancelled',
-                'note' => "{$username} cancelled order #{$order->id}" . ($reason ? " - Reason: {$reason}" : '')
-            ]);
+
+            DB::transaction(function () use ($order, $user, $username, $reason) {
+                // Safe no-op for regular orders; only mapped productions restore stock.
+                $this->orderFulfillStatusService->unmapStock(
+                    $order->id,
+                    'order cancelled before production'
+                );
+                $this->orderFulfillStatusService->cancelProductions($order);
+
+                $order->fulfill_status = OrderFulfillStatus::CANCELLED;
+                $order->save();
+
+                Timeline::create([
+                    'object' => 'order',
+                    'object_id' => $order->id,
+                    'owner_id' => $user->id,
+                    'action' => 'cancelled',
+                    'note' => "{$username} cancelled order #{$order->id}" . ($reason ? " - Reason: {$reason}" : '')
+                ]);
+            });
 
             Log::info('Seller cancelled order', [
                 'order_id' => $orderId,

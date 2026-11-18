@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { X, Check, Palette, Printer, Minus, Plus, Image as ImageIcon } from 'lucide-react';
+import { X, Check, Minus, Plus, Image as ImageIcon } from 'lucide-react';
 import productService from '../../services/productService';
 import { colorToHex, luminance, isHeather } from '../../utils/apparelColors';
 import './VariantPickerModal.css';
@@ -13,24 +13,22 @@ import './VariantPickerModal.css';
  * dòng hàng chiếm gần nửa màn hình và màu chỉ là chữ trong dropdown — đơn 5
  * item thì cuộn mỏi tay mà vẫn không thấy được màu áo thật ra trông thế nào.
  *
- * Các bước chọn giữ nguyên như cũ (hình thức → sản phẩm → màu → size), chỉ đổi
+ * Luồng tạo đơn chỉ dùng sản phẩm in: sản phẩm → màu → size, chỉ đổi
  * cách hiển thị: màu thành ô tròn có tên, size thành nút bấm. Thẻ item ngoài
  * kia chỉ còn một nút và một dòng tóm tắt.
  *
  * Bấm Lưu mới trả kết quả ra ngoài. Đang chọn dở mà đóng thì item giữ nguyên
  * biến thể cũ, nên người dùng mở ra xem rồi thoát cũng không mất gì.
  */
-const METHODS = ['embroidery', 'print'];
-
 // Chan len don khi bien the HET HANG (stock <= 0) ngay luc chon du buoc —
 // bat/tat theo tung he qua bien build VITE_CHAN_HET_HANG (theuniff bat,
 // lemiex.us tat vi ben do van hanh kieu made-to-order, dat truoc nhap sau).
 const CHAN_HET_HANG = import.meta.env.VITE_CHAN_HET_HANG === 'true';
 
-const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
+const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null, showAllProducts = false }) => {
     const { t } = useTranslation();
 
-    const [draft, setDraft] = useState({ method: 'embroidery', productId: '', color: '', size: '' });
+    const [draft, setDraft] = useState({ method: 'print', productId: '', color: '', size: '' });
     const [soLuong, setSoLuong] = useState(1);
     const [products, setProducts] = useState([]);
     const [colors, setColors] = useState([]);
@@ -44,7 +42,7 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
     useEffect(() => {
         if (!isOpen) return;
         setDraft({
-            method: initial?.method || 'embroidery',
+            method: showAllProducts ? 'all' : 'print',
             productId: initial?.productId ? String(initial.productId) : '',
             color: initial?.color || '',
             size: initial?.size || '',
@@ -53,7 +51,7 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
         setVariant(null);
         setNotFound(false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
+    }, [isOpen, showAllProducts]);
 
     // Esc để đóng — modal khác trong dự án cũng vậy
     useEffect(() => {
@@ -135,7 +133,6 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
     if (!isOpen) return null;
 
     // Đổi bậc trên thì các bậc dưới không còn hợp lệ nữa
-    const chonHinhThuc = (method) => setDraft({ method, productId: '', color: '', size: '' });
     const chonSanPham = (productId) => setDraft((p) => ({ ...p, productId, color: '', size: '' }));
     const chonMau = (color) => setDraft((p) => ({ ...p, color, size: '' }));
     const chonSize = (size) => setDraft((p) => ({ ...p, size }));
@@ -162,7 +159,7 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
 
     return createPortal(
         <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="modal-container variant-picker" role="dialog" aria-modal="true">
+            <div className={`modal-container variant-picker${showAllProducts ? ' retail-picker' : ''}`} role="dialog" aria-modal="true">
                 <div className="modal-header">
                     <h2>{t('variantPicker.title', 'Chọn sản phẩm')}</h2>
                     <button type="button" className="modal-close" onClick={onClose} aria-label={t('common.close', 'Đóng')}>
@@ -171,35 +168,10 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
                 </div>
 
                 <div className="modal-body variant-picker-body">
-                    {/* Bậc 1 — hình thức */}
+                    {/* Bậc 1 — sản phẩm */}
                     <section className="vp-step">
                         <h3 className="vp-step-title">
                             <span className="vp-step-num">1</span>
-                            {t('variantPicker.method', 'Hình thức')}
-                        </h3>
-                        <div className="vp-method-group" role="radiogroup">
-                            {METHODS.map((m) => (
-                                <button
-                                    key={m}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={draft.method === m}
-                                    className={`vp-method-btn${draft.method === m ? ' active' : ''}`}
-                                    onClick={() => chonHinhThuc(m)}
-                                >
-                                    {m === 'print' ? <Printer size={15} /> : <Palette size={15} />}
-                                    {m === 'print'
-                                        ? t('createOrderForm.methodPrint', 'In')
-                                        : t('createOrderForm.methodEmbroidery', 'Thêu')}
-                                </button>
-                            ))}
-                        </div>
-                    </section>
-
-                    {/* Bậc 2 — sản phẩm */}
-                    <section className="vp-step">
-                        <h3 className="vp-step-title">
-                            <span className="vp-step-num">2</span>
                             {t('variantCascade.product', 'Sản phẩm')}
                         </h3>
                         <select
@@ -219,15 +191,17 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
                         </select>
                         {!loading.products && !products.length && (
                             <p className="vp-empty">
-                                {t('variantPicker.noProduct', 'Chưa có sản phẩm nào làm được hình thức này')}
+                                {showAllProducts
+                                    ? t('retailSale.noProduct', 'Chưa có sản phẩm nào đang hoạt động')
+                                    : t('variantPicker.noProduct', 'Chưa có sản phẩm nào làm được hình thức này')}
                             </p>
                         )}
                     </section>
 
-                    {/* Bậc 3 — màu */}
+                    {/* Bậc 2 — màu */}
                     <section className={`vp-step${draft.productId ? '' : ' disabled'}`}>
                         <h3 className="vp-step-title">
-                            <span className="vp-step-num">3</span>
+                            <span className="vp-step-num">2</span>
                             {t('variantCascade.color', 'Màu')}
                             {draft.color && <span className="vp-chosen">{draft.color}</span>}
                         </h3>
@@ -269,14 +243,14 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
                         )}
                     </section>
 
-                    {/* Bậc 4 và 5 là hai cột cạnh nhau: hai tiêu đề thẳng một
+                    {/* Bậc 3 và 4 là hai cột cạnh nhau: hai tiêu đề thẳng một
                         hàng, hai ô điều khiển thẳng hàng dưới. Size nhiều thì
                         các nút tự xuống dòng trong cột của nó, còn màn quá hẹp
                         thì cả cột số lượng rơi xuống. */}
                     <div className="vp-step-row">
                         <section className={`vp-step vp-col-size${draft.color ? '' : ' disabled'}`}>
                             <h3 className="vp-step-title">
-                                <span className="vp-step-num">4</span>
+                                <span className="vp-step-num">3</span>
                                 {t('variantCascade.size', 'Size')}
                                 {draft.size && <span className="vp-chosen">{draft.size}</span>}
                             </h3>
@@ -305,7 +279,7 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null }) => {
 
                         <section className={`vp-step vp-col-qty${draft.color ? '' : ' disabled'}`}>
                             <h3 className="vp-step-title">
-                                <span className="vp-step-num">5</span>
+                                <span className="vp-step-num">4</span>
                                 {t('createOrderForm.quantity', 'Số lượng')}
                             </h3>
 

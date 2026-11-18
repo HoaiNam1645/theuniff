@@ -1,9 +1,9 @@
 const Refunds = () => {
   return (
     <div className="page-container">
-      <h1 className="page-title">Refunds</h1>
+      <h1 className="page-title">Hoàn tiền</h1>
       <div className="page-content">
-        <p>Hello World - Refunds Page</p>
+        <p>Trang hoàn tiền</p>
       </div>
     </div>
   );

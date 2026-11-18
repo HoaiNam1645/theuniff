@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import MasonSeo from '../components/MasonSeo';
 import { useMasonCart } from '../context/MasonCartContext';
+import { formatCurrency as money } from '../../utils/currency';
 
-const money = (value) => `$${value.toFixed(2)}`;
 
 const MasonCartPage = () => {
   const { items, totals, removeFromCart, updateQty, clearCart } = useMasonCart();

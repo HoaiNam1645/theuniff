@@ -111,7 +111,7 @@ class StoreService
             $users = User::query()
                 ->with('role:id,name')
                 ->whereHas('role', function ($query) {
-                    $query->where('name', UserRole::all()[UserRole::SELLER]);
+                    $query->whereIn('name', UserRole::sellerRoleNames());
                 })
                 ->where('status', UserStatus::ACTIVE)
                 ->select(['id', 'username', 'email', 'role_id', 'status'])

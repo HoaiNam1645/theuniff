@@ -3,8 +3,8 @@
    về API, còn API không biết gì về bố cục — sửa một bên không kéo bên kia. */
 
 const so = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0));
-const tien = (n) => '$' + new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0);
-const tienGon = (n) => '$' + new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0));
+const tien = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(n) || 0);
+const tienGon = (n) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Math.round(Number(n) || 0));
 const pct = (a, b) => (b > 0 ? (Math.round((a / b) * 1000) / 10).toString().replace('.', ',') + '%' : '0%');
 /* Cả hệ thống chạy UTC — PHP, MySQL và created_at của đơn đều UTC — nên mọi
    NGÀY/GIỜ gắn với dữ liệu cũng phải đọc theo UTC. Dùng giờ máy người xem thì

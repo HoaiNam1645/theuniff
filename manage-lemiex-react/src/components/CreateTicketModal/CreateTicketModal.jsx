@@ -171,7 +171,7 @@ const CreateTicketModal = ({ isOpen, onClose, onSuccess, orderId }) => {
             <h2>{t('ticket.createTitle', 'Create Support Ticket')}</h2>
             <p className="create-ticket-subtitle">{t('ticket.createSubtitle', 'Report an issue with this order')}</p>
           </div>
-          <button className="create-ticket-modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="create-ticket-modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <form onSubmit={handleSubmit}>

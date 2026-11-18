@@ -62,6 +62,7 @@ const EditUser = lazy(() => import('./pages/admin/EditUser'));
 const CreateOrderNoDesign = lazy(() => import('./pages/orders/CreateOrderNoDesign'));
 const CreateOrderLabelShip = lazy(() => import('./pages/orders/CreateOrderLabelShip'));
 const CreateOrderSellerShip = lazy(() => import('./pages/orders/CreateOrderSellerShip'));
+const RetailSale = lazy(() => import('./pages/orders/RetailSale'));
 const CreateOrderTumblerLabelShip = lazy(() => import('./pages/orders/CreateOrderTumblerLabelShip'));
 const CreateOrderTumblerSellerShip = lazy(() => import('./pages/orders/CreateOrderTumblerSellerShip'));
 const OrderDetail = lazy(() => import('./pages/orders/OrderDetail'));
@@ -163,6 +164,14 @@ const AppContent = () => {
               return <Dashboard />;
             })()} />
             <Route path="/orders" element={<Orders />} />
+            <Route
+              path="/orders/retail"
+              element={
+                <ProtectedSellerRoute>
+                  <RetailSale />
+                </ProtectedSellerRoute>
+              }
+            />
             <Route path="/embroidery-batches" element={<XepChuyenTheu />} />
             <Route path="/orders/:id" element={<OrderDetail />} />
             <Route

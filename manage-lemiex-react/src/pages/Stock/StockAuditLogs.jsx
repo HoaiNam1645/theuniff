@@ -467,7 +467,7 @@ const StockAuditLogs = () => {
           <div className="alert alert-error">
             <span className="alert-icon"><AlertTriangle size={20} /></span>
             <div>
-              <strong>Error:</strong> {error}
+              <strong>Lỗi:</strong> {error}
             </div>
           </div>
         )}

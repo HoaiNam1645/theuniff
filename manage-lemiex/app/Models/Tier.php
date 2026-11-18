@@ -19,7 +19,8 @@ class Tier extends Model
 
     public function extraFees(): HasMany
     {
-        return $this->hasMany(ExtraFee::class, 'tier_id', 'tier_id');
+        return $this->hasMany(ExtraFee::class, 'tier_id', 'tier_id')
+            ->whereNull('product_id');
     }
 
     public function refundFees(): HasMany

@@ -45,7 +45,7 @@ const Permissions = () => {
                 setExpandedGroups(expanded);
             }
         } catch (error) {
-            toast.error('Failed to load permissions data');
+            toast.error('Không thể tải dữ liệu phân quyền');
             console.error(error);
         } finally {
             setLoading(false);
@@ -118,12 +118,12 @@ const Permissions = () => {
             );
 
             if (response.status) {
-                toast.success('Permissions saved successfully');
+                toast.success('Lưu phân quyền thành công');
             } else {
                 toast.error(response.message || 'Failed to save permissions');
             }
         } catch (error) {
-            toast.error('Failed to save permissions');
+            toast.error('Không thể lưu phân quyền');
             console.error(error);
         } finally {
             setSaving(false);
@@ -142,7 +142,7 @@ const Permissions = () => {
                 toast.error(response.message || 'Failed to create permissions');
             }
         } catch (error) {
-            toast.error('Failed to create permissions');
+            toast.error('Không thể tạo quyền');
             console.error(error);
         } finally {
             setSaving(false);
@@ -155,8 +155,8 @@ const Permissions = () => {
         return (
             <div className="permissions-page">
                 <PageHeader
-                    title="Permissions"
-                    subtitle="Manage role-based access control"
+                    title="Phân quyền"
+                    subtitle="Quản lý quyền truy cập theo vai trò"
                 />
                 <div className="loading-container">
                     <LoadingSpinner />
@@ -168,7 +168,7 @@ const Permissions = () => {
     return (
         <div className="permissions-page">
             <PageHeader
-                title="Permissions"
+                title="Phân quyền"
                 subtitle={`${permissions.length} permissions | ${roles.length} roles`}
             >
                 <div className="header-actions">
@@ -178,7 +178,7 @@ const Permissions = () => {
                         disabled={saving}
                     >
                         <RefreshCw size={18} />
-                        Sync Permissions
+                        Đồng bộ quyền
                     </button>
                 </div>
             </PageHeader>
@@ -187,7 +187,7 @@ const Permissions = () => {
                 {/* Matrix Header - Role Names */}
                 <div className="permissions-matrix">
                     <div className="matrix-header">
-                        <div className="permission-name-col">Permission</div>
+                        <div className="permission-name-col">Quyền</div>
                         {roles.map(role => (
                             <div key={role.id} className="role-col">
                                 <span className="role-name">{role.display_name || role.name}</span>
@@ -281,15 +281,15 @@ const Permissions = () => {
                 <div className="permissions-legend">
                 <div className="legend-item">
                         <input type="checkbox" checked disabled className="legend-checkbox" />
-                        <span>Admin/HR has full access (read-only)</span>
+                        <span>Quản trị/Nhân sự có toàn quyền (chỉ đọc)</span>
                     </div>
                     <div className="legend-item">
                         <input type="checkbox" checked readOnly className="legend-checkbox" />
-                        <span>Has Permission</span>
+                        <span>Có quyền</span>
                     </div>
                     <div className="legend-item">
                         <input type="checkbox" readOnly className="legend-checkbox" />
-                        <span>No Permission</span>
+                        <span>Không có quyền</span>
                     </div>
                 </div>
             </div>

@@ -180,7 +180,7 @@ const Users = () => {
           direction: isDeduction ? 'from' : 'to',
           user: selectedUser.username,
           balance: response.data.data.new_balance,
-          defaultValue: `Successfully ${actionText} $${addFundData.amount} ${isDeduction ? 'from' : 'to'} ${selectedUser.username}'s wallet!\nNew balance: $${response.data.data.new_balance}`
+          defaultValue: `Successfully ${actionText} ${addFundData.amount} ₫ ${isDeduction ? 'from' : 'to'} ${selectedUser.username}'s wallet!\nNew balance: ${response.data.data.new_balance} ₫`
         }));
 
         handleCloseAddFund();
@@ -231,9 +231,9 @@ const Users = () => {
   };
 
   const formatCurrency = (value) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD'
+      currency: 'VND'
     }).format(value || 0);
   };
 
@@ -351,7 +351,7 @@ const Users = () => {
               e.stopPropagation();
               handleDelete(user.id);
             }}
-            title="Delete"
+            title="Xóa"
           >
             <Trash2 size={18} />
           </button>
@@ -468,7 +468,7 @@ const Users = () => {
           <div className="modal-content add-fund-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>{t('users.addFundModal.title', 'Add Fund to Seller')}</h3>
-              <button className="modal-close" onClick={handleCloseAddFund} aria-label="Close"><X size={18} /></button>
+              <button className="modal-close" onClick={handleCloseAddFund} aria-label="Đóng"><X size={18} /></button>
             </div>
             <div className="modal-body">
               {/* Select User Dropdown */}
@@ -515,7 +515,7 @@ const Users = () => {
               </div>
 
               <div className="form-group">
-                <label>{t('users.addFundModal.amount', 'Amount')} ($)</label>
+                <label>{t('users.addFundModal.amount', 'Amount')} (₫)</label>
                 <input
                   type="number"
                   step="0.01"

@@ -271,6 +271,87 @@
   border-bottom: 2px solid var(--color-bg-tertiary);
 }
 
+.variants-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.add-variant-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.add-variant-form {
+  padding: 4px 0 0;
+}
+
+.add-variant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.add-variant-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.add-variant-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+  color: #111827;
+  font: inherit;
+  font-weight: 400;
+}
+
+.add-variant-field input:focus {
+  border-color: var(--primary-color, #a45d20);
+  outline: 2px solid color-mix(in srgb, var(--primary-color, #a45d20) 18%, transparent);
+}
+
+.add-variant-image-field {
+  grid-column: 1 / -1;
+}
+
+.add-variant-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+@media (max-width: 700px) {
+  .product-variant-detail-page .section-header,
+  .variants-header-actions {
+    align-items: flex-start;
+  }
+
+  .variants-header-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .add-variant-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-variant-image-field {
+    grid-column: auto;
+  }
+}
+
 .product-variant-detail-page .section-title {
   font-size: 20px;
   font-weight: 700;
@@ -387,6 +468,22 @@
 
 .product-variant-detail-page .inline-edit-input::placeholder {
   color: var(--color-text-muted);
+}
+
+.product-variant-detail-page .file-upload-input {
+  min-width: 240px;
+}
+
+.product-variant-detail-page .file-upload-input .file-upload-url-input {
+  padding: 6px 10px;
+  border: 2px solid var(--color-accent-secondary);
+  background: #f5f3ff;
+  font-size: 13px;
+}
+
+.product-variant-detail-page .file-upload-input .file-upload-btn.compact {
+  width: 34px;
+  height: 34px;
 }
 
 /* Table Button - Save */

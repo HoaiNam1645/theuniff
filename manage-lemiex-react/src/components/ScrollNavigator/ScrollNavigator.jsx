@@ -52,7 +52,7 @@ const ScrollNavigator = () => {
                 className={`scroll-nav-btn scroll-to-top ${isAtTop ? 'disabled' : ''}`}
                 onClick={scrollToTop}
                 disabled={isAtTop}
-                title="Scroll to Top"
+                title="Cuộn lên đầu trang"
                 aria-label="Scroll to top"
             >
                 <ChevronUp size={18} />
@@ -63,7 +63,7 @@ const ScrollNavigator = () => {
                 className={`scroll-nav-btn scroll-to-bottom ${isAtBottom ? 'disabled' : ''}`}
                 onClick={scrollToBottom}
                 disabled={isAtBottom}
-                title="Scroll to Bottom"
+                title="Cuộn xuống cuối trang"
                 aria-label="Scroll to bottom"
             >
                 <ChevronDown size={18} />

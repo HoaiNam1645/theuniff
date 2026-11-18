@@ -10,15 +10,12 @@ import './Login.css';
 /**
  * Màn đăng nhập, bố cục hai cột: ảnh thương hiệu bên trái, form bên phải.
  *
- * Ảnh nền là ảnh hero của trang giới thiệu. Dưới nó luôn có một lớp gradient
- * màu thương hiệu — ảnh hỏng hay mạng chậm thì cột trái vẫn ra hình, không bị
- * ô trắng.
+ * Cột trái hiển thị trọn poster thương hiệu, không cắt nội dung.
  *
  * Dưới 900px cột ảnh ẩn hẳn: trên điện thoại nó chỉ đẩy form xuống dưới màn
  * hình chứ không giúp gì.
  */
-const HERO = 'https://lh3.googleusercontent.com/aida-public/AB6AXuA_Ju1bfhfpHJpRMtGbnRxaBGqi9BuI5q22HF-CYMF8KF4i_bNU1y5Td24Xz26B9ngi6xBO7jlknORROZEYsKVBLycZ9ERkmuGOPfJ0K4g6gVpn7BKO-IAYjwmzaRQ-mFx4gO2bV63fN2Alr0F5hGh8BAXTvwckyaYp-icoBJFugvpQt3eYfmerAuvTTqmsIckut3UuAQXD7q0gFJRfuG7KR9X7qacrcc6Gyg89UlH_69W1DWoGEpfymaAic0ntFIAT1pRw2iEJ98cc';
-const LOGO = '/images/logo/logo-theuniff.jpg';
+const HERO = '/images/bia_login.jpg';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -53,18 +50,11 @@ const Login = () => {
   return (
     <div className="login-page">
       {/* ---- Cột trái: ảnh thương hiệu ---- */}
-      <aside className="login-visual" style={{ backgroundImage: `url(${HERO})` }}>
-        <div className="login-visual-scrim" />
-
-        <div className="login-visual-top">
-          <img src={LOGO} alt="Theuniff" className="login-visual-logo" />
-        </div>
-
-        <div className="login-visual-bottom">
-          <h2>{t('login.visualTitle', 'Xưởng thêu Theuniff')}</h2>
-          <p>{t('login.visualSub', 'Quản lý đơn hàng, kho và sản xuất trên một hệ thống duy nhất.')}</p>
-        </div>
-      </aside>
+      <aside
+        className="login-visual"
+        style={{ backgroundImage: `url(${HERO})` }}
+        aria-label="Theuniff - Chuyên thiết kế, in, may, thêu"
+      />
 
       {/* ---- Cột phải: form ---- */}
       <main className="login-panel">
@@ -74,9 +64,6 @@ const Login = () => {
 
         <div className="login-form-wrap">
           <div className="login-card">
-          {/* Logo chỉ hiện khi cột ảnh đã ẩn, để màn hẹp vẫn nhận ra thương hiệu */}
-          <img src={LOGO} alt="Theuniff" className="login-logo-compact" />
-
           <h1>{t('login.title')}</h1>
           <p className="login-sub">{t('login.subtitle')}</p>
 

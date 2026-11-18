@@ -8,6 +8,7 @@ import storeService from '../../services/storeService';
 import tierService from '../../services/tierService';
 import ProductVariantCascade from '../../components/ProductVariantCascade/ProductVariantCascade';
 import { ORDER_STATUSES, SHIPPING_METHODS, SHIPPING_SERVICES, TUMBLER_PRINT_POSITIONS } from '../../constants/orderConstants';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrderNoDesign.css';
 
 const CreateOrderTumblerLabelShip = () => {
@@ -160,7 +161,7 @@ const CreateOrderTumblerLabelShip = () => {
 
     const removeItem = (index) => {
         if (formData.line_items.length === 1) {
-            toast.warning('At least one line item is required');
+            toast.warning('Cần ít nhất một sản phẩm');
             return;
         }
         const newLineItems = formData.line_items.filter((_, i) => i !== index);
@@ -175,15 +176,15 @@ const CreateOrderTumblerLabelShip = () => {
 
         // Validation
         if (!formData.ref_id.trim()) {
-            toast.error('Reference ID is required');
+            toast.error('Mã tham chiếu là bắt buộc');
             return;
         }
         if (!formData.api_key) {
-            toast.error('Please select a store');
+            toast.error('Vui lòng chọn cửa hàng');
             return;
         }
         if (!formData.shipping_label.trim()) {
-            toast.error('Shipping label URL is required');
+            toast.error('URL nhãn vận chuyển là bắt buộc');
             return;
         }
 
@@ -212,7 +213,7 @@ const CreateOrderTumblerLabelShip = () => {
             const response = await orderService.createTumblerLabelShipOrder(formData);
 
             if (response.status) {
-                toast.success('Tumbler order created successfully!');
+                toast.success('Tạo đơn Tumbler thành công!');
                 navigate('/orders');
             } else {
                 toast.error(response.message || 'Failed to create order');
@@ -252,7 +253,7 @@ const CreateOrderTumblerLabelShip = () => {
                     <div className="form-grid">
                         <div className="form-group">
                             <label htmlFor="ref_id">
-                                Order Reference ID <span className="required">*</span>
+                                Mã tham chiếu đơn hàng <span className="required">*</span>
                             </label>
                             <input
                                 type="text"
@@ -263,17 +264,17 @@ const CreateOrderTumblerLabelShip = () => {
                                 placeholder="e.g., ORDER-12345"
                                 required
                             />
-                            <small>Unique identifier for this order</small>
+                            <small>Mã định danh duy nhất của đơn hàng</small>
                         </div>
 
                         <div className="form-group">
                             <label htmlFor="api_key">
-                                Store / API Key <span className="required">*</span>
+                                Cửa hàng / API Key <span className="required">*</span>
                             </label>
                             {loadingStores ? (
                                 <div className="loading-select">
                                     <span className="spinner-small"></span>
-                                    Loading stores...
+                                    Đang tải cửa hàng...
                                 </div>
                             ) : stores.length > 0 ? (
                                 <>
@@ -285,7 +286,7 @@ const CreateOrderTumblerLabelShip = () => {
                                         required
                                         style={{ width: '100%' }}
                                     >
-                                        <option value="">Select a store...</option>
+                                        <option value="">Chọn cửa hàng...</option>
                                         {stores.map((store) => (
                                             <option key={store.id} value={store.api_key || ''}>
                                                 {store.name} {store.api_key ? `(${store.api_key.substring(0, 20)}...)` : '(No API Key)'}
@@ -308,14 +309,14 @@ const CreateOrderTumblerLabelShip = () => {
                                         required
                                     />
                                     <small style={{ color: '#f59e0b' }}>
-                                        <AlertTriangle size={16} /> No stores found. Please enter API key manually.
+                                        <AlertTriangle size={16} /> Không tìm thấy cửa hàng. Vui lòng nhập API key thủ công.
                                     </small>
                                 </>
                             )}
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="seller_ref">Seller Reference</label>
+                            <label htmlFor="seller_ref">Tham chiếu người bán</label>
                             <input
                                 type="text"
                                 id="seller_ref"
@@ -328,7 +329,7 @@ const CreateOrderTumblerLabelShip = () => {
 
                         <div className="form-group">
                             <label htmlFor="order_status">
-                                Order Status <span className="required">*</span>
+                                Trạng thái đơn hàng <span className="required">*</span>
                             </label>
                             <select
                                 id="order_status"
@@ -339,7 +340,7 @@ const CreateOrderTumblerLabelShip = () => {
                             >
                                 {ORDER_STATUSES.map((status) => (
                                     <option key={status.value} value={status.value}>
-                                        {status.label}
+                                        {getOrderStatusLabel(status.value, t)}
                                     </option>
                                 ))}
                             </select>
@@ -360,7 +361,7 @@ const CreateOrderTumblerLabelShip = () => {
                     <div className="form-grid">
                         <div className="form-group">
                             <label htmlFor="shipping_method">
-                                Shipping Method <span className="required">*</span>
+                                Phương thức vận chuyển <span className="required">*</span>
                             </label>
                             <select
                                 id="shipping_method"
@@ -378,7 +379,7 @@ const CreateOrderTumblerLabelShip = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="shipping_service">Shipping Service</label>
+                            <label htmlFor="shipping_service">Dịch vụ vận chuyển</label>
                             <select
                                 id="shipping_service"
                                 name="shipping_service"
@@ -394,7 +395,7 @@ const CreateOrderTumblerLabelShip = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="fulfillment_priority">Fulfillment Priority</label>
+                            <label htmlFor="fulfillment_priority">Mức độ ưu tiên</label>
                             <select
                                 id="fulfillment_priority"
                                 name="fulfillment_priority"
@@ -414,7 +415,7 @@ const CreateOrderTumblerLabelShip = () => {
 
                         <div className="form-group full-width">
                             <label htmlFor="shipping_label">
-                                TikTok Shipping Label URL <span className="required">*</span>
+                                URL nhãn vận chuyển TikTok <span className="required">*</span>
                             </label>
                             <input
                                 type="url"
@@ -425,11 +426,11 @@ const CreateOrderTumblerLabelShip = () => {
                                 placeholder="https://open-fs.tiktokshops.us/label/12345.pdf"
                                 required
                             />
-                            <small>TikTok shipping label URL (lower shipping cost)</small>
+                            <small>URL nhãn vận chuyển TikTok (chi phí thấp hơn)</small>
                         </div>
 
                         <div className="form-group full-width">
-                            <label htmlFor="note">Order Notes</label>
+                            <label htmlFor="note">Ghi chú đơn hàng</label>
                             <textarea
                                 id="note"
                                 name="note"
@@ -444,7 +445,7 @@ const CreateOrderTumblerLabelShip = () => {
                     <div className="info-box">
                         <span className="info-icon"><CupSoda size={16} /></span>
                         <div>
-                            <strong>TUMBLER LABEL SHIP:</strong> Use TikTok shipping labels for Tumbler orders.
+                            <strong>TUMBLER DÙNG NHÃN:</strong> Use TikTok shipping labels for Tumbler orders.
                             Only image files (PNG/JPG) are supported - no PES/EMB files.
                         </div>
                     </div>

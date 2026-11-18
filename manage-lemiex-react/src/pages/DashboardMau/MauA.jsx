@@ -13,7 +13,7 @@ export const layDuLieu = () => {
       cauTrungBinh: 'Trung bình 45 đơn/ngày',
       capNhat: '19/08/2026 · 03:40',
       hetHang: '243', tongBienThe: '769', pctHetHang: '31,6%', sapHet: '725',
-      donChuaThu: '170', tienChuaThu: '$3.576,07', donMoi: '25',
+      donChuaThu: '170', tienChuaThu: '3.576,07 ₫', donMoi: '25',
       soTrongChuyen: '47', soXacNhan: '3', soCoVai: '15', soDangTheu: '2', soTamGiu: '2',
       tbNgay: '45', ngayDau: '06/08', ngayCuoi: '19/08',
       ghiChuNhip: 'Các ngày 09/08, 16/08 chỉ có 1 đơn — nghi lỗi đồng bộ',

@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
 import {
-  ArrowRight, BarChart3, CalendarDays, ChevronLeft, ChevronRight, CircleDollarSign,
-  ClipboardList, FileText, Home, Layers, LogOut, Moon, Package, Palette, QrCode, Search,
-  Settings, Store, Sun, Tag, Ticket, Truck, User, UserCircle, Video, Wallet, X
+  ArrowRight, BarChart3, ChevronLeft, ChevronRight, CircleDollarSign, FileText, Home,
+  Layers, LogOut, Moon, Package, Palette, QrCode, Search, Settings, Store, Sun, Tag,
+  Ticket, User, UserCircle, Wallet, X
 } from 'lucide-react';
 import authService from '../../services/authService';
 import { getUserAvatar } from '../../utils/imageHelper';
@@ -306,34 +306,6 @@ const MobileBottomNav = () => {
       path: '/stores'
     },
     {
-      key: 'staff-report',
-      label: 'Staff Report',
-      icon: <ClipboardList size={18} />,
-      path: '/staff-report'
-    },
-    {
-      key: 'attendances',
-      label: 'HR & Payroll',
-      icon: <CalendarDays size={18} />,
-      submenu: [
-        { label: 'Attendances', path: '/attendances' },
-        { label: 'Payroll Report', path: '/payroll' },
-        { label: 'Salary Tiers', path: '/payroll/tiers' }
-      ]
-    },
-    {
-      key: 'trackings',
-      label: 'Trackings',
-      icon: <Truck size={18} />,
-      path: '/trackings'
-    },
-    {
-      key: 'videos',
-      label: 'Videos',
-      icon: <Video size={18} />,
-      path: '/videos'
-    },
-    {
       key: 'tickets',
       label: 'Tickets',
       icon: <Ticket size={18} />,
@@ -537,8 +509,8 @@ const MobileBottomNav = () => {
             <CircleDollarSign size={18} />
             <span>
               {user?.profile?.wallet_balance
-                ? `$${parseFloat(user.profile.wallet_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                : '$0.00'}
+                ? `${parseFloat(user.profile.wallet_balance).toLocaleString('vi-VN')} ₫`
+                : '0 ₫'}
             </span>
           </div>
           <button className="mobile-profile-item" onClick={() => {
@@ -546,7 +518,7 @@ const MobileBottomNav = () => {
             setShowProfileMenu(false);
           }}>
             <UserCircle size={16} />
-            <span>Profile Details</span>
+            <span>Chi tiết hồ sơ</span>
           </button>
           <button
             className={`mobile-profile-item ${khoaCheDoToi ? 'bi-khoa' : ''}`}
@@ -559,7 +531,7 @@ const MobileBottomNav = () => {
           </button>
           <button className="mobile-profile-item" onClick={handleLogout}>
             <LogOut size={16} />
-            <span>Logout</span>
+            <span>Đăng xuất</span>
           </button>
         </div>
       )}
@@ -574,7 +546,7 @@ const MobileBottomNav = () => {
       >
         {/* Previous Arrow */}
         {totalPages > 1 && (
-          <button className="mobile-nav-arrow" onClick={handlePrevPage} aria-label="Previous"><ChevronLeft size={18} /></button>
+          <button className="mobile-nav-arrow" onClick={handlePrevPage} aria-label="Trước"><ChevronLeft size={18} /></button>
         )}
 
         {/* Menu Items */}
@@ -602,7 +574,7 @@ const MobileBottomNav = () => {
 
         {/* Next Arrow */}
         {totalPages > 1 && (
-          <button className="mobile-nav-arrow" onClick={handleNextPage} aria-label="Next"><ChevronRight size={18} /></button>
+          <button className="mobile-nav-arrow" onClick={handleNextPage} aria-label="Tiếp"><ChevronRight size={18} /></button>
         )}
       </div>
 
@@ -628,14 +600,14 @@ const MobileBottomNav = () => {
         <button
           className="mobile-quick-btn"
           onClick={() => setShowOrderInput(!showOrderInput)}
-          title="Enter Order ID"
+          title="Nhập mã đơn hàng"
         >
           <Search size={18} />
         </button>
         <button
           className="mobile-quick-btn"
           onClick={() => setShowQrScanner(true)}
-          title="Scan QR Code"
+          title="Quét mã QR"
         >
           <QrCode size={18} />
         </button>
@@ -648,7 +620,7 @@ const MobileBottomNav = () => {
             <input
               type="text"
               className="mobile-order-input"
-              placeholder="Enter Order ID..."
+              placeholder="Nhập mã đơn hàng..."
               value={orderIdValue}
               onChange={(e) => setOrderIdValue(e.target.value)}
               autoFocus
@@ -665,11 +637,11 @@ const MobileBottomNav = () => {
         <div className="mobile-qr-overlay">
           <div className="mobile-qr-modal">
             <div className="mobile-qr-header">
-              <h3>Scan Order QR Code</h3>
-              <button className="mobile-qr-close" onClick={handleCloseQrScanner} aria-label="Close"><X size={18} /></button>
+              <h3>Quét mã QR đơn hàng</h3>
+              <button className="mobile-qr-close" onClick={handleCloseQrScanner} aria-label="Đóng"><X size={18} /></button>
             </div>
             <div id="mobile-qr-reader" className="mobile-qr-reader"></div>
-            <p className="mobile-qr-hint">Point your camera at the QR code</p>
+            <p className="mobile-qr-hint">Đưa camera vào mã QR</p>
           </div>
         </div>,
         document.body

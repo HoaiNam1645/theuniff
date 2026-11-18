@@ -52,7 +52,7 @@ const GRID_STROKE = 'rgba(148, 163, 184, 0.25)';
 /* ==================== Helpers ==================== */
 
 const formatCurrency = (amount) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(amount || 0);
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
 
 const formatNumber = (num) => new Intl.NumberFormat('en-US').format(num || 0);
 
@@ -122,7 +122,7 @@ const MoneyTooltip = ({ active, payload, label }) => {
         ))}
       </div>
       <div className="db-tooltip-total">
-        <span>Total</span>
+        <span>Tổng</span>
         <strong>{formatCurrency(total)}</strong>
       </div>
     </div>
@@ -137,7 +137,7 @@ const OrderCountTooltip = ({ active, payload, label }) => {
       <div className="db-tooltip-row">
         <span className="db-tooltip-name">
           <span className="db-dot" style={{ backgroundColor: '#3b82f6' }} />
-          Orders
+          Đơn hàng
         </span>
         <strong>{formatNumber(payload[0]?.value || 0)}</strong>
       </div>
@@ -777,7 +777,7 @@ const Dashboard = () => {
                   <BarChart data={revenueChart}>
                     <CartesianGrid stroke={GRID_STROKE} strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="date" tickFormatter={formatShortDate} fontSize={12} tick={{ fill: AXIS_TICK }} tickLine={false} axisLine={false} />
-                    <YAxis fontSize={12} tick={{ fill: AXIS_TICK }} tickLine={false} axisLine={false} tickFormatter={(v) => `$${Math.round(Number(v) / 1000)}k`} />
+                    <YAxis fontSize={12} tick={{ fill: AXIS_TICK }} tickLine={false} axisLine={false} tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k ₫`} />
                     <Tooltip content={<MoneyTooltip />} />
                     {paymentStatuses.map((status, index) => (
                       <Bar key={status} dataKey={status} stackId="revenue" fill={PAYMENT_STATUS_COLORS[status] || PRODUCT_COLORS[index % PRODUCT_COLORS.length]} name={status.replace('_', ' ')} />
@@ -828,7 +828,7 @@ const Dashboard = () => {
                   <BarChart data={transactionChart}>
                     <CartesianGrid stroke={GRID_STROKE} strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="date" tickFormatter={formatShortDate} fontSize={12} tick={{ fill: AXIS_TICK }} tickLine={false} axisLine={false} />
-                    <YAxis fontSize={12} tick={{ fill: AXIS_TICK }} tickLine={false} axisLine={false} tickFormatter={(v) => `$${Math.round(Number(v) / 1000)}k`} />
+                    <YAxis fontSize={12} tick={{ fill: AXIS_TICK }} tickLine={false} axisLine={false} tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k ₫`} />
                     <Tooltip content={<MoneyTooltip />} />
                     {transactionTypes.map((type) => (
                       <Bar key={type} dataKey={type} stackId="transactions" fill={TRANSACTION_COLORS[type] || TRANSACTION_COLORS.other} name={type.charAt(0).toUpperCase() + type.slice(1)} />

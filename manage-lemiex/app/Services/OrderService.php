@@ -539,12 +539,13 @@ class OrderService
      */
     public function deductStockImmediatelyForConfiguredSeller(Order $order): array
     {
+        $deductForAllSellers = (bool) config('services.immediate_stock_deduction_all_sellers', false);
         $sellerIds = array_values(array_filter(array_map(
             'intval',
             explode(',', (string) config('services.immediate_stock_deduction_seller_ids', ''))
         )));
 
-        if (!in_array((int) $order->seller_id, $sellerIds, true)) {
+        if (!$deductForAllSellers && !in_array((int) $order->seller_id, $sellerIds, true)) {
             return ['applied' => false, 'success' => true];
         }
 

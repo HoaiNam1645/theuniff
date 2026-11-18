@@ -107,7 +107,7 @@ const ProductCategoryModal = ({ isOpen, onClose, onSelectCategory }) => {
                         <h2>{t('createOrder.createNewOrder', 'Create New Order')}</h2>
                         <p>{t('createOrder.selectCategory', 'Select product category to continue')}</p>
                     </div>
-                    <button className="modal-close-btn" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+                    <button className="modal-close-btn" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
                 </div>
 
                 <div className="product-category-modal-body">

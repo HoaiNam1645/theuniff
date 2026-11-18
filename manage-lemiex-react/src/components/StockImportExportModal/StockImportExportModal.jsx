@@ -153,7 +153,7 @@ const StockImportExportModal = ({ isOpen, onClose, onImportSuccess }) => {
       <div className="modal-content stock-import-export-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{t('stockImportExport.title', 'Stock Import/Export')}</h2>
-          <button className="modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="modal-tabs">

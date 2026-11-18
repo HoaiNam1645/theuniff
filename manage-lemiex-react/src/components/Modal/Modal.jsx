@@ -28,7 +28,7 @@ const Modal = ({ title, onClose, children, size = 'medium', overlayClassName = '
             >
                 <div className="modal-header">
                     <h3 className="modal-title">{title}</h3>
-                    <button className="modal-close-btn" onClick={onClose} aria-label="Close"><X size={20} /></button>
+                    <button className="modal-close-btn" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
                 </div>
                 <div className="modal-body">
                     {children}

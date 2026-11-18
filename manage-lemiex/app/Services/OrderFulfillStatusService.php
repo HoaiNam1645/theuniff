@@ -247,7 +247,7 @@ class OrderFulfillStatusService
         if ($to === OrderFulfillStatus::SHIPPED) {
             return [
                 'allowed' => true,
-                'special_handling' => ['auto_complete_stage_shipout', 'map_stock', 'calculate_process_time', 'create_timeline_complete']
+                'special_handling' => ['auto_complete_stage_shipout', 'calculate_process_time', 'create_timeline_complete']
             ];
         }
 
@@ -778,8 +778,7 @@ class OrderFulfillStatusService
     /**
      * Map stock for order (deduct real stock)
      * 
-     * ⚠️ IMPORTANT: This function is ONLY called when PRODUCING -> SHIPPED
-     * It's COMMENTED in all other transitions (NEW_ORDER -> PRODUCING, etc.)
+     * Stock is mapped when an order enters PRODUCING.
      * 
      * Returns true if successful, false if insufficient stock
      */
@@ -865,11 +864,11 @@ class OrderFulfillStatusService
 
     /**
      * Unmap stock for order (restore stock back to inventory)
-     * Called when Admin reverts from SHIPPED to another status
+     * Called when an order leaves the stock-consuming workflow.
      * 
      * Returns true if successful
      */
-    public function unmapStock(int $orderId): bool
+    public function unmapStock(int $orderId, string $reason = 'status reverted from shipped'): bool
     {
         $items = OrderItem::where('order_id', $orderId)->get();
 
@@ -910,7 +909,7 @@ class OrderFulfillStatusService
                 'action' => 'increase',
                 'before_quantity' => $beforeStock,
                 'after_quantity' => $variant->stock,
-                'reason' => "Unmapped from production #{$production->id} (status reverted from shipped)",
+                'reason' => "Unmapped from production #{$production->id} ({$reason})",
             ]);
 
             // Reset production status to pending
@@ -1219,11 +1218,10 @@ class OrderFulfillStatusService
                 }
             }
 
-            // Map stock when transitioning to SHIPPED
-            // - Always map stock except when coming from new_order (new_order should go through confirm/in_stock first)
-            // - If already in special_handling, it will be handled; otherwise, add it for non-new_order transitions
-            $shouldMapStock = $newStatus === OrderFulfillStatus::SHIPPED
-                && $currentStatus !== OrderFulfillStatus::NEW_ORDER;
+            // Deduct stock when production starts. mapStock is idempotent for
+            // sellers whose stock was already deducted immediately at creation.
+            $shouldMapStock = $newStatus === OrderFulfillStatus::PRODUCING
+                && $currentStatus !== OrderFulfillStatus::PRODUCING;
 
             if (in_array('map_stock', $specialHandling) || $shouldMapStock) {
                 $mapResult = $this->mapStock($order->id);
@@ -1231,16 +1229,32 @@ class OrderFulfillStatusService
                     DB::rollBack();
                     return [
                         'success' => false,
-                        'message' => 'Cannot ship - insufficient stock or production not ready',
+                        'message' => 'Cannot start production - insufficient stock or production not ready',
                         'code' => 400
                     ];
                 }
             }
 
-            // Unmap stock when transitioning FROM SHIPPED to any other status
-            // This allows Admin to revert shipped orders and restore stock
-            if ($currentStatus === OrderFulfillStatus::SHIPPED && $newStatus !== OrderFulfillStatus::SHIPPED) {
+            // Keep stock deducted for PRODUCING -> SHIPPED. Restore it only when
+            // leaving producing for another non-shipped state, or reverting a
+            // shipped order back into the workflow.
+            $leavesProducing = $currentStatus === OrderFulfillStatus::PRODUCING
+                && !in_array($newStatus, [OrderFulfillStatus::PRODUCING, OrderFulfillStatus::SHIPPED], true);
+            $revertsShipped = $currentStatus === OrderFulfillStatus::SHIPPED
+                && $newStatus !== OrderFulfillStatus::SHIPPED;
+
+            if ($leavesProducing || $revertsShipped) {
                 $this->unmapStock($order->id);
+            }
+
+            // Release immediately deducted stock when an order is cancelled before production.
+            if ($newStatus === OrderFulfillStatus::CANCELLED
+                && in_array($currentStatus, [
+                    OrderFulfillStatus::NEW_ORDER,
+                    OrderFulfillStatus::CONFIRM,
+                    OrderFulfillStatus::ON_HOLD,
+                ], true)) {
+                $this->unmapStock($order->id, 'order cancelled before production');
             }
 
             // Re-charge when transitioning FROM CLOSED to any other status

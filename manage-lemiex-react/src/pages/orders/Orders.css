@@ -1035,6 +1035,22 @@ only when exactly 1 order is selected */
   line-height: 1.35;
 }
 
+.orders-page .order-note-cell {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.orders-page .order-note-empty {
+  color: var(--color-text-tertiary);
+}
+
 .orders-page .order-id-top {
   display: flex;
   align-items: center;
@@ -1271,4 +1287,43 @@ only when exactly 1 order is selected */
 .orders-page .table-btn-pay:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+.retail-order-code,
+.retail-customer-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.retail-order-code span {
+  width: fit-content;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--primary-color, #a45d20) 32%, transparent);
+  color: var(--primary-color, #a45d20);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.retail-customer-cell span {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.retail-items-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.retail-items-cell > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #eee;
+}
+
+.retail-items-cell > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }

@@ -60,6 +60,7 @@ class ProductController extends Controller
                 'variants.*.width' => 'nullable|integer|min:0',
                 'variants.*.height' => 'nullable|integer|min:0',
                 'variants.*.supplier_price' => 'nullable|numeric|min:0',
+                'variants.*.url_mockup' => 'nullable|url|max:500',
 
                 'variants.*.prices' => 'nullable|array',
                 'variants.*.prices.*.tier_id' => 'required|integer|exists:tiers,tier_id',
@@ -335,6 +336,73 @@ class ProductController extends Controller
     }
 
     /**
+     * Add a variant to an existing product.
+     */
+    public function storeVariant(Request $request, $productId): JsonResponse
+    {
+        $product = Product::find($productId);
+
+        if (!$product) {
+            return response()->json([
+                'code' => HttpCode::NOT_FOUND,
+                'status' => false,
+                'message' => 'Không tìm thấy sản phẩm',
+            ], HttpCode::NOT_FOUND);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'variant_id' => 'required|string|max:255|unique:product_variants,variant_id',
+            'sku' => 'nullable|string|max:255',
+            'style' => 'nullable|string|max:255',
+            'color' => 'nullable|string|max:100',
+            'size' => 'nullable|string|max:50',
+            'stock' => 'nullable|integer|min:0',
+            'active' => 'nullable|boolean',
+            'weight' => 'nullable|integer|min:0',
+            'length' => 'nullable|integer|min:0',
+            'width' => 'nullable|integer|min:0',
+            'height' => 'nullable|integer|min:0',
+            'supplier_price' => 'nullable|numeric|min:0',
+            'url_mockup' => 'nullable|url|max:500',
+        ], [
+            'variant_id.required' => 'Vui lòng nhập mã biến thể.',
+            'variant_id.unique' => 'Mã biến thể này đã tồn tại. Vui lòng dùng mã khác.',
+            'stock.integer' => 'Tồn kho phải là số nguyên.',
+            'stock.min' => 'Tồn kho không được nhỏ hơn 0.',
+            'supplier_price.numeric' => 'Giá nhập phải là số.',
+            'supplier_price.min' => 'Giá nhập không được nhỏ hơn 0.',
+            'url_mockup.url' => 'Link ảnh mockup không hợp lệ.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => 'Dữ liệu không hợp lệ',
+                'errors' => $validator->errors(),
+            ], HttpCode::BAD_REQUEST);
+        }
+
+        try {
+            $variant = $this->productService->createVariant($product, $validator->validated());
+
+            return response()->json([
+                'code' => HttpCode::SUCCESS,
+                'status' => true,
+                'message' => 'Thêm biến thể thành công',
+                'data' => $variant->load('priceVariants'),
+            ], HttpCode::SUCCESS);
+        } catch (\Exception $e) {
+            return response()->json([
+                'code' => HttpCode::SERVER_ERROR,
+                'status' => false,
+                'message' => 'Không thể thêm biến thể',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], HttpCode::SERVER_ERROR);
+        }
+    }
+
+    /**
      * Update variant tier pricing
      */
     public function updateVariantPricing(Request $request, $variantId): JsonResponse
@@ -404,10 +472,17 @@ class ProductController extends Controller
         try {
             $query = Product::query();
 
-            // Filter by status
+            // Catalog selectors must not expose disabled products.
             if ($request->has('status')) {
                 $query->where('status', $request->status);
+            } else {
+                $query->where('status', true);
             }
+
+            // A product whose variants were all removed/disabled is no longer selectable.
+            $query->whereHas('variants', function ($variantQuery) {
+                $variantQuery->where('active', ProductConstants::DEFAULT_ACTIVE_STATUS);
+            });
 
             // Search by name
             if ($request->has('search')) {
@@ -417,7 +492,9 @@ class ProductController extends Controller
             // Default to embroidery for backward compatibility with existing customers
             // Use category param to override if needed
             $category = $request->input('category', 'embroidery');
-            ProductDecorationMethod::constrain($query, $category);
+            if ($category !== 'all') {
+                ProductDecorationMethod::constrain($query, $category);
+            }
             $this->applyRestrictedProductVisibility($query, 'products.id');
 
             $products = $query->orderBy('name')->get();
@@ -449,10 +526,17 @@ class ProductController extends Controller
             // Only print products
             $query->print();
 
-            // Filter by status
+            // Catalog selectors must not expose disabled products.
             if ($request->has('status')) {
                 $query->where('status', $request->status);
+            } else {
+                $query->where('status', true);
             }
+
+            // A product whose variants were all removed/disabled is no longer selectable.
+            $query->whereHas('variants', function ($variantQuery) {
+                $variantQuery->where('active', ProductConstants::DEFAULT_ACTIVE_STATUS);
+            });
 
             // Search by name
             if ($request->has('search')) {
@@ -824,6 +908,7 @@ class ProductController extends Controller
     public function getColors(Request $request): JsonResponse
     {
         try {
+            $category = $request->input('category', ProductCategoryType::EMBROIDERY);
             $query = ProductVariant::select('product_variants.color')
                 ->distinct()
                 ->join('products', 'products.id', '=', 'product_variants.product_id')
@@ -832,10 +917,10 @@ class ProductController extends Controller
                 // Kenh loc theo tham so `category`; mac dinh theu de API cu khong doi.
                 // Dung nhan san pham (product_decoration_methods) nen san pham
                 // mang ca hai nhan se hien o CA HAI kenh.
-                ->tap(fn ($q) => ProductDecorationMethod::constrain(
-                    $q,
-                    $request->input('category', ProductCategoryType::EMBROIDERY)
-                ));
+                ->when(
+                    $category !== 'all',
+                    fn ($q) => ProductDecorationMethod::constrain($q, $category)
+                );
 
             $this->applyRestrictedProductVisibility($query);
 
@@ -870,6 +955,7 @@ class ProductController extends Controller
     public function getSizes(Request $request): JsonResponse
     {
         try {
+            $category = $request->input('category', ProductCategoryType::EMBROIDERY);
             $query = ProductVariant::select('product_variants.size')
                 ->distinct()
                 ->join('products', 'products.id', '=', 'product_variants.product_id')
@@ -878,10 +964,10 @@ class ProductController extends Controller
                 // Kenh loc theo tham so `category`; mac dinh theu de API cu khong doi.
                 // Dung nhan san pham (product_decoration_methods) nen san pham
                 // mang ca hai nhan se hien o CA HAI kenh.
-                ->tap(fn ($q) => ProductDecorationMethod::constrain(
-                    $q,
-                    $request->input('category', ProductCategoryType::EMBROIDERY)
-                ));
+                ->when(
+                    $category !== 'all',
+                    fn ($q) => ProductDecorationMethod::constrain($q, $category)
+                );
 
             $this->applyRestrictedProductVisibility($query);
 

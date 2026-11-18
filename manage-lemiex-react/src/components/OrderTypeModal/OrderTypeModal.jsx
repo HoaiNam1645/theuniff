@@ -52,7 +52,7 @@ const OrderTypeModal = ({ isOpen, onClose, onSelectType, onBack }) => {
       features: [
         t('createOrder.hasDesignFiles', 'Has design files'),
         t('createOrder.tiktokLabelRequired', 'TikTok label required'),
-        t('createOrder.lowShipping', 'Low shipping ($0.50-$0.75)'),
+        t('createOrder.lowShipping', 'Low shipping (0.50-0.75 ₫)'),
         t('createOrder.pesConversion', 'PES conversion')
       ],
       available: true,
@@ -65,7 +65,7 @@ const OrderTypeModal = ({ isOpen, onClose, onSelectType, onBack }) => {
       features: [
         t('createOrder.hasDesignFiles', 'Has design files'),
         t('createOrder.shippingAddressRequired', 'Shipping address required'),
-        t('createOrder.higherShipping', 'Higher shipping ($4.50-$8.00)'),
+        t('createOrder.higherShipping', 'Higher shipping (4.50-8.00 ₫)'),
         t('createOrder.pesConversion', 'PES conversion')
       ],
       available: true,
@@ -123,7 +123,7 @@ const OrderTypeModal = ({ isOpen, onClose, onSelectType, onBack }) => {
             )}
             <h2>{t('createOrder.selectOrderType', 'Select Order Type')}</h2>
           </div>
-          <button className="order-type-modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="order-type-modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="order-type-modal-body">

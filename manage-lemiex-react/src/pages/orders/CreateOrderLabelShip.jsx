@@ -6,17 +6,19 @@ import { ArrowLeft, ClipboardList, AlertTriangle, Truck, Tag, Package, Palette, 
 import orderService from '../../services/orderService';
 import storeService from '../../services/storeService';
 import tierService from '../../services/tierService';
+import authService from '../../services/authService';
 import VariantPicker from '../../components/VariantPickerModal/VariantPicker';
 import FileUploadInput from '../../components/FileUploadInput/FileUploadInput';
 import ChonMau from '../../components/BangChonMau/ChonMau';
 import { ORDER_STATUSES, SHIPPING_METHODS, SHIPPING_SERVICES } from '../../constants/orderConstants';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrder.css';
 
 // Hang IN chi in duoc hai mat. Phai khop PRINT_POSITIONS ben backend
 // (CreateOrderSellerShopRequest / CreateOrderLabelShipRequest).
 const PRINT_POSITIONS = ['front', 'back'];
 
-// Cac mat mockup phu. Mat truoc luon hien va bat buoc, nen khong nam trong day.
+// Cac mat mockup phu. Mat truoc luon hien, nhung mockup la tuy chon.
 const MOCKUP_SIDES = [
   { key: 'mockup_back',         i18n: 'createOrderForm.mockupBackUrl',     mac: 'Mockup Back URL',     ph: 'https://example.com/mockup-back.png' },
   { key: 'mockup_sleeve_left',  i18n: 'createOrderForm.mockupSleeveLeft',  mac: 'Mockup Sleeve Left',  ph: 'https://example.com/sleeve-left.png' },
@@ -33,15 +35,19 @@ const CreateOrderLabelShip = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
+  const isAdmin = authService.getUser()?.role?.name === 'Admin';
   const [loading, setLoading] = useState(false);
   const [loadingStores, setLoadingStores] = useState(true);
   const [stores, setStores] = useState([]);
+  const [sellers, setSellers] = useState([]);
+  const [loadingSellers, setLoadingSellers] = useState(isAdmin);
   const [fulfillmentPriorities, setFulfillmentPriorities] = useState([]);
   const [embroideryTypes, setEmbroideryTypes] = useState([]);
   const [printSizes, setPrintSizes] = useState([]);
 
   const [formData, setFormData] = useState({
     ref_id: '',
+    seller_id: '',
     api_key: '',
     seller_ref: '',
     order_status: 'new_order',
@@ -87,10 +93,35 @@ const CreateOrderLabelShip = () => {
   // Load stores, fulfillment priorities and embroidery types on mount
   useEffect(() => {
     loadStores();
+    if (isAdmin) loadSellers();
     loadFulfillmentPriorities();
     loadEmbroideryTypes();
     loadPrintSizes();
   }, []);
+
+  const availableStores = isAdmin
+    ? stores.filter((store) => String(store.user_id) === String(formData.seller_id))
+    : stores;
+
+  useEffect(() => {
+    if (!isAdmin || !formData.seller_id) return;
+    if (availableStores.length === 1 && availableStores[0].api_key) {
+      setFormData((prev) => ({ ...prev, api_key: availableStores[0].api_key }));
+    }
+  }, [isAdmin, formData.seller_id, stores]);
+
+  const loadSellers = async () => {
+    try {
+      setLoadingSellers(true);
+      const response = await storeService.getUsers();
+      setSellers(Array.isArray(response.data) ? response.data : []);
+    } catch (error) {
+      console.error('Failed to load sellers:', error);
+      toast.error(t('createOrderForm.sellersLoadFailed', 'Failed to load sellers'));
+    } finally {
+      setLoadingSellers(false);
+    }
+  };
 
   const loadPrintSizes = async () => {
     try {
@@ -155,7 +186,7 @@ const CreateOrderLabelShip = () => {
       if (Array.isArray(storesList) && storesList.length > 0) {
         setStores(storesList);
 
-        if (storesList.length === 1 && storesList[0].api_key) {
+        if (!isAdmin && storesList.length === 1 && storesList[0].api_key) {
           setFormData((prev) => ({
             ...prev,
             api_key: storesList[0].api_key,
@@ -167,6 +198,14 @@ const CreateOrderLabelShip = () => {
     } finally {
       setLoadingStores(false);
     }
+  };
+
+  const handleSellerChange = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      seller_id: e.target.value,
+      api_key: '',
+    }));
   };
 
   const handleItemChange = (index, field, value) => {
@@ -333,7 +372,9 @@ const CreateOrderLabelShip = () => {
         line_items,
       };
 
-      const response = await orderService.createOrder(orderData);
+      const response = isAdmin
+        ? await orderService.createAdminOrder(orderData)
+        : await orderService.createOrder(orderData);
 
       if (response.status) {
         toast.success(`Order created successfully! Order ID: ${response.data.order_id}`);
@@ -373,6 +414,34 @@ const CreateOrderLabelShip = () => {
           </div>
 
           <div className="form-grid">
+            {isAdmin && (
+              <div className="form-group col-3">
+                <label htmlFor="seller_id">
+                  {t('createOrderForm.assignedSeller', 'Assigned Seller')} <span className="required">*</span>
+                </label>
+                <select
+                  id="seller_id"
+                  name="seller_id"
+                  value={formData.seller_id}
+                  onChange={handleSellerChange}
+                  disabled={loadingSellers}
+                  required
+                >
+                  <option value="">
+                    {loadingSellers
+                      ? t('createOrderForm.loadingSellers', 'Loading sellers...')
+                      : t('createOrderForm.selectSeller', 'Select a seller...')}
+                  </option>
+                  {sellers.map((seller) => (
+                    <option key={seller.id} value={seller.id}>
+                      {seller.username || seller.email} ({seller.email})
+                    </option>
+                  ))}
+                </select>
+                <small>{t('createOrderForm.sellerRequired', 'Select the seller who will own and pay for this order')}</small>
+              </div>
+            )}
+
             <div className="form-group col-3">
               <label htmlFor="ref_id">
                 {t('createOrderForm.orderRefId', 'Order Reference ID')} <span className="required">*</span>
@@ -398,24 +467,25 @@ const CreateOrderLabelShip = () => {
                   <span className="spinner-small"></span>
                   {t('createOrderForm.loadingStores', 'Loading stores...')}
                 </div>
-              ) : stores.length > 0 ? (
+              ) : (isAdmin || availableStores.length > 0) ? (
                 <>
                   <select
                     id="api_key"
                     name="api_key"
                     value={formData.api_key}
                     onChange={handleInputChange}
+                    disabled={isAdmin && (!formData.seller_id || availableStores.length === 0)}
                     required
                   >
                     <option value="">{t('createOrderForm.selectStore', 'Select a store...')}</option>
-                    {stores.map((store) => (
+                    {availableStores.map((store) => (
                       <option key={store.id} value={store.api_key || ''}>
                         {store.name} {store.api_key ? `(${store.api_key.substring(0, 20)}...)` : t('createOrderForm.noApiKey', '(No API Key)')}
                       </option>
                     ))}
                   </select>
                   <small>
-                    {stores.length} {t('createOrderForm.storesAvailable', 'store(s) available')}
+                    {availableStores.length} {t('createOrderForm.storesAvailable', 'store(s) available')}
                   </small>
                 </>
               ) : (
@@ -461,7 +531,7 @@ const CreateOrderLabelShip = () => {
               >
                 {ORDER_STATUSES.map((status) => (
                   <option key={status.value} value={status.value}>
-                    {status.label}
+                    {getOrderStatusLabel(status.value, t)}
                   </option>
                 ))}
               </select>
@@ -531,7 +601,7 @@ const CreateOrderLabelShip = () => {
                 placeholder="https://open-fs.tiktokshops.us/label/12345.pdf"
                 required
               />
-              <small>{t('createOrderForm.tiktokLabelHint', 'TikTok shipping label URL (lower shipping cost: $0.50-$0.75)')}</small>
+              <small>{t('createOrderForm.tiktokLabelHint', 'TikTok shipping label URL (lower shipping cost: 0.50-0.75 ₫)')}</small>
             </div>
 
             <div className="form-group col-12">
@@ -550,7 +620,7 @@ const CreateOrderLabelShip = () => {
           <div className="info-box">
             <span className="info-icon"><Tag size={16} /></span>
             <div>
-              <strong>{t('createOrderForm.labelShipTitle', 'LABEL SHIP')}:</strong> {t('createOrderForm.labelShipDesc', 'Use TikTok shipping labels for lower costs ($0.50-$0.75). No address needed - label contains all shipping info.')}
+              <strong>{t('createOrderForm.labelShipTitle', 'LABEL SHIP')}:</strong> {t('createOrderForm.labelShipDesc', 'Use TikTok shipping labels for lower costs (0.50-0.75 ₫). No address needed - label contains all shipping info.')}
             </div>
           </div>
         </div>
@@ -619,7 +689,7 @@ const CreateOrderLabelShip = () => {
                 <div className="form-group col-4">
                   <label className="label-with-action">
                     <span>
-                      {t('createOrderForm.mockupFrontUrl', 'Mockup Front URL')} <span className="required">*</span>
+                      {t('createOrderForm.mockupFrontUrl', 'Mockup Front URL')}
                     </span>
                     {matDangHien(item).length < MOCKUP_SIDES.length && (
                       <button
@@ -638,7 +708,6 @@ const CreateOrderLabelShip = () => {
                     onChange={(url) => handleItemChange(itemIndex, 'mockup', url)}
                     type="mockup"
                     placeholder="https://example.com/mockup-front.png"
-                    required
                     hint={t('createOrderForm.mockupHint', 'Upload image or paste URL')}
                     showPreview={false}
                     compact
@@ -689,7 +758,7 @@ const CreateOrderLabelShip = () => {
               <div className="design-block">
                 <div className="design-block-header">
                   <h4>
-                    <Palette size={16} /> {t('createOrderForm.designFiles', 'Design Files')} <span className="required">*</span>
+                    <Palette size={16} /> {t('createOrderForm.designFiles', 'Design Files')}
                   </h4>
                   <button
                     type="button"
@@ -730,11 +799,10 @@ const CreateOrderLabelShip = () => {
 
                     <div className="form-grid">
                       <div className="form-group col-4">
-                        <label>{t('createOrderForm.position', 'Position')} <span className="required">*</span></label>
+                        <label>{t('createOrderForm.position', 'Position')}</label>
                         <select
                           value={file.key}
                           onChange={(e) => handlePrintFileChange(itemIndex, fileIndex, 'key', e.target.value)}
-                          required
                         >
                           {/* In chi in duoc mat truoc/sau; theu them tay ao va co.
                               Danh sach phai khop voi PRINT_POSITIONS o backend. */}
@@ -757,7 +825,7 @@ const CreateOrderLabelShip = () => {
                       {item.method === 'print' && (
                         <div className="form-group col-8">
                           <label>
-                            {t('createOrderForm.designFileUrl', 'File thiết kế')} <span className="required">*</span>
+                            {t('createOrderForm.designFileUrl', 'File thiết kế')}
                           </label>
                           <FileUploadInput
                             value={file.url}

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DollarSign, Info } from 'lucide-react';
+import { formatCurrency } from '../../utils/currency';
 import './OrderPricingInfo.css';
 
 /**
@@ -59,7 +60,7 @@ const OrderPricingInfo = ({ orderStatus, shippingMethod, lineItems, tier = 'gold
       <div className="pricing-breakdown">
         <div className="pricing-row">
           <span className="pricing-label">{t('orderPricing.baseCostPerItem', 'Base Cost per Item')}:</span>
-          <span className="pricing-value">${pricingInfo.baseCost.toFixed(2)}</span>
+          <span className="pricing-value">{formatCurrency(pricingInfo.baseCost)}</span>
         </div>
 
         <div className="pricing-row">
@@ -69,19 +70,19 @@ const OrderPricingInfo = ({ orderStatus, shippingMethod, lineItems, tier = 'gold
 
         <div className="pricing-row highlight">
           <span className="pricing-label">{t('orderPricing.printCost', 'Print Cost')}:</span>
-          <span className="pricing-value">${pricingInfo.printCost.toFixed(2)}</span>
+          <span className="pricing-value">{formatCurrency(pricingInfo.printCost)}</span>
         </div>
 
         <div className="pricing-row">
           <span className="pricing-label">{t('orderPricing.shippingCost', 'Shipping Cost (TikTok)')}:</span>
-          <span className="pricing-value">${pricingInfo.shippingCost.toFixed(2)}</span>
+          <span className="pricing-value">{formatCurrency(pricingInfo.shippingCost)}</span>
         </div>
 
         <div className="pricing-divider"></div>
 
         <div className="pricing-row total">
           <span className="pricing-label">{t('orderPricing.estimatedTotal', 'Estimated Total')}:</span>
-          <span className="pricing-value">${pricingInfo.totalCost.toFixed(2)}</span>
+          <span className="pricing-value">{formatCurrency(pricingInfo.totalCost)}</span>
         </div>
       </div>
 

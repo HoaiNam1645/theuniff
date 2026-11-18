@@ -752,7 +752,7 @@ const StaffReport = () => {
                             {t('staffReport.summary.title', 'Staff Performance Leaderboard')}
                             {totalProcessed > 0 && (
                                 <span className="total-badge">
-                                    Total: <strong>{totalProcessed}</strong> items
+                                    Tổng: <strong>{totalProcessed}</strong> items
                                 </span>
                             )}
                         </h2>

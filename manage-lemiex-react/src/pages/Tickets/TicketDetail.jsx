@@ -368,7 +368,7 @@ const TicketDetail = () => {
                   </span>
                 </div>
               </div>
-              <button onClick={removeFile} className="file-preview-remove" aria-label="Close"><X size={18} /></button>
+              <button onClick={removeFile} className="file-preview-remove" aria-label="Đóng"><X size={18} /></button>
             </div>
           )}
 
@@ -379,7 +379,7 @@ const TicketDetail = () => {
               onClick={() => fileInputRef.current?.click()}
               className="btn-attach"
               disabled={sending}
-              title="Attach file"
+              title="Đính kèm tệp"
             >
               <Paperclip size={18} />
             </button>

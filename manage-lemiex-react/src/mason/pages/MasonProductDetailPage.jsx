@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import MasonSeo from '../components/MasonSeo';
 import { findMasonProduct } from '../data/catalog';
+import { formatCurrency as money } from '../../utils/currency';
 import { useMasonCart } from '../context/MasonCartContext';
 
-const money = (value) => `$${value.toFixed(2)}`;
 const cleanText = (text = '') =>
   text
     .replace(/[♥💕💝🌈]/g, ' ')

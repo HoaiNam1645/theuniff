@@ -27,7 +27,12 @@
     "vsPrevious": "so với kỳ trước",
     "thisPeriod": "kỳ này",
     "allTime": "Toàn bộ thời gian",
-    "processing": "Đang xử lý..."
+    "processing": "Đang xử lý...",
+    "required": "bắt buộc",
+    "reset": "Đặt lại",
+    "select": "Chọn",
+    "saving": "Đang lưu...",
+    "refresh": "Làm mới"
   },
   "login": {
     "title": "Chào mừng trở lại",
@@ -195,10 +200,10 @@
     "loadFailed": "Không tải được số liệu",
     "ranges": {
       "1": "Hôm nay",
-      "yesterday": "Hôm qua",
       "7": "7 ngày",
       "30": "30 ngày",
       "90": "90 ngày",
+      "yesterday": "Hôm qua",
       "custom": "Chọn ngày"
     },
     "views": {
@@ -415,10 +420,34 @@
     "xepChuyenTheu": "Xếp chuyến thêu",
     "dashboard": "Bảng điều khiển",
     "orders": "Đơn hàng",
+    "designs": "Thiết kế",
     "products": "Sản phẩm",
+    "productVariants": "Biến thể sản phẩm",
     "stock": "Kho hàng",
+    "stockManagement": "Quản lý kho",
+    "stockDashboard": "Tổng quan kho",
+    "manageStock": "Quản lý tồn kho",
+    "shortageReport": "Báo cáo thiếu hàng",
+    "shortageByVariant": "Thiếu hàng theo biến thể",
+    "auditLogs": "Nhật ký kho",
+    "stores": "Cửa hàng",
+    "staffReport": "Báo cáo nhân viên",
+    "hrPayroll": "Nhân sự & tiền lương",
+    "attendances": "Chấm công",
+    "payrollReport": "Báo cáo lương",
+    "trackings": "Theo dõi vận chuyển",
+    "videos": "Video",
+    "tickets": "Yêu cầu hỗ trợ",
+    "wallets": "Ví tiền",
     "transactions": "Giao dịch",
+    "pendingFund": "Yêu cầu nạp tiền",
+    "systems": "Hệ thống",
     "users": "Người dùng",
+    "roles": "Vai trò",
+    "permissions": "Quyền hạn",
+    "tiers": "Bậc giá",
+    "sellerPanels": "Bảng người bán",
+    "embroideryProgress": "Tiến độ thêu",
     "payroll": "Bảng lương",
     "salaryTiers": "Mức lương",
     "settings": "Cài đặt",
@@ -426,7 +455,23 @@
     "language": "Ngôn ngữ",
     "lightMode": "Chế độ sáng",
     "darkMode": "Chế độ tối",
-    "darkModeLocked": "Chế độ tối đang tạm khoá"
+    "darkModeLocked": "Chế độ tối đang tạm khoá",
+    "balance": "Số dư",
+    "addFund": "Nạp tiền",
+    "expandSidebar": "Mở rộng thanh bên",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "loading": "Đang tải...",
+    "adminUser": "Quản trị viên",
+    "profileDetails": "Chi tiết hồ sơ",
+    "orderCode": "Mã đơn hàng",
+    "orderCodeHint": "Nhập mã đơn và nhấn Enter để mở trong tab mới",
+    "openTracking": "Mở trang theo dõi",
+    "scanQr": "Quét mã QR",
+    "cameraUnavailable": "Không thể truy cập hoặc không tìm thấy camera",
+    "invalidQrCode": "Định dạng mã QR không hợp lệ",
+    "switchToEnglish": "Chuyển sang tiếng Anh",
+    "switchToVietnamese": "Chuyển sang tiếng Việt",
+    "close": "Đóng"
   },
   "createOrder": {
     "createNewOrder": "Tạo đơn hàng mới",
@@ -451,12 +496,12 @@
     "labelShipDesc": "Đơn hàng có file thiết kế và nhãn vận chuyển TikTok. Chi phí ship thấp hơn.",
     "hasDesignFiles": "Có file thiết kế",
     "tiktokLabelRequired": "Cần nhãn TikTok",
-    "lowShipping": "Ship thấp ($0.50-$0.75)",
+    "lowShipping": "Ship thấp (0,50-0,75 ₫)",
     "lowShippingSimple": "Ship thấp",
     "pesConversion": "Chuyển đổi PES",
     "sellerShip": "Người bán ship",
     "sellerShipDesc": "Đơn hàng có file thiết kế và địa chỉ giao hàng. Chi phí ship cao hơn nhưng không cần nhãn.",
-    "higherShipping": "Ship cao hơn ($4.50-$8.00)",
+    "higherShipping": "Ship cao hơn (4,50-8,00 ₫)",
     "tumblerLabelShip": "Ly giữ nhiệt - Nhãn ship",
     "tumblerLabelShipDesc": "Đơn ly giữ nhiệt với nhãn vận chuyển TikTok. Chi phí ship thấp hơn.",
     "imageDesignOnly": "Chỉ thiết kế hình ảnh",
@@ -479,7 +524,12 @@
     "noOrders": "Không tìm thấy đơn hàng",
     "createOrder": "Tạo đơn hàng",
     "refresh": "Làm mới",
-    "export": "Xuất file",
+    "export": {
+      "title": "Xuất các đơn phù hợp",
+      "button": "Xuất",
+      "success": "Đã bắt đầu xuất đơn hàng",
+      "failed": "Xuất đơn hàng thất bại"
+    },
     "tabs": {
       "print": "In",
       "embroidery": "Thêu",
@@ -515,7 +565,11 @@
       "paymentStatus": "Trạng thái thanh toán",
       "clearAll": "Xóa tất cả",
       "apply": "Áp dụng",
-      "tryAdjusting": "Thử điều chỉnh bộ lọc của bạn"
+      "tryAdjusting": "Thử điều chỉnh bộ lọc của bạn",
+      "shippingInfo": "Thông tin vận chuyển",
+      "missingShippingInfo": "Thiếu thông tin (nhãn/mã vận đơn/chuyển đổi)",
+      "embroideryType": "Kiểu thêu",
+      "allEmbTypes": "Tất cả kiểu"
     },
     "table": {
       "select": "Chọn",
@@ -535,8 +589,12 @@
       "updatedAt": "Cập nhật",
       "actions": "Thao tác",
       "ticket": "Ticket",
+      "note": "Ghi chú",
       "fulfillmentPriority": "Ưu tiên",
-      "embroideryType": "Loại thêu"
+      "embroideryType": "Loại thêu",
+      "sellerDate": "Người bán",
+      "attributes": "Thuộc tính",
+      "cost": "Chi phí"
     },
     "actions": {
       "viewDetails": "Xem chi tiết",
@@ -632,7 +690,9 @@
       "orderNotFound": "Không tìm thấy đơn hàng",
       "videos": "Video",
       "printSize": "Khổ",
-      "itemNote": "Ghi chú"
+      "itemNote": "Ghi chú",
+      "customerName": "Tên khách hàng",
+      "phone": "Số điện thoại"
     },
     "confirmDuplicate": "Nhân đôi đơn này thành 1 đơn mới (New Order, chưa thanh toán)?",
     "duplicateSuccess": "Đã nhân đôi đơn",
@@ -648,6 +708,32 @@
       "copied": "Đã chép {{count}} mã đơn vào clipboard",
       "empty": "Không có mã đơn nào",
       "failed": "Không lấy được mã đơn"
+    },
+    "confirmPay": "Thanh toán đơn hàng này ngay?",
+    "payNowSuccess": "Đã thanh toán đơn hàng",
+    "payNowFailed": "Chưa thể thanh toán đơn hàng",
+    "importCsv": "Nhập CSV",
+    "storeRequired": {
+      "title": "Cần có cửa hàng",
+      "message": "Bạn cần tạo cửa hàng trước khi tạo đơn hàng.",
+      "createStore": "Đi tới Cửa hàng"
+    },
+    "import": {
+      "title": "Nhập đơn hàng từ CSV",
+      "downloadTemplate": "Tải tệp mẫu",
+      "chooseFile": "Chọn tệp CSV…",
+      "processing": "Đang xử lý...",
+      "completed": "Hoàn tất",
+      "summary": "Đã tạo",
+      "failedWord": "thất bại",
+      "importing": "Đang nhập...",
+      "upload": "Tải lên và tạo đơn",
+      "templateFailed": "Không thể tải tệp mẫu",
+      "noFile": "Vui lòng chọn tệp CSV",
+      "empty": "Không tìm thấy đơn hàng trong tệp",
+      "requestFailed": "Yêu cầu thất bại",
+      "summaryToast": "Đã nhập {{created}} đơn, {{failed}} đơn thất bại",
+      "failed": "Nhập dữ liệu thất bại"
     }
   },
   "pagination": {
@@ -659,7 +745,8 @@
     "next": "Tiếp",
     "previous": "Trước",
     "firstPage": "Trang đầu",
-    "lastPage": "Trang cuối"
+    "lastPage": "Trang cuối",
+    "pages": "Trang"
   },
   "ticket": {
     "alreadyExists": "Ticket đã tồn tại",
@@ -682,6 +769,46 @@
     "orderIdMissing": "Thiếu mã đơn hàng. Vui lòng thử lại.",
     "createFailed": "Không thể tạo ticket. Vui lòng thử lại.",
     "creating": "Đang tạo..."
+  },
+  "retailSale": {
+    "button": "Bán Lẻ",
+    "title": "Bán Lẻ",
+    "subtitle": "Chọn sản phẩm, nhập giá bán và xuất hóa đơn PDF",
+    "customer": "Khách hàng",
+    "optional": "Không bắt buộc",
+    "customerName": "Tên khách hàng",
+    "customerPhone": "Số điện thoại",
+    "walkInCustomer": "Để trống sẽ hiển thị Khách lẻ",
+    "walkInCustomerLabel": "Khách lẻ",
+    "products": "Sản phẩm bán lẻ",
+    "addProduct": "Thêm sản phẩm",
+    "pickFirstProduct": "Chọn sản phẩm đầu tiên",
+    "pickHint": "Chọn sản phẩm, màu, size và số lượng",
+    "noProduct": "Chưa có sản phẩm nào đang hoạt động",
+    "quantity": "Số lượng",
+    "decreaseQuantity": "Giảm số lượng",
+    "increaseQuantity": "Tăng số lượng",
+    "unitPrice": "Đơn giá",
+    "lineTotal": "Thành tiền",
+    "grandTotal": "Tổng thanh toán",
+    "totalFormula": "Tổng = số lượng × đơn giá của từng sản phẩm",
+    "createInvoice": "Tạo hóa đơn PDF",
+    "creating": "Đang tạo hóa đơn...",
+    "created": "Đã tạo hóa đơn bán lẻ",
+    "createFailed": "Không thể tạo hóa đơn",
+    "itemRequired": "Vui lòng thêm ít nhất một sản phẩm",
+    "priceRequired": "Vui lòng nhập đơn giá cho tất cả sản phẩm",
+    "invoiceReady": "Hóa đơn đã sẵn sàng",
+    "openPdf": "Mở PDF để in",
+    "copyLink": "Sao chép link",
+    "linkCopied": "Đã sao chép link PDF",
+    "confirmPayment": "Xác nhận thanh toán",
+    "confirmingPayment": "Đang xác nhận...",
+    "confirmPaymentPrompt": "Xác nhận khách đã thanh toán? Kho sẽ được trừ ngay.",
+    "paymentConfirmed": "Đã xác nhận thanh toán, trừ kho và tạo giao dịch",
+    "paymentFailed": "Không thể xác nhận thanh toán",
+    "paid": "Đã thanh toán",
+    "newReceipt": "Tạo phiếu mới"
   },
   "buyLabel": {
     "selectAtLeast": "Vui lòng chọn ít nhất một đơn hàng",
@@ -711,7 +838,9 @@
     "printSize": "Khổ",
     "printSizeNone": "— Khổ —",
     "itemNote": "Ghi chú item",
-    "itemNotePh": "Ghi chú riêng cho item này..."
+    "itemNotePh": "Ghi chú riêng cho item này...",
+    "fulfillmentPriority": "Mức độ ưu tiên",
+    "trackingId": "Mã vận đơn"
   },
   "orderItems": {
     "noItems": "Không tìm thấy sản phẩm trong đơn hàng này",
@@ -734,6 +863,11 @@
     "orderRefId": "Mã tham chiếu đơn hàng",
     "orderRefIdPlaceholder": "VD: ORDER-12345",
     "orderRefIdHint": "Mã định danh duy nhất cho đơn hàng này",
+    "assignedSeller": "Gán cho Seller",
+    "loadingSellers": "Đang tải Seller...",
+    "selectSeller": "Chọn Seller...",
+    "sellerRequired": "Chọn Seller sở hữu và thanh toán đơn hàng này",
+    "sellersLoadFailed": "Không thể tải danh sách Seller",
     "storeApiKey": "Cửa hàng / API Key",
     "loadingStores": "Đang tải cửa hàng...",
     "selectStore": "Chọn cửa hàng...",
@@ -749,7 +883,7 @@
     "shippingService": "Dịch vụ vận chuyển",
     "fulfillmentPriority": "Ưu tiên xử lý",
     "tiktokLabelUrl": "URL nhãn vận chuyển TikTok",
-    "tiktokLabelHint": "URL nhãn TikTok (chi phí ship thấp: $0.50-$0.75)",
+    "tiktokLabelHint": "URL nhãn TikTok (chi phí ship thấp: 0,50-0,75 ₫)",
     "orderNotes": "Ghi chú đơn hàng",
     "itemNote": "Ghi chú sản phẩm",
     "itemNotePlaceholder": "Ghi chú riêng cho sản phẩm này (xưởng và màn chi tiết đơn sẽ thấy)...",
@@ -757,7 +891,7 @@
     "embroideryColorNone": "— Chọn màu —",
     "orderNotesPlaceholder": "Thêm hướng dẫn đặc biệt hoặc ghi chú...",
     "labelShipTitle": "NHÃN SHIP",
-    "labelShipDesc": "Sử dụng nhãn TikTok để có chi phí thấp ($0.50-$0.75). Không cần địa chỉ - nhãn chứa tất cả thông tin.",
+    "labelShipDesc": "Sử dụng nhãn TikTok để có chi phí thấp (0,50-0,75 ₫). Không cần địa chỉ - nhãn chứa tất cả thông tin.",
     "sellerShipTitle": "NGƯỜI BÁN SHIP",
     "sellerShipDesc": "Chúng tôi xử lý vận chuyển. Cung cấp địa chỉ đầy đủ và chúng tôi sẽ mua nhãn.",
     "shippingAddress": "Địa chỉ giao hàng",
@@ -807,7 +941,17 @@
     "embFileUrl": "Link file EMB",
     "pesFileUrl": "Link file PES",
     "addMockupSide": "Thêm mặt mockup",
-    "removeMockupSide": "Bỏ mặt này"
+    "removeMockupSide": "Bỏ mặt này",
+    "methodPrint": "In",
+    "methodEmbroidery": "Thêu",
+    "method": "Hình thức",
+    "methodHint": "Danh sách sản phẩm bên dưới được lọc theo lựa chọn này",
+    "mockupHint": "Tải ảnh lên hoặc dán URL",
+    "isNoDesignHint": "Tính phí không thiết kế cho mặt này",
+    "isNoDesign": "Không thiết kế",
+    "designFileUrl": "Tệp thiết kế",
+    "printSize": "Kích thước in",
+    "printSizeNone": "— Không chọn —"
   },
   "productVariants": {
     "title": "Biến thể sản phẩm",
@@ -897,7 +1041,11 @@
     "countSubtitle": "{{count}} sản phẩm",
     "mockupPlaceholder": "https://…/anh.jpg",
     "mockupEmpty": "Chưa có ảnh",
-    "mockupInherited": "Đang dùng ảnh chung của sản phẩm"
+    "mockupInherited": "Đang dùng ảnh chung của sản phẩm",
+    "decorationMethods": "Hình thức",
+    "dualTitle": "Sản phẩm hỗ trợ cả in và thêu, xuất hiện ở cả hai tab và dùng chung tồn kho",
+    "dual": "In & Thêu",
+    "sharedStockNote": "Sản phẩm hỗ trợ cả in và thêu sẽ xuất hiện ở cả hai tab; tồn kho là một số dùng chung, không cộng hai lần."
   },
   "updateStock": {
     "title": "Cập nhật tồn kho",
@@ -946,7 +1094,9 @@
     "creating": "Đang tạo...",
     "createProduct": "Tạo sản phẩm",
     "createdSuccessfully": "Tạo sản phẩm thành công",
-    "failedToCreate": "Tạo sản phẩm thất bại"
+    "failedToCreate": "Tạo sản phẩm thất bại",
+    "decorationMethods": "Hình thức sản xuất",
+    "decorationMethodsHint": "Chọn cả hai nếu sản phẩm hỗ trợ cả in và thêu; tồn kho vẫn được dùng chung."
   },
   "editProduct": {
     "title": "Sửa sản phẩm",
@@ -970,7 +1120,9 @@
     "mockupUrlPlaceholder": "https://example.com/mockup.jpg",
     "status": "Trạng thái",
     "active": "Hoạt động",
-    "inactive": "Không hoạt động"
+    "inactive": "Không hoạt động",
+    "decorationMethods": "Hình thức sản xuất",
+    "decorationMethodsHint": "Chọn cả hai nếu sản phẩm hỗ trợ cả in và thêu; tồn kho vẫn được dùng chung."
   },
   "manageStock": {
     "title": "Quản lý tồn kho",
@@ -1101,7 +1253,15 @@
     "unknownReason": "Lý do không rõ",
     "noItems": "Không có sản phẩm",
     "unknownReasonDesc": "Đơn hàng đang chờ vì lý do không xác định. Có thể đang bị giữ thủ công hoặc chờ xử lý logic khác.",
-    "noItemsDesc": "Đơn hàng này không có sản phẩm nào. Vui lòng kiểm tra chi tiết đơn hàng."
+    "noItemsDesc": "Đơn hàng này không có sản phẩm nào. Vui lòng kiểm tra chi tiết đơn hàng.",
+    "items": "Sản phẩm",
+    "action": "Thao tác",
+    "viewByVariant": "Xem theo biến thể",
+    "totalPendingOrders": "Tổng đơn đang chờ",
+    "ordersWithShortage": "Đơn thiếu hàng",
+    "sortBy": "Sắp xếp theo",
+    "noPendingOrders": "Không có đơn đang chờ",
+    "noPendingOrdersDesc": "Tất cả đơn đã được xử lý hoặc có đủ tồn kho."
   },
   "stockAuditLogs": {
     "title": "Nhật ký kiểm kê kho",
@@ -1142,7 +1302,8 @@
     "unsavedChanges": "Thay đổi chưa lưu",
     "unsavedConfirm": "Bạn có thay đổi chưa lưu. Bạn có chắc muốn đóng?",
     "saveChanges": "Lưu thay đổi",
-    "saving": "Đang lưu..."
+    "saving": "Đang lưu...",
+    "methodHint": "Giá thêu và giá in được tách riêng. Điền cả hai tab rồi bấm Lưu một lần."
   },
   "importProduct": {
     "title": "Nhập sản phẩm từ CSV",
@@ -1181,7 +1342,13 @@
     "importSuccess": "Nhập sản phẩm thành công!",
     "importFailed": "Nhập sản phẩm thất bại",
     "decorationMethods": "Hình thức sản phẩm làm được: embroidery, print, hoặc cả hai — ngăn bằng dấu phẩy",
-    "priceMethod": "Kênh của bộ giá trên dòng đó. Sản phẩm hai nhãn thì làm HAI dòng cùng variant_id: một dòng embroidery, một dòng print"
+    "priceMethod": "Kênh của bộ giá trên dòng đó. Sản phẩm hai nhãn thì làm HAI dòng cùng variant_id: một dòng embroidery, một dòng print",
+    "currentDataDownloaded": "Đã tải dữ liệu sản phẩm hiện tại",
+    "currentDataDownloadFailed": "Không thể tải dữ liệu sản phẩm hiện tại",
+    "importQueued": "Đã đưa vào hàng đợi! Sản phẩm đang được xử lý nền.",
+    "downloadCurrentData": "Tải dữ liệu hiện tại",
+    "reimportHint": "Bạn có thể tải dữ liệu hiện tại, chỉnh sửa giá rồi nhập lại cùng tệp để cập nhật các biến thể.",
+    "importQueuedDesc": "Tệp của bạn ({{count}} dòng) đang được xử lý nền. Sản phẩm sẽ sớm được cập nhật."
   },
   "stockHistory": {
     "title": "Lịch sử tồn kho",
@@ -1585,13 +1752,15 @@
       "all": "Xuất tất cả",
       "payments": "Xuất thanh toán",
       "deposits": "Xuất nạp tiền",
-      "refunds": "Xuất hoàn tiền"
+      "refunds": "Xuất hoàn tiền",
+      "retailSales": "Xuất bán lẻ"
     },
     "tabs": {
       "all": "Tất cả giao dịch",
       "payments": "Thanh toán (Ghi nợ)",
       "deposits": "Nạp tiền (Ghi có)",
-      "refunds": "Hoàn tiền"
+      "refunds": "Hoàn tiền",
+      "retailSales": "Giao dịch bán lẻ"
     },
     "filters": {
       "allSellers": "Tất cả người bán",
@@ -1609,7 +1778,12 @@
       "balance": "Số dư",
       "note": "Ghi chú",
       "status": "Trạng thái",
-      "date": "Ngày"
+      "date": "Ngày",
+      "store": "Cửa hàng",
+      "panelAmount": "Số tiền nhóm",
+      "margin": "Biên lợi nhuận",
+      "customer": "Bán cho",
+      "invoice": "Hóa đơn PDF"
     },
     "summary": {
       "total": "Tổng cộng",
@@ -1715,7 +1889,17 @@
       "yes": "Có",
       "no": "Không",
       "selectRole": "-- Chọn vai trò --",
-      "selectStatus": "-- Chọn trạng thái --"
+      "selectStatus": "-- Chọn trạng thái --",
+      "confirmPassword": "Xác nhận mật khẩu",
+      "newPassword": "Mật khẩu mới",
+      "leaveBlank": "Để trống nếu muốn giữ mật khẩu hiện tại",
+      "confirmNewPassword": "Xác nhận mật khẩu mới",
+      "optional": "(không bắt buộc)",
+      "cancel": "Hủy",
+      "submit": "Tạo người dùng",
+      "update": "Cập nhật người dùng",
+      "loadingRoles": "Đang tải vai trò...",
+      "noRoles": "Không có vai trò nào"
     },
     "addFundModal": {
       "title": "Nạp tiền cho người dùng",
@@ -1724,7 +1908,16 @@
       "amount": "Số tiền",
       "transactionType": "Loại giao dịch",
       "deposit": "Nạp tiền (+)",
-      "withdraw": "Rút tiền (-)"
+      "withdraw": "Rút tiền (-)",
+      "loadingSellers": "Đang tải người bán...",
+      "currentBalance": "Số dư hiện tại",
+      "type": "Loại giao dịch",
+      "enterAmount": "Nhập số tiền",
+      "note": "Ghi chú",
+      "notePlaceholder": "Ví dụ: Nạp tiền hàng tháng",
+      "newBalance": "Số dư mới",
+      "processing": "Đang xử lý...",
+      "confirm": "Nạp tiền"
     },
     "messages": {
       "deleteConfirm": "Bạn có chắc chắn muốn xóa người dùng này?",
@@ -1736,9 +1929,15 @@
       "loadFailed": "Tải thông tin người dùng thất bại",
       "selectSellerRequired": "Vui lòng chọn người bán",
       "invalidAmount": "Vui lòng nhập số tiền hợp lệ",
-      "fundSuccess": "Đã {{action}} thành công ${{amount}} {{direction}} ví của {{user}}!\nSố dư mới: ${{balance}}",
+      "fundSuccess": "Đã {{action}} thành công {{amount}} ₫ {{direction}} ví của {{user}}!\nSố dư mới: {{balance}} ₫",
       "fundFailed": "Nạp tiền thất bại",
       "error": "Đã xảy ra lỗi"
+    },
+    "tiers": {
+      "silver": "Bạc",
+      "gold": "Vàng",
+      "platinum": "Bạch kim",
+      "diamond": "Kim cương"
     }
   },
   "tiers": {
@@ -1761,7 +1960,9 @@
         "selectPlaceholder": "-- Chọn một hạng --",
         "tierFormat": "Hạng {{id}} - {{name}}",
         "submit": "Tạo hạng",
-        "submitting": "Đang tạo..."
+        "submitting": "Đang tạo...",
+        "nameLabel": "Tên hạng",
+        "namePlaceholder": "Nhập tên hạng"
       },
       "edit": {
         "title": "Chỉnh sửa hạng",
@@ -1775,7 +1976,7 @@
         "editTitle": "Sửa phí mũi may",
         "minStitch": "Mũi tối thiểu",
         "maxStitch": "Mũi tối đa",
-        "amount": "Số tiền ($)",
+        "amount": "Số tiền (₫)",
         "submit": "Thêm",
         "update": "Cập nhật",
         "submitting": "Đang lưu..."
@@ -1784,7 +1985,7 @@
         "addTitle": "Thêm phí hoàn tiền",
         "editTitle": "Sửa phí hoàn tiền",
         "stitchCount": "Số mũi",
-        "refundAmount": "Số tiền hoàn ($)",
+        "refundAmount": "Số tiền hoàn (₫)",
         "submit": "Thêm",
         "update": "Cập nhật",
         "submitting": "Đang lưu..."
@@ -1801,7 +2002,10 @@
         "noColorMatch": "Không có màu nào khớp",
         "minStitch": "Mũi tối thiểu",
         "maxStitch": "Mũi tối đa",
-        "amount": "Số tiền ($)"
+        "amount": "Số tiền (₫)",
+        "submitting": "Đang lưu...",
+        "update": "Cập nhật",
+        "submit": "Thêm"
       },
       "priorityFee": {
         "addTitle": "Thêm phí ưu tiên",
@@ -1810,7 +2014,7 @@
         "selectPlaceholder": "-- Chọn ưu tiên --",
         "displayName": "Tên hiển thị",
         "description": "Mô tả",
-        "price": "Giá ($)",
+        "price": "Giá (₫)",
         "normal": "Normal - Xử lý tiêu chuẩn",
         "priority": "Priority - Xử lý ưu tiên",
         "displayNormal": "Normal",
@@ -1822,13 +2026,29 @@
         "extraFeeMessage": "Bạn có chắc muốn xóa phí này ({{min}} - {{max}} mũi)?",
         "refundFeeMessage": "Bạn có chắc muốn xóa phí hoàn tiền này ({{stitch}} mũi)?",
         "embroideryFeeMessage": "Bạn có chắc muốn xóa phí thêu này ({{type}}: {{min}} - {{max}} mũi)?",
-        "priorityFeeMessage": "Bạn có chắc muốn xóa phí ưu tiên này (<1>{{name}}</1> - ${{price}})?",
+        "priorityFeeMessage": "Bạn có chắc muốn xóa phí ưu tiên này (<1>{{name}}</1> - {{price}} ₫)?",
         "submit": "Xóa",
-        "submitting": "Đang xóa..."
+        "submitting": "Đang xóa...",
+        "printSizeMessage": "Bạn có chắc muốn xóa kích thước in này?"
       },
       "common": {
         "cancel": "Hủy",
         "e_g": "vd."
+      },
+      "printSize": {
+        "editTitle": "Sửa kích thước in",
+        "addTitle": "Thêm kích thước in",
+        "product": "Sản phẩm",
+        "allProducts": "Tất cả sản phẩm",
+        "productHint": "Để “Tất cả sản phẩm” nếu muốn áp dụng cho mọi sản phẩm",
+        "size": "Kích thước in",
+        "sizeHint": "Nhãn kích thước in, ví dụ “7x7 in” hoặc “8.66 × 2.56 in”",
+        "sizeVariant": "Kích thước biến thể",
+        "allSizes": "Tất cả kích thước",
+        "sizeVariantHint": "Để “Tất cả kích thước” nếu muốn áp dụng cho mọi cỡ áo",
+        "amount": "Số tiền (₫)",
+        "renameTitle": "Đổi tên kích thước in",
+        "renameHint": "Đổi tên kích thước in này cho mọi sản phẩm và kích thước biến thể trong hạng"
       }
     },
     "card": {
@@ -1837,7 +2057,8 @@
         "extra": "Mũi may",
         "refund": "Hoàn tiền",
         "embroidery": "Thêu",
-        "priority": "Ưu tiên"
+        "priority": "Ưu tiên",
+        "noDesign": "Không thiết kế"
       },
       "actions": {
         "edit": "Sửa hạng",
@@ -1862,7 +2083,18 @@
         "priorityFees": {
           "title": "Phí ưu tiên xử lý",
           "add": "+ Thêm phí ưu tiên",
-          "empty": "Chưa định cấu hình phí ưu tiên. Hãy thêm Normal ($0) và phí Priority."
+          "empty": "Chưa định cấu hình phí ưu tiên. Hãy thêm Normal (0 ₫) và phí Priority."
+        },
+        "noDesignFee": {
+          "title": "Phí không thiết kế",
+          "amount": "Số tiền (₫) — theo từng mặt không thiết kế × số lượng",
+          "save": "Lưu",
+          "hint": "Tính cho mỗi tệp in được đánh dấu không thiết kế, nhân với số lượng sản phẩm. Đặt 0 để tắt."
+        },
+        "printSizes": {
+          "title": "Kích thước in",
+          "add": "+ Thêm kích thước in",
+          "empty": "Chưa cấu hình kích thước in"
         }
       },
       "table": {
@@ -1879,7 +2111,13 @@
         "price": "Giá",
         "actions": "Hành động",
         "edit": "Sửa",
-        "delete": "Xóa"
+        "delete": "Xóa",
+        "allProducts": "Tất cả sản phẩm",
+        "product": "Sản phẩm",
+        "size": "Kích thước in",
+        "sizeVariant": "Kích thước biến thể",
+        "renameKho": "Đổi tên kích thước in này",
+        "allSizes": "Tất cả"
       }
     },
     "messages": {
@@ -1892,9 +2130,32 @@
       "loadFailed": "Tải thông tin người dùng thất bại",
       "selectSellerRequired": "Vui lòng chọn người bán",
       "invalidAmount": "Vui lòng nhập số tiền hợp lệ",
-      "fundSuccess": "Đã {{action}} thành công ${{amount}} {{direction}} ví của {{user}}!\nSố dư mới: ${{balance}}",
+      "fundSuccess": "Đã {{action}} thành công {{amount}} ₫ {{direction}} ví của {{user}}!\nSố dư mới: {{balance}} ₫",
       "fundFailed": "Nạp tiền thất bại",
-      "error": "Đã xảy ra lỗi"
+      "error": "Đã xảy ra lỗi",
+      "loadingFailed": "Không thể tải các hạng",
+      "enterDetails": "Vui lòng nhập tên hạng",
+      "createFailed": "Không thể tạo hạng",
+      "updateFailed": "Không thể cập nhật hạng",
+      "fillFields": "Vui lòng điền đầy đủ thông tin",
+      "extraFeeSuccess": "Đã {{action}} phụ phí",
+      "updated": "cập nhật",
+      "added": "thêm",
+      "extraFeeFailed": "Không thể lưu phụ phí",
+      "refundFeeSuccess": "Đã {{action}} phí hoàn",
+      "refundFeeFailed": "Không thể lưu phí hoàn",
+      "embroideryFeeSuccess": "Đã {{action}} phí thêu",
+      "embroideryFeeFailed": "Không thể lưu phí thêu",
+      "printSizeSuccess": "Đã {{action}} kích thước in",
+      "printSizeFailed": "Không thể lưu kích thước in",
+      "printSizeMerged": "Đã gộp kích thước in",
+      "printSizeRenamed": "Đã đổi tên kích thước in",
+      "priorityFeeSuccess": "Đã {{action}} phí ưu tiên",
+      "priorityFeeFailed": "Không thể lưu phí ưu tiên",
+      "noDesignFeeSuccess": "Đã lưu phí không thiết kế",
+      "noDesignFeeFailed": "Không thể lưu phí không thiết kế",
+      "priorityUpdateSuccess": "Cập nhật mức ưu tiên hoàn thành thành công",
+      "priorityUpdateFailed": "Không thể cập nhật mức ưu tiên"
     },
     "embroideryTypes": {
       "standard": "Tiêu chuẩn",
@@ -1906,7 +2167,170 @@
       "silver": "Bạc",
       "gold": "Vàng",
       "platinum": "Bạch kim",
-      "diamond": "Kim cương"
+      "diamond": "Kim cương",
+      "title": "Các hạng giá",
+      "subtitle": {
+        "configured": "Đã cấu hình {{count}} hạng",
+        "default": "Quản lý hạng giá và các loại phí"
+      },
+      "addNew": "Thêm hạng mới",
+      "loading": "Đang tải các hạng...",
+      "empty": {
+        "title": "Chưa cấu hình hạng giá",
+        "message": "Tạo hạng giá đầu tiên để bắt đầu",
+        "createButton": "Tạo hạng"
+      },
+      "modals": {
+        "create": {
+          "title": "Tạo hạng mới",
+          "selectInfo": "Chọn hạng",
+          "selectPlaceholder": "-- Chọn một hạng --",
+          "tierFormat": "Hạng {{id}} - {{name}}",
+          "submit": "Tạo hạng",
+          "submitting": "Đang tạo..."
+        },
+        "edit": {
+          "title": "Sửa hạng",
+          "nameLabel": "Tên hạng",
+          "namePlaceholder": "Nhập tên hạng",
+          "submit": "Lưu thay đổi",
+          "submitting": "Đang lưu..."
+        },
+        "extraFee": {
+          "addTitle": "Thêm phụ phí",
+          "editTitle": "Sửa phụ phí",
+          "minStitch": "Số mũi tối thiểu",
+          "maxStitch": "Số mũi tối đa",
+          "amount": "Số tiền (₫)",
+          "submit": "Thêm",
+          "update": "Cập nhật",
+          "submitting": "Đang lưu..."
+        },
+        "refundFee": {
+          "addTitle": "Thêm phí hoàn",
+          "editTitle": "Sửa phí hoàn",
+          "stitchCount": "Số mũi thêu",
+          "refundAmount": "Số tiền hoàn (₫)",
+          "submit": "Thêm",
+          "update": "Cập nhật",
+          "submitting": "Đang lưu..."
+        },
+        "embroideryFee": {
+          "addTitle": "Thêm phí thêu",
+          "editTitle": "Sửa phí thêu",
+          "type": "Kiểu thêu",
+          "typeHint": "Nhập tên kiểu, ví dụ metallic-gold",
+          "minStitch": "Số mũi tối thiểu",
+          "maxStitch": "Số mũi tối đa",
+          "amount": "Số tiền (₫)"
+        },
+        "priorityFee": {
+          "addTitle": "Thêm phí ưu tiên",
+          "editTitle": "Sửa phí ưu tiên",
+          "priorityName": "Tên mức ưu tiên",
+          "selectPlaceholder": "-- Chọn mức ưu tiên --",
+          "displayName": "Tên hiển thị",
+          "description": "Mô tả",
+          "price": "Giá (₫)",
+          "normal": "Bình thường - xử lý tiêu chuẩn",
+          "priority": "Ưu tiên - xử lý nhanh",
+          "displayNormal": "Bình thường",
+          "displayPriority": "Ưu tiên"
+        },
+        "delete": {
+          "title": "Xác nhận xóa",
+          "tierMessage": "Bạn có chắc muốn xóa <1>{{name}}</1>? Tất cả phí liên quan cũng sẽ bị xóa.",
+          "extraFeeMessage": "Bạn có chắc muốn xóa phụ phí này ({{min}} - {{max}} mũi)?",
+          "refundFeeMessage": "Bạn có chắc muốn xóa phí hoàn này ({{stitch}} mũi)?",
+          "embroideryFeeMessage": "Bạn có chắc muốn xóa phí thêu này ({{type}}: {{min}} - {{max}} mũi)?",
+          "priorityFeeMessage": "Bạn có chắc muốn xóa phí ưu tiên này (<1>{{name}}</1> - {{price}} ₫)?",
+          "submit": "Xóa",
+          "submitting": "Đang xóa..."
+        },
+        "common": {
+          "cancel": "Hủy",
+          "e_g": "ví dụ"
+        }
+      },
+      "card": {
+        "tierBadge": "Hạng {{id}}",
+        "stats": {
+          "extra": "Phụ phí",
+          "refund": "Hoàn tiền",
+          "embroidery": "Thêu",
+          "priority": "Ưu tiên"
+        },
+        "actions": {
+          "edit": "Sửa hạng",
+          "delete": "Xóa hạng"
+        },
+        "sections": {
+          "stitchFees": {
+            "title": "Phí theo số mũi",
+            "add": "+ Thêm phụ phí",
+            "empty": "Chưa cấu hình phụ phí"
+          },
+          "refundFees": {
+            "title": "Phí hoàn",
+            "add": "+ Thêm phí hoàn",
+            "empty": "Chưa cấu hình phí hoàn"
+          },
+          "embroideryFees": {
+            "title": "Phí thêu",
+            "add": "+ Thêm phí thêu",
+            "empty": "Chưa cấu hình phí thêu"
+          },
+          "priorityFees": {
+            "title": "Phí ưu tiên hoàn thành",
+            "add": "+ Thêm phí ưu tiên",
+            "empty": "Chưa cấu hình phí ưu tiên. Hãy thêm mức Bình thường (0 ₫) và Ưu tiên."
+          }
+        },
+        "table": {
+          "minStitch": "Mũi tối thiểu",
+          "maxStitch": "Mũi tối đa",
+          "stitchCount": "Số mũi",
+          "amount": "Số tiền",
+          "refundAmount": "Số tiền hoàn",
+          "type": "Loại",
+          "priorityName": "Tên mức ưu tiên",
+          "displayName": "Tên hiển thị",
+          "description": "Mô tả",
+          "price": "Giá",
+          "actions": "Thao tác",
+          "edit": "Sửa",
+          "delete": "Xóa"
+        }
+      },
+      "messages": {
+        "selectTier": "Vui lòng chọn hạng",
+        "createSuccess": "Tạo hạng thành công",
+        "createFailed": "Không thể tạo hạng",
+        "enterDetails": "Vui lòng nhập tên hạng",
+        "updateSuccess": "Cập nhật hạng thành công",
+        "updateFailed": "Không thể cập nhật hạng",
+        "fillFields": "Vui lòng điền đầy đủ thông tin",
+        "extraFeeSuccess": "Đã {{action}} phụ phí",
+        "extraFeeFailed": "Không thể lưu phụ phí",
+        "refundFeeSuccess": "Đã {{action}} phí hoàn",
+        "refundFeeFailed": "Không thể lưu phí hoàn",
+        "embroideryFeeSuccess": "Đã {{action}} phí thêu",
+        "embroideryFeeFailed": "Không thể lưu phí thêu",
+        "priorityFeeSuccess": "Đã {{action}} phí ưu tiên",
+        "priorityFeeFailed": "Không thể lưu phí ưu tiên",
+        "deleteSuccess": "Xóa thành công",
+        "deleteFailed": "Xóa thất bại",
+        "priorityUpdateSuccess": "Cập nhật mức ưu tiên hoàn thành thành công",
+        "priorityUpdateFailed": "Không thể cập nhật mức ưu tiên",
+        "added": "thêm",
+        "updated": "cập nhật"
+      },
+      "embroideryTypes": {
+        "standard": "Tiêu chuẩn",
+        "metallic": "Chỉ kim tuyến",
+        "glow": "Phát sáng",
+        "puff": "Thêu nổi"
+      }
     },
     "form": {
       "accountInfo": "Thông tin tài khoản",
@@ -1970,7 +2394,7 @@
     "transactionType": "Loại giao dịch",
     "deposit": "Nạp tiền (+)",
     "withdraw": "Rút tiền (-)",
-    "amount": "Số tiền ($)",
+    "amount": "Số tiền (₫)",
     "transactionId": "Mã giao dịch",
     "generateId": "Tạo mã giao dịch mới",
     "note": "Ghi chú",
@@ -2027,6 +2451,23 @@
     "cancelFailed": "Hủy đơn hàng thất bại",
     "changeSuccess": "Đổi trạng thái thành công",
     "changeFailed": "Đổi trạng thái thất bại"
+  },
+  "orderStatus": {
+    "new_order": "Đơn mới",
+    "producing": "Đang sản xuất",
+    "qc_pass": "Đã kiểm tra chất lượng",
+    "packed": "Đã đóng gói",
+    "confirm": "Đã xác nhận",
+    "pending_stock": "Chờ hàng",
+    "in_stock": "Có hàng",
+    "on_hold": "Tạm giữ",
+    "awaiting_shipped": "Chờ giao hàng",
+    "shipped": "Đã giao hàng",
+    "return_to_support": "Chuyển về hỗ trợ",
+    "cancelled": "Đã hủy",
+    "cancelled_refund_shipping": "Đã hủy (hoàn phí vận chuyển)",
+    "closed": "Đã đóng",
+    "test_order": "Đơn thử nghiệm"
   },
   "stock": {
     "summary": {
@@ -2143,14 +2584,14 @@
       "selected": "đã chọn",
       "selectTier": "Chọn mức lương",
       "or": "HOẶC",
-      "customRate": "Mức lương tùy chỉnh ($/giờ)",
+      "customRate": "Mức lương tùy chỉnh (₫/giờ)",
       "effectiveFrom": "Có hiệu lực từ",
       "setting": "Đang thiết lập...",
       "setRateBtn": "Đặt mức lương"
     },
     "editRateModal": {
       "title": "Sửa mức lương",
-      "hourlyRate": "Lương theo giờ ($/giờ)",
+      "hourlyRate": "Lương theo giờ (₫/giờ)",
       "detachNote": "Lưu ý: Thay đổi giá trị này sẽ tách người dùng khỏi Tier.",
       "note": "Ghi chú",
       "reasonPlaceholder": "Lý do thay đổi...",
@@ -2168,7 +2609,7 @@
       "title": "Thêm thưởng/phạt",
       "type": "Loại",
       "typePlaceholder": "Thưởng, Phạt, KPI...",
-      "amount": "Số tiền ($)",
+      "amount": "Số tiền (₫)",
       "action": "Hành động",
       "addReward": "+ Thêm (Thưởng)",
       "deductPenalty": "− Trừ (Phạt)",
@@ -2238,14 +2679,23 @@
     "guide": {
       "title": "Hướng dẫn sử dụng",
       "step1_title": "1. Mức lương mẫu (Cấu hình trước)",
-      "step1_desc": "Vào menu 'Mức lương' để tạo các mức lương chuẩn (VD: Bậc 1: $10/h, Bậc 2: $15/h). Việc này giúp gán lương cho nhiều nhân viên nhanh hơn.",
+      "step1_desc": "Vào menu 'Mức lương' để tạo các mức lương chuẩn (VD: Bậc 1: 10 ₫/h, Bậc 2: 15 ₫/h). Việc này giúp gán lương cho nhiều nhân viên nhanh hơn.",
       "step2_title": "2. Đặt mức lương",
       "step2_desc": "Dùng nút 'Đặt mức lương' để gán lương cho nhân viên. Bạn có thể chọn nhiều nhân viên cùng lúc và gán cho họ một Mức lương mẫu hoặc Mức lương riêng.",
       "step3_title": "3. Thưởng & Phạt",
       "step3_desc": "Dùng nút 'Thưởng/Phạt' để thêm tiền thưởng (Loại: Thêm) hoặc trừ tiền phạt (Loại: Trừ). Hệ thống sẽ tạo một bản ghi điều chỉnh.",
       "step4_title": "4. Báo cáo lương",
       "step4_desc": "Bảng hiển thị tổng giờ làm việc (tự động lấy từ chấm công) và tính Lương thực nhận = (Giờ làm × Mức lương) + Điều chỉnh."
-    }
+    },
+    "grossSalary": "Lương gộp",
+    "netSalary": "Lương thực nhận",
+    "clickToEdit": "Nhấp để chỉnh sửa",
+    "companyTax": "Thuế công ty",
+    "totalSalaryCol": "Tổng",
+    "periodMonth": "Tháng",
+    "periodRange": "Khoảng ngày",
+    "netTotal": "Tổng lương thực nhận",
+    "companyTaxTotal": "Tổng thuế công ty"
   },
   "trackOrder": {
     "title": "Theo dõi đơn hàng",
@@ -2296,7 +2746,8 @@
       "staff": "Nhân viên",
       "qc": "KCS",
       "pack": "Đóng gói",
-      "ship": "Vận chuyển"
+      "ship": "Vận chuyển",
+      "noImage": "Chưa có ảnh"
     },
     "pes": {
       "stitches": "MŨI KHÂU",
@@ -2333,7 +2784,8 @@
       "save": "Lưu ghi chú",
       "saveSuccess": "Đã lưu ghi chú",
       "saveFailed": "Lưu ghi chú thất bại"
-    }
+    },
+    "failedLoad": "Không thể tải thông tin đơn hàng"
   },
   "variantPicker": {
     "title": "Chọn sản phẩm",
@@ -2380,5 +2832,112 @@
     "scopeHold": "Tạm giữ",
     "scopeStock": "Kho: có hàng + chờ hàng",
     "pesLink": "Mở file PES"
+  },
+  "upload": {
+    "uploading": "Đang tải lên...",
+    "selectFile": "Chọn tệp để tải lên",
+    "upload": "Tải lên"
+  },
+  "designs": {
+    "viewFile": "Xem tệp",
+    "replace": "Thay thế",
+    "upload": "Tải lên",
+    "loadFailed": "Không thể tải danh sách thiết kế",
+    "uploaded": "Đã tải lên",
+    "uploadFailed": "Tải lên thất bại",
+    "confirmDelete": "Xóa tệp thiết kế này?",
+    "removed": "Đã xóa",
+    "removeFailed": "Xóa thất bại",
+    "cols": {
+      "order": "Đơn hàng",
+      "item": "Sản phẩm",
+      "mockup": "Ảnh mẫu"
+    },
+    "title": "Thiết kế",
+    "subtitle": "Tải tệp thiết kế theo từng sản phẩm trong đơn (4 mặt)",
+    "searchOrderId": "Mã đơn hàng",
+    "searchRefId": "Mã tham chiếu",
+    "empty": "Không tìm thấy sản phẩm"
+  },
+  "sellerPanels": {
+    "messages": {
+      "loadFailed": "Không thể tải danh sách nhóm",
+      "missingTier": "Vui lòng chọn hạng giá cho nhóm",
+      "updated": "Đã cập nhật nhóm",
+      "created": "Đã tạo nhóm",
+      "saveFailed": "Không thể lưu nhóm",
+      "deleted": "Đã xóa nhóm",
+      "deleteFailed": "Không thể xóa nhóm"
+    },
+    "confirmDelete": "Xóa nhóm này? Các đơn hiện có vẫn giữ mức giá nhóm đã lưu.",
+    "title": "Nhóm người bán",
+    "subtitle": "Gom người bán theo một hạng giá chung và chỉ định trưởng nhóm đối tác",
+    "add": "Thêm nhóm",
+    "empty": "Chưa có nhóm nào",
+    "cols": {
+      "name": "Nhóm",
+      "tier": "Hạng",
+      "leader": "Trưởng nhóm",
+      "members": "Thành viên",
+      "active": "Hoạt động",
+      "actions": "Thao tác",
+      "note": "Ghi chú"
+    },
+    "sellersWord": "người bán",
+    "on": "Bật",
+    "off": "Tắt",
+    "modal": {
+      "editTitle": "Sửa nhóm",
+      "createTitle": "Thêm nhóm"
+    },
+    "namePlaceholder": "Ví dụ: Nhóm LK 601",
+    "selectTier": "-- chọn hạng --",
+    "noLeader": "-- không có --",
+    "leaderHint": "Trưởng nhóm được tự động thêm làm thành viên và có thể xem toàn bộ nhóm.",
+    "noSellers": "Không có người bán",
+    "activeLabel": "Hoạt động"
+  },
+  "shortageByVariant": {
+    "failedToLoad": "Không thể tải báo cáo thiếu hàng",
+    "variantId": "Mã biến thể",
+    "style": "Kiểu dáng",
+    "color": "Màu",
+    "size": "Kích thước",
+    "stock": "Tồn kho",
+    "demand": "Nhu cầu",
+    "shortage": "Thiếu hụt",
+    "orders": "Đơn hàng",
+    "ordersTable": {
+      "orderId": "Mã đơn",
+      "refId": "Mã tham chiếu",
+      "seller": "Người bán",
+      "quantity": "Số lượng",
+      "shortage": "Thiếu hụt",
+      "daysPending": "Số ngày",
+      "action": "Thao tác",
+      "title": "Đơn hàng bị ảnh hưởng",
+      "noOrders": "Không có đơn hàng bị ảnh hưởng"
+    },
+    "title": "Thiếu hàng theo biến thể",
+    "subtitleWithCount": "Có {{count}} biến thể đang thiếu hàng",
+    "subtitleAllGood": "Không có biến thể thiếu hàng",
+    "viewByOrder": "Xem theo đơn hàng",
+    "totalVariants": "Biến thể thiếu hàng",
+    "totalShortage": "Tổng số lượng thiếu",
+    "ordersAffected": "Đơn bị ảnh hưởng",
+    "searchVariant": "Tìm biến thể",
+    "variantIdPlaceholder": "Mã biến thể...",
+    "stylePlaceholder": "Kiểu dáng...",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "sortBy": "Sắp xếp theo",
+    "clearFilters": "Xóa bộ lọc",
+    "loading": "Đang tải các biến thể thiếu hàng...",
+    "noShortage": "Không tìm thấy biến thể thiếu hàng",
+    "noShortageDesc": "Tất cả biến thể đều có đủ tồn kho."
+  },
+  "welcome": {
+    "title": "Chào mừng trở lại!",
+    "subtitle": "Chọn một chức năng từ menu để bắt đầu."
   }
 }

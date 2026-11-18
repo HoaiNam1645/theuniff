@@ -70,9 +70,9 @@ const StockDashboard = () => {
   };
 
   const formatCurrency = (value) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
       maximumFractionDigits: 0
     }).format(value);
   };
@@ -88,33 +88,33 @@ const StockDashboard = () => {
   return (
     <div className="page-container stock-dashboard">
       <div className="stock-dashboard-header">
-        <h1>Stock Overview</h1>
-        <p style={{ color: '#6b7280' }}>Real-time inventory monitoring and analytics</p>
+        <h1>Tổng quan tồn kho</h1>
+        <p style={{ color: '#6b7280' }}>Theo dõi và phân tích tồn kho theo thời gian thực</p>
       </div>
 
       {/* KPI Cards */}
       <div className="kpi-grid">
         <div className="kpi-card">
           <div className="kpi-content">
-            <span className="kpi-label">Total Items</span>
+            <span className="kpi-label">Tổng sản phẩm</span>
             <span className="kpi-value">{summary.total_items.toLocaleString()}</span>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-content">
-            <span className="kpi-label">Total Value</span>
+            <span className="kpi-label">Tổng giá trị</span>
             <span className="kpi-value">{formatCurrency(summary.total_value)}</span>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-content">
-            <span className="kpi-label">Low Stock</span>
+            <span className="kpi-label">Sắp hết hàng</span>
             <span className="kpi-value warning">{summary.low_stock_count}</span>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-content">
-            <span className="kpi-label">Out of Stock</span>
+            <span className="kpi-label">Hết hàng</span>
             <span className="kpi-value danger">{summary.out_of_stock_count}</span>
           </div>
         </div>
@@ -125,7 +125,7 @@ const StockDashboard = () => {
         {/* Stock History Chart */}
         <div className="chart-card">
           <div className="chart-header">
-            <h3>Stock Level Trends</h3>
+            <h3>Xu hướng tồn kho</h3>
           </div>
           <div style={{ width: '100%', height: '350px' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -162,7 +162,7 @@ const StockDashboard = () => {
         {/* Category Distribution Chart - Donut */}
         <div className="chart-card">
           <div className="chart-header">
-            <h3>Inventory by Style</h3>
+            <h3>Tồn kho theo kiểu dáng</h3>
           </div>
           <div style={{ width: '100%', height: '350px', position: 'relative' }}>
             <ResponsiveContainer width="100%" height="100%">
@@ -209,7 +209,7 @@ const StockDashboard = () => {
               textAlign: 'center',
               pointerEvents: 'none'
             }}>
-              <span style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>Total</span>
+              <span style={{ display: 'block', fontSize: '12px', color: '#9ca3af', fontWeight: 500 }}>Tổng</span>
               <span style={{ fontSize: '24px', fontWeight: 700, color: '#1f2937' }}>{summary.total_items.toLocaleString()}</span>
             </div>
           </div>
@@ -219,17 +219,17 @@ const StockDashboard = () => {
       {/* Recent Activity Section */}
       <div className="activity-card">
         <div className="chart-header">
-          <h3>Recent Moving Activities</h3>
+          <h3>Hoạt động kho gần đây</h3>
         </div>
         <table className="activity-table">
           <thead>
             <tr>
-              <th>Time</th>
-              <th>User</th>
-              <th>Action</th>
-              <th>Product Variant</th>
-              <th>Quantity Change</th>
-              <th>New Stock</th>
+              <th>Thời gian</th>
+              <th>Người dùng</th>
+              <th>Thao tác</th>
+              <th>Biến thể sản phẩm</th>
+              <th>Thay đổi số lượng</th>
+              <th>Tồn kho mới</th>
             </tr>
           </thead>
           <tbody>
@@ -257,7 +257,7 @@ const StockDashboard = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '24px' }}>No recent activities found</td>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '24px' }}>Không có hoạt động gần đây</td>
               </tr>
             )}
           </tbody>

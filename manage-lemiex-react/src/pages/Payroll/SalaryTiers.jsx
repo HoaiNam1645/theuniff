@@ -6,6 +6,7 @@ import PageHeader from '../../components/PageHeader/PageHeader';
 import DataTable from '../../components/DataTable/DataTable';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import Modal from '../../components/Modal/Modal';
+import { formatCurrency } from '../../utils/currency';
 import './Payroll.css';
 
 const SalaryTiers = () => {
@@ -26,7 +27,7 @@ const SalaryTiers = () => {
     const [formData, setFormData] = useState({
         name: '',
         hourly_rate: '',
-        currency: 'USD',
+        currency: 'VND',
         description: ''
     });
 
@@ -50,7 +51,7 @@ const SalaryTiers = () => {
     };
 
     const resetForm = () => {
-        setFormData({ name: '', hourly_rate: '', currency: 'USD', description: '' });
+        setFormData({ name: '', hourly_rate: '', currency: 'VND', description: '' });
     };
 
     const openCreateModal = () => {
@@ -63,7 +64,7 @@ const SalaryTiers = () => {
         setFormData({
             name: tier.name,
             hourly_rate: tier.hourly_rate,
-            currency: tier.currency || 'USD',
+            currency: 'VND',
             description: tier.description || ''
         });
         setShowEditModal(true);
@@ -171,7 +172,7 @@ const SalaryTiers = () => {
             align: 'center',
             render: (row) => (
                 <span className="tier-rate-badge">
-                    ${parseFloat(row.hourly_rate).toFixed(2)}/hr
+                    {formatCurrency(row.hourly_rate)}/hr
                 </span>
             )
         },
@@ -180,7 +181,7 @@ const SalaryTiers = () => {
             field: 'currency',
             width: '100px',
             align: 'center',
-            render: (row) => <span className="badge badge-info">{row.currency || 'USD'}</span>
+            render: () => <span className="badge badge-info">VND</span>
         },
         {
             header: t('payroll.tiers.description'),
@@ -261,7 +262,7 @@ const SalaryTiers = () => {
                         </div>
 
                         <div className="form-group">
-                            <label>{t('payroll.tiers.hourlyRate')} ($) *</label>
+                            <label>{t('payroll.tiers.hourlyRate')} (₫) *</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -279,9 +280,7 @@ const SalaryTiers = () => {
                                 value={formData.currency}
                                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                             >
-                                <option value="USD">USD ($)</option>
                                 <option value="VND">VND (₫)</option>
-                                <option value="EUR">EUR (€)</option>
                             </select>
                         </div>
 
@@ -334,7 +333,7 @@ const SalaryTiers = () => {
                         </div>
 
                         <div className="form-group">
-                            <label>{t('payroll.tiers.hourlyRate')} ($) *</label>
+                            <label>{t('payroll.tiers.hourlyRate')} (₫) *</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -352,9 +351,7 @@ const SalaryTiers = () => {
                                 value={formData.currency}
                                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                             >
-                                <option value="USD">USD ($)</option>
                                 <option value="VND">VND (₫)</option>
-                                <option value="EUR">EUR (€)</option>
                             </select>
                         </div>
 

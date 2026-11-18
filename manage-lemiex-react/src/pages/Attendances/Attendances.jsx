@@ -373,7 +373,7 @@ const Attendances = () => {
             width: '100px',
             minWidth: '100px',
             align: 'center',
-            render: (row) => <div className="time-badge secondary" title="Week Hours">{row.total_hours_week || '00:00:00'}</div>
+            render: (row) => <div className="time-badge secondary" title="Giờ trong tuần">{row.total_hours_week || '00:00:00'}</div>
         },
         {
             header: (filters.date_from && filters.date_to) ? 'Period' : t('attendances.columns.month', 'Month'),
@@ -381,7 +381,7 @@ const Attendances = () => {
             width: '100px',
             minWidth: '100px',
             align: 'center',
-            render: (row) => <div className="time-badge warning" title="Month/Period Hours">{row.total_hours_month || '00:00:00'}</div>
+            render: (row) => <div className="time-badge warning" title="Giờ trong tháng/kỳ">{row.total_hours_month || '00:00:00'}</div>
         },
         {
             header: t('attendances.columns.year', 'Year'),
@@ -389,7 +389,7 @@ const Attendances = () => {
             width: '100px',
             minWidth: '100px',
             align: 'center',
-            render: (row) => <div className="time-badge success" title="Year Hours">{row.total_hours_year || '00:00:00'}</div>
+            render: (row) => <div className="time-badge success" title="Giờ trong năm">{row.total_hours_year || '00:00:00'}</div>
         }
     ];
 
@@ -502,7 +502,7 @@ const Attendances = () => {
                                     onClick={() => handleLogsPageChange(row.user_id, current_page - 1)}
                                     disabled={current_page === 1 || logsLoading}
                                 >
-                                    Previous
+                                    Trước
                                 </button>
                                 <span className="logs-info">Page {current_page} of {totalLogsPages}</span>
                                 <button
@@ -510,7 +510,7 @@ const Attendances = () => {
                                     onClick={() => handleLogsPageChange(row.user_id, current_page + 1)}
                                     disabled={current_page === totalLogsPages || logsLoading}
                                 >
-                                    Next
+                                    Tiếp
                                 </button>
                             </div>
                         )}
@@ -556,10 +556,10 @@ const Attendances = () => {
                 </div>
 
                 <div className="filter-group filter-range-group">
-                    <label>Custom Range</label>
+                    <label>Khoảng tùy chọn</label>
                     <div className="range-inputs">
                         <div className="date-input-wrapper">
-                            <span className="date-label-sub">From</span>
+                            <span className="date-label-sub">Từ</span>
                             <input
                                 type="date"
                                 className="filter-input"

@@ -2,21 +2,23 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../contexts/ToastContext';
-import { ArrowLeft, ClipboardList, AlertTriangle, Truck, Package, MapPin, Palette, Check, Plus, X } from 'lucide-react';
+import { ArrowLeft, ClipboardList, AlertTriangle, Package, Palette, Check, Plus, X } from 'lucide-react';
 import orderService from '../../services/orderService';
 import storeService from '../../services/storeService';
 import tierService from '../../services/tierService';
+import authService from '../../services/authService';
 import VariantPicker from '../../components/VariantPickerModal/VariantPicker';
 import FileUploadInput from '../../components/FileUploadInput/FileUploadInput';
 import ChonMau from '../../components/BangChonMau/ChonMau';
 import { ORDER_STATUSES, SHIPPING_SERVICES } from '../../constants/orderConstants';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrder.css';
 
 // Hang IN chi in duoc hai mat. Phai khop PRINT_POSITIONS ben backend
 // (CreateOrderSellerShopRequest / CreateOrderLabelShipRequest).
 const PRINT_POSITIONS = ['front', 'back'];
 
-// Cac mat mockup phu. Mat truoc luon hien va bat buoc, nen khong nam trong day.
+// Cac mat mockup phu. Mat truoc luon hien, nhung mockup la tuy chon.
 const MOCKUP_SIDES = [
   { key: 'mockup_back',         i18n: 'createOrderForm.mockupBackUrl',     mac: 'Mockup Back URL',     ph: 'https://example.com/mockup-back.png' },
   { key: 'mockup_sleeve_left',  i18n: 'createOrderForm.mockupSleeveLeft',  mac: 'Mockup Sleeve Left',  ph: 'https://example.com/sleeve-left.png' },
@@ -33,19 +35,18 @@ const CreateOrderSellerShip = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
+  const isAdmin = authService.getUser()?.role?.name === 'Admin';
   const [loading, setLoading] = useState(false);
   const [loadingStores, setLoadingStores] = useState(true);
   const [stores, setStores] = useState([]);
-  const [fulfillmentPriorities, setFulfillmentPriorities] = useState([]);
+  const [sellers, setSellers] = useState([]);
+  const [loadingSellers, setLoadingSellers] = useState(isAdmin);
   const [embroideryTypes, setEmbroideryTypes] = useState([]);
   const [printSizes, setPrintSizes] = useState([]);
-  const [shippingMethods, setShippingMethods] = useState([
-    { value: 'standard', label: 'Standard', description: 'Standard shipping' },
-    { value: 'priority', label: 'Priority', description: 'Priority shipping' }
-  ]);
 
   const [formData, setFormData] = useState({
     ref_id: '',
+    seller_id: '',
     api_key: '',
     seller_ref: '',
     order_status: 'new_order',
@@ -53,16 +54,6 @@ const CreateOrderSellerShip = () => {
     shipping_service: 'USPS',
     fulfillment_priority: 'normal',
     note: '',
-    address: {
-      name: '',
-      phone: '',
-      street1: '',
-      street2: '',
-      city: '',
-      state: '',
-      zip: '',
-      country: 'US',
-    },
     line_items: [
       {
         variant_id: '',
@@ -97,25 +88,37 @@ const CreateOrderSellerShip = () => {
     }));
   };
 
-  const handleAddressChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      address: {
-        ...prev.address,
-        [name]: value,
-      },
-    }));
-  };
-
-  // Load stores, fulfillment priorities and embroidery types on mount
+  // Load only the metadata still shown on this form.
   useEffect(() => {
     loadStores();
-    loadFulfillmentPriorities();
+    if (isAdmin) loadSellers();
     loadEmbroideryTypes();
-    loadShippingMethods();
     loadPrintSizes();
   }, []);
+
+  const availableStores = isAdmin
+    ? stores.filter((store) => String(store.user_id) === String(formData.seller_id))
+    : stores;
+
+  useEffect(() => {
+    if (!isAdmin || !formData.seller_id) return;
+    if (availableStores.length === 1 && availableStores[0].api_key) {
+      setFormData((prev) => ({ ...prev, api_key: availableStores[0].api_key }));
+    }
+  }, [isAdmin, formData.seller_id, stores]);
+
+  const loadSellers = async () => {
+    try {
+      setLoadingSellers(true);
+      const response = await storeService.getUsers();
+      setSellers(Array.isArray(response.data) ? response.data : []);
+    } catch (error) {
+      console.error('Failed to load sellers:', error);
+      toast.error(t('createOrderForm.sellersLoadFailed', 'Failed to load sellers'));
+    } finally {
+      setLoadingSellers(false);
+    }
+  };
 
   const loadPrintSizes = async () => {
     try {
@@ -125,26 +128,6 @@ const CreateOrderSellerShip = () => {
       }
     } catch (error) {
       console.error('Failed to load print sizes:', error);
-    }
-  };
-
-  const loadFulfillmentPriorities = async () => {
-    try {
-      const response = await tierService.getFulfillmentPriorities();
-      if (response.status && response.data?.priorities) {
-        const priorities = response.data.priorities.map(p => ({
-          value: p.name,
-          label: p.display_name,
-          description: p.description || ''
-        }));
-        setFulfillmentPriorities(priorities);
-      }
-    } catch (error) {
-      console.error('Failed to load fulfillment priorities:', error);
-      setFulfillmentPriorities([
-        { value: 'normal', label: 'Normal', description: 'Standard fulfillment' },
-        { value: 'priority', label: 'Priority', description: 'Expedited fulfillment' }
-      ]);
     }
   };
 
@@ -169,34 +152,6 @@ const CreateOrderSellerShip = () => {
     }
   };
 
-  const loadShippingMethods = async () => {
-    try {
-      const response = await tierService.getShippingMethods();
-      // API returns { status: true, data: [...methods] }
-      if (response.status && Array.isArray(response.data)) {
-        const methods = response.data.map(m => ({
-          value: m.value,
-          label: m.label,
-          description: m.description || ''
-        }));
-        setShippingMethods(methods);
-      } else {
-        // Fallback if response format is unexpected
-        setShippingMethods([
-          { value: 'standard', label: 'Standard', description: 'Standard shipping' },
-          { value: 'priority', label: 'Priority', description: 'Priority shipping' }
-        ]);
-      }
-    } catch (error) {
-      console.error('Failed to load shipping methods:', error);
-      // Fallback to default values
-      setShippingMethods([
-        { value: 'standard', label: 'Standard', description: 'Standard shipping' },
-        { value: 'priority', label: 'Priority', description: 'Priority shipping' }
-      ]);
-    }
-  };
-
   const loadStores = async () => {
     try {
       setLoadingStores(true);
@@ -206,7 +161,7 @@ const CreateOrderSellerShip = () => {
       if (Array.isArray(storesList) && storesList.length > 0) {
         setStores(storesList);
 
-        if (storesList.length === 1 && storesList[0].api_key) {
+        if (!isAdmin && storesList.length === 1 && storesList[0].api_key) {
           setFormData((prev) => ({
             ...prev,
             api_key: storesList[0].api_key,
@@ -218,6 +173,14 @@ const CreateOrderSellerShip = () => {
     } finally {
       setLoadingStores(false);
     }
+  };
+
+  const handleSellerChange = (e) => {
+    setFormData((prev) => ({
+      ...prev,
+      seller_id: e.target.value,
+      api_key: '',
+    }));
   };
 
   const handleItemChange = (index, field, value) => {
@@ -384,7 +347,9 @@ const CreateOrderSellerShip = () => {
         line_items,
       };
 
-      const response = await orderService.createOrder(orderData);
+      const response = isAdmin
+        ? await orderService.createAdminOrder(orderData)
+        : await orderService.createOrder(orderData);
 
       if (response.status) {
         toast.success(`Order created successfully! Order ID: ${response.data.order_id}`);
@@ -407,7 +372,7 @@ const CreateOrderSellerShip = () => {
         <div>
           <h1 className="page-title">{t('createOrderForm.titleSellerShip', 'Create Order - Seller Ship')}</h1>
           <p className="page-subtitle">
-            Create orders with design files and shipping address. Higher shipping costs but no label needed.
+            Tạo đơn có tệp thiết kế, không cần nhãn vận chuyển có sẵn.
           </p>
         </div>
         <button className="btn btn-secondary" onClick={() => navigate('/orders')}>
@@ -424,6 +389,34 @@ const CreateOrderSellerShip = () => {
           </div>
 
           <div className="form-grid">
+            {isAdmin && (
+              <div className="form-group col-3">
+                <label htmlFor="seller_id">
+                  {t('createOrderForm.assignedSeller', 'Assigned Seller')} <span className="required">*</span>
+                </label>
+                <select
+                  id="seller_id"
+                  name="seller_id"
+                  value={formData.seller_id}
+                  onChange={handleSellerChange}
+                  disabled={loadingSellers}
+                  required
+                >
+                  <option value="">
+                    {loadingSellers
+                      ? t('createOrderForm.loadingSellers', 'Loading sellers...')
+                      : t('createOrderForm.selectSeller', 'Select a seller...')}
+                  </option>
+                  {sellers.map((seller) => (
+                    <option key={seller.id} value={seller.id}>
+                      {seller.username || seller.email} ({seller.email})
+                    </option>
+                  ))}
+                </select>
+                <small>{t('createOrderForm.sellerRequired', 'Select the seller who will own and pay for this order')}</small>
+              </div>
+            )}
+
             <div className="form-group col-3">
               <label htmlFor="ref_id">
                 {t('createOrderForm.orderRefId', 'Order Reference ID')} <span className="required">*</span>
@@ -449,24 +442,25 @@ const CreateOrderSellerShip = () => {
                   <span className="spinner-small"></span>
                   {t('createOrderForm.loadingStores', 'Loading stores...')}
                 </div>
-              ) : stores.length > 0 ? (
+              ) : (isAdmin || availableStores.length > 0) ? (
                 <>
                   <select
                     id="api_key"
                     name="api_key"
                     value={formData.api_key}
                     onChange={handleInputChange}
+                    disabled={isAdmin && (!formData.seller_id || availableStores.length === 0)}
                     required
                   >
                     <option value="">{t('createOrderForm.selectStore', 'Select a store...')}</option>
-                    {stores.map((store) => (
+                    {availableStores.map((store) => (
                       <option key={store.id} value={store.api_key || ''}>
                         {store.name} {store.api_key ? `(${store.api_key.substring(0, 20)}...)` : t('createOrderForm.noApiKey', '(No API Key)')}
                       </option>
                     ))}
                   </select>
                   <small>
-                    {stores.length} {t('createOrderForm.storesAvailable', 'store(s) available')}
+                    {availableStores.length} {t('createOrderForm.storesAvailable', 'store(s) available')}
                   </small>
                 </>
               ) : (
@@ -512,227 +506,13 @@ const CreateOrderSellerShip = () => {
               >
                 {ORDER_STATUSES.map((status) => (
                   <option key={status.value} value={status.value}>
-                    {status.label}
+                    {getOrderStatusLabel(status.value, t)}
                   </option>
                 ))}
               </select>
               <small>
                 {ORDER_STATUSES.find(s => s.value === formData.order_status)?.description}
               </small>
-            </div>
-          </div>
-        </div>
-
-        {/* Shipping Information */}
-        <div className="form-section">
-          <div className="section-header">
-            <h2><Truck size={20} /> {t('createOrderForm.shippingInfo', 'Shipping Information')}</h2>
-            <span className="section-badge">{t('createOrderForm.required', 'Required')}</span>
-          </div>
-
-          <div className="form-grid">
-            <div className="form-group col-4">
-              <label htmlFor="shipping_method">
-                {t('createOrderForm.shippingMethod', 'Shipping Method')} <span className="required">*</span>
-              </label>
-              <select
-                id="shipping_method"
-                name="shipping_method"
-                value={formData.shipping_method}
-                onChange={handleInputChange}
-                required
-              >
-                {shippingMethods.map((method) => (
-                  <option key={method.value} value={method.value}>
-                    {method.label}
-                  </option>
-                ))}
-              </select>
-              <small>
-                {shippingMethods.find(m => m.value === formData.shipping_method)?.description}
-              </small>
-            </div>
-
-            <div className="form-group col-4">
-              <label htmlFor="shipping_service">{t('createOrderForm.shippingService', 'Shipping Service')}</label>
-              <input
-                type="text"
-                id="shipping_service"
-                name="shipping_service"
-                value="USPS"
-                readOnly
-              />
-              <small>{t('createOrderForm.fixedShippingService', 'Fixed shipping service for Seller Ship orders')}</small>
-            </div>
-
-            <div className="form-group col-4">
-              <label htmlFor="fulfillment_priority">{t('createOrderForm.fulfillmentPriority', 'Fulfillment Priority')}</label>
-              <select
-                id="fulfillment_priority"
-                name="fulfillment_priority"
-                value={formData.fulfillment_priority}
-                onChange={handleInputChange}
-              >
-                {fulfillmentPriorities.map((priority) => (
-                  <option key={priority.value} value={priority.value}>
-                    {priority.label}
-                  </option>
-                ))}
-              </select>
-              <small>
-                {fulfillmentPriorities.find(p => p.value === formData.fulfillment_priority)?.description}
-              </small>
-            </div>
-
-            <div className="form-group col-12">
-              <label htmlFor="note">{t('createOrderForm.orderNotes', 'Order Notes')}</label>
-              <textarea
-                id="note"
-                name="note"
-                value={formData.note}
-                onChange={handleInputChange}
-                placeholder={t('createOrderForm.orderNotesPlaceholder', 'Add any special instructions or notes...')}
-                rows="3"
-              />
-            </div>
-          </div>
-
-          <div className="info-box">
-            <span className="info-icon"><Package size={16} /></span>
-            <div>
-              <strong>{t('createOrderForm.sellerShipTitle', 'SELLER SHIP')}:</strong> {t('createOrderForm.sellerShipDesc', 'Higher shipping costs ($4.50-$8.00+) but no TikTok label needed. We\'ll create labels based on the address you provide below.')}
-            </div>
-          </div>
-        </div>
-
-        {/* Shipping Address */}
-        <div className="form-section">
-          <div className="section-header">
-            <h2><MapPin size={20} /> {t('createOrderForm.shippingAddress', 'Shipping Address')}</h2>
-            <span className="section-badge">{t('createOrderForm.required', 'Required')}</span>
-          </div>
-
-          <div className="form-grid">
-            <div className="form-group col-6">
-              <label htmlFor="address_name">
-                {t('createOrderForm.fullName', 'Recipient Name')} <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="address_name"
-                name="name"
-                value={formData.address.name}
-                onChange={handleAddressChange}
-                placeholder="John Doe"
-                required
-              />
-              <small>{t('createOrderForm.fullNameHint', 'Full name of the recipient')}</small>
-            </div>
-
-            <div className="form-group col-6">
-              <label htmlFor="address_phone">{t('createOrderForm.phone', 'Phone Number')}</label>
-              <input
-                type="tel"
-                id="address_phone"
-                name="phone"
-                value={formData.address.phone}
-                onChange={handleAddressChange}
-                placeholder="+1234567890"
-              />
-            </div>
-
-            <div className="form-group col-8">
-              <label htmlFor="address_street1">
-                {t('createOrderForm.streetAddress', 'Street Address')} <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="address_street1"
-                name="street1"
-                value={formData.address.street1}
-                onChange={handleAddressChange}
-                placeholder="123 Main Street"
-                required
-              />
-            </div>
-
-            <div className="form-group col-4">
-              <label htmlFor="address_street2">{t('createOrderForm.apartment', 'Apartment, suite, etc.')}</label>
-              <input
-                type="text"
-                id="address_street2"
-                name="street2"
-                value={formData.address.street2}
-                onChange={handleAddressChange}
-                placeholder="Apartment, suite, unit, building, floor, etc."
-              />
-            </div>
-
-            <div className="form-group col-3">
-              <label htmlFor="address_city">
-                {t('createOrderForm.city', 'City')} <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="address_city"
-                name="city"
-                value={formData.address.city}
-                onChange={handleAddressChange}
-                placeholder="New York"
-                required
-              />
-            </div>
-
-            <div className="form-group col-3">
-              <label htmlFor="address_state">
-                {t('createOrderForm.stateProvince', 'State/Province')} <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="address_state"
-                name="state"
-                value={formData.address.state}
-                onChange={handleAddressChange}
-                placeholder="NY"
-                required
-              />
-            </div>
-
-            <div className="form-group col-3">
-              <label htmlFor="address_zip">
-                {t('createOrderForm.zipCode', 'ZIP/Postal Code')} <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="address_zip"
-                name="zip"
-                value={formData.address.zip}
-                onChange={handleAddressChange}
-                placeholder="10001"
-                required
-              />
-            </div>
-
-            <div className="form-group col-3">
-              <label htmlFor="address_country">
-                {t('createOrderForm.country', 'Country')} <span className="required">*</span>
-              </label>
-              <select
-                id="address_country"
-                name="country"
-                value={formData.address.country}
-                onChange={handleAddressChange}
-                required
-              >
-                <option value="US">United States</option>
-                <option value="CA">Canada</option>
-                <option value="GB">United Kingdom</option>
-                <option value="AU">Australia</option>
-                <option value="DE">Germany</option>
-                <option value="FR">France</option>
-                <option value="JP">Japan</option>
-                <option value="VN">Vietnam</option>
-              </select>
             </div>
           </div>
         </div>
@@ -801,7 +581,7 @@ const CreateOrderSellerShip = () => {
                 <div className="form-group col-4">
                   <label className="label-with-action">
                     <span>
-                      {t('createOrderForm.mockupFrontUrl', 'Mockup Front URL')} <span className="required">*</span>
+                      {t('createOrderForm.mockupFrontUrl', 'Mockup Front URL')}
                     </span>
                     {matDangHien(item).length < MOCKUP_SIDES.length && (
                       <button
@@ -820,7 +600,6 @@ const CreateOrderSellerShip = () => {
                     onChange={(url) => handleItemChange(itemIndex, 'mockup', url)}
                     type="mockup"
                     placeholder="https://example.com/mockup-front.png"
-                    required
                     hint={t('createOrderForm.mockupHint', 'Upload image or paste URL')}
                     showPreview={false}
                     compact
@@ -871,7 +650,7 @@ const CreateOrderSellerShip = () => {
               <div className="design-block">
                 <div className="design-block-header">
                   <h4>
-                    <Palette size={16} /> {t('createOrderForm.designFiles', 'Design Files')} <span className="required">*</span>
+                    <Palette size={16} /> {t('createOrderForm.designFiles', 'Design Files')}
                   </h4>
                   <button
                     type="button"
@@ -912,11 +691,10 @@ const CreateOrderSellerShip = () => {
 
                     <div className="form-grid">
                       <div className="form-group col-4">
-                        <label>{t('createOrderForm.position', 'Position')} <span className="required">*</span></label>
+                        <label>{t('createOrderForm.position', 'Position')}</label>
                         <select
                           value={file.key}
                           onChange={(e) => handlePrintFileChange(itemIndex, fileIndex, 'key', e.target.value)}
-                          required
                         >
                           {/* In chi in duoc mat truoc/sau; theu them tay ao va co.
                               Danh sach phai khop voi PRINT_POSITIONS o backend. */}
@@ -939,7 +717,7 @@ const CreateOrderSellerShip = () => {
                       {item.method === 'print' && (
                         <div className="form-group col-8">
                           <label>
-                            {t('createOrderForm.designFileUrl', 'File thiết kế')} <span className="required">*</span>
+                            {t('createOrderForm.designFileUrl', 'File thiết kế')}
                           </label>
                           <FileUploadInput
                             value={file.url}

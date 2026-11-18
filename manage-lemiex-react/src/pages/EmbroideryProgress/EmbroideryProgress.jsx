@@ -123,8 +123,8 @@ const EmbroideryProgress = () => {
         return (
             <div className="page-container embroidery-progress-page">
                 <PageHeader
-                    title="Embroidery Progress"
-                    subtitle="Loading progress data..."
+                    title="Tiến độ thêu"
+                    subtitle="Đang tải dữ liệu tiến độ..."
                 />
                 <div className="embroidery-loading">
                     <LoadingSpinner />
@@ -137,14 +137,14 @@ const EmbroideryProgress = () => {
         return (
             <div className="page-container embroidery-progress-page">
                 <PageHeader
-                    title="Embroidery Progress"
-                    subtitle="Error loading data"
+                    title="Tiến độ thêu"
+                    subtitle="Không thể tải dữ liệu"
                 />
                 <div className="embroidery-error">
                     <div className="error-icon"><AlertTriangle size={24} /></div>
                     <h3>{error}</h3>
                     <button onClick={fetchProgress} className="btn-retry">
-                        Retry
+                        Thử lại
                     </button>
                 </div>
             </div>
@@ -164,14 +164,14 @@ const EmbroideryProgress = () => {
                 <button
                     className="scroll-btn scroll-to-top"
                     onClick={scrollToTop}
-                    title="Scroll to top"
+                    title="Cuộn lên đầu trang"
                 >
                     <ChevronUp size={18} />
                 </button>
                 <button
                     className="scroll-btn scroll-to-bottom"
                     onClick={scrollToBottom}
-                    title="Scroll to bottom"
+                    title="Cuộn xuống cuối trang"
                 >
                     <ChevronDown size={18} />
                 </button>
@@ -179,18 +179,18 @@ const EmbroideryProgress = () => {
 
             {/* Header */}
             <PageHeader
-                title="Embroidery Progress"
+                title="Tiến độ thêu"
                 subtitle={`${summary.total_dates || 0} dates | ${summary.total_orders || 0} orders | ${summary.percent_complete || 0}% complete`}
             >
                 <div className="ep-header-actions">
                     <button onClick={expandAll} className="ep-btn-action">
-                        Expand All
+                        Mở rộng tất cả
                     </button>
                     <button onClick={collapseAll} className="ep-btn-action">
-                        Collapse All
+                        Thu gọn tất cả
                     </button>
                     <button onClick={fetchProgress} className="ep-btn-action btn-refresh">
-                        <RefreshCw size={16} /> Refresh
+                        <RefreshCw size={16} /> Làm mới
                     </button>
                 </div>
             </PageHeader>
@@ -198,19 +198,19 @@ const EmbroideryProgress = () => {
             {/* Summary Card */}
             <div className="summary-card">
                 <div className="summary-item">
-                    <span className="summary-label">Generated</span>
+                    <span className="summary-label">Đã tạo</span>
                     <span className="summary-value">{summary.generated_at}</span>
                 </div>
                 <div className="summary-item">
-                    <span className="summary-label">Source</span>
+                    <span className="summary-label">Nguồn</span>
                     <span className="summary-value">{summary.source}</span>
                 </div>
                 <div className="summary-item">
-                    <span className="summary-label">Total Items</span>
+                    <span className="summary-label">Tổng sản phẩm</span>
                     <span className="summary-value">{summary.done_items}/{summary.total_items}</span>
                 </div>
                 <div className="summary-item">
-                    <span className="summary-label">Progress</span>
+                    <span className="summary-label">Tiến độ</span>
                     <div className="summary-progress">
                         <div
                             className="summary-progress-bar"
@@ -227,10 +227,10 @@ const EmbroideryProgress = () => {
             {/* Flow Progress Card */}
             {data?.flow_summary && (
                 <div className="flow-progress-card">
-                    <h3 className="flow-progress-title">Production Pipeline</h3>
+                    <h3 className="flow-progress-title">Quy trình sản xuất</h3>
                     <div className="flow-progress-grid">
                         <div className="flow-progress-item">
-                            <span className="flow-label">QC Done</span>
+                            <span className="flow-label">Đã kiểm tra chất lượng</span>
                             <div className="flow-progress-bar-container">
                                 <div
                                     className="flow-progress-bar quality-control"
@@ -240,7 +240,7 @@ const EmbroideryProgress = () => {
                             <span className="flow-value">{data.flow_summary.qc_done || 0} ({data.flow_summary.qc_pct || 0}%)</span>
                         </div>
                         {/* <div className="flow-progress-item">
-                            <span className="flow-label">Packed</span>
+                            <span className="flow-label">Đã đóng gói</span>
                             <div className="flow-progress-bar-container">
                                 <div
                                     className="flow-progress-bar packed"
@@ -250,7 +250,7 @@ const EmbroideryProgress = () => {
                             <span className="flow-value">{data.flow_summary.packed || 0} ({data.flow_summary.packed_pct || 0}%)</span>
                         </div> */}
                         <div className="flow-progress-item">
-                            <span className="flow-label">Shipped</span>
+                            <span className="flow-label">Đã gửi hàng</span>
                             <div className="flow-progress-bar-container">
                                 <div
                                     className="flow-progress-bar shipped"
@@ -266,7 +266,7 @@ const EmbroideryProgress = () => {
             {/* Tree View */}
             <div className="tree-container">
                 {dates.length === 0 ? (
-                    <div className="tree-empty">No data available</div>
+                    <div className="tree-empty">Không có dữ liệu</div>
                 ) : (
                     dates.map((dateItem) => {
                         const pendingCount = getPendingStationsCount(dateItem);
@@ -403,7 +403,7 @@ const EmbroideryProgress = () => {
                                         {pendingCount === 0 && (
                                             <div className="tree-station tree-complete">
                                                 <span className="tree-branch">└──</span>
-                                                <span className="tree-complete-text"><Check size={16} /> All stations complete</span>
+                                                <span className="tree-complete-text"><Check size={16} /> Tất cả công đoạn đã hoàn tất</span>
                                             </div>
                                         )}
                                     </div>
@@ -428,7 +428,7 @@ const EmbroideryProgress = () => {
                             <input
                                 type="text"
                                 className="ids-search"
-                                placeholder="Search ID..."
+                                placeholder="Tìm mã..."
                                 value={idSearchTerm}
                                 onChange={(e) => setIdSearchTerm(e.target.value)}
                                 autoFocus
@@ -437,14 +437,14 @@ const EmbroideryProgress = () => {
                                 <span className="ids-count">
                                     {viewingIds.ids.filter(id => id.toString().includes(idSearchTerm)).length} / {viewingIds.ids.length}
                                 </span>
-                                <button className="btn-copy" onClick={copyIdsToClipboard}>Copy All</button>
+                                <button className="btn-copy" onClick={copyIdsToClipboard}>Sao chép tất cả</button>
                             </div>
                         </div>
                         <div className="ids-list">
                             {viewingIds.ids
                                 .filter(id => id.toString().includes(idSearchTerm))
                                 .map((id, index) => (
-                                    <span key={index} className="id-badge" title="Click to copy" onClick={() => {
+                                    <span key={index} className="id-badge" title="Nhấp để sao chép" onClick={() => {
                                         navigator.clipboard.writeText(id);
                                         // Optional: toast feedback
                                     }}>

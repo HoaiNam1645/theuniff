@@ -185,7 +185,7 @@ const ImportProductModal = ({ isOpen, onClose, onSuccess }) => {
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{t('importProduct.title', 'Import Products from CSV')}</h2>
-          <button className="modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="modal-body">

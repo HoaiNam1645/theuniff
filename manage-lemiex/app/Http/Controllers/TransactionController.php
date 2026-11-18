@@ -44,6 +44,7 @@ class TransactionController extends Controller
             'date_from' => $request->input('date_from'),
             'date_to' => $request->input('date_to'),
             'type' => $request->input('type'),
+            'source' => $request->input('source'),
             'status' => $request->input('status'),
             'search' => $request->input('search'),
             'sort_by' => $request->input('sort_by'),
@@ -158,6 +159,7 @@ class TransactionController extends Controller
             'date_from' => $request->input('date_from'),
             'date_to' => $request->input('date_to'),
             'type' => $request->input('type'),
+            'source' => $request->input('source'),
             'status' => $request->input('status'),
         ];
 

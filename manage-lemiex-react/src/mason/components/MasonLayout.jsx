@@ -8,7 +8,7 @@ const MasonLayout = () => {
   return (
     <div className="mason-shell">
       <header className="mason-header">
-        <div className="mason-topbar">Free shipping over $99 | Secure checkout | Updated May 2026</div>
+        <div className="mason-topbar">Free shipping over 99 ₫ | Secure checkout | Updated May 2026</div>
         <div className="mason-header-main">
           <div className="mason-header-left">
             <Link to="/mason" className="mason-brand">Mason Store</Link>

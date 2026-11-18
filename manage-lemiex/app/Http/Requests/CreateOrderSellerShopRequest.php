@@ -28,16 +28,16 @@ class CreateOrderSellerShopRequest extends FormRequest
             'shipping_service' => 'nullable|string|in:USPS,FedEx,UPS',
             'note' => 'nullable|string',
 
-            // Address (REQUIRED for SELLER SHOP)
-            'address' => 'required|array',
-            'address.name' => 'required|string|max:255',
+            // Address is optional; it can be added later when shipping is prepared.
+            'address' => 'nullable|array',
+            'address.name' => 'nullable|string|max:255',
             'address.phone' => 'nullable|string|max:50',
-            'address.street1' => 'required|string|max:255',
+            'address.street1' => 'nullable|string|max:255',
             'address.street2' => 'nullable|string|max:255',
-            'address.city' => 'required|string|max:100',
-            'address.state' => 'required|string|max:100',
-            'address.zip' => 'required|string|max:20',
-            'address.country' => 'required|string|size:2',
+            'address.city' => 'nullable|string|max:100',
+            'address.state' => 'nullable|string|max:100',
+            'address.zip' => 'nullable|string|max:20',
+            'address.country' => 'nullable|string|size:2',
 
             // Line items with design files
             'line_items' => 'required|array|min:1',

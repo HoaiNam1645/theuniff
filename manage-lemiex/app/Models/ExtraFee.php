@@ -11,6 +11,7 @@ class ExtraFee extends Model
 
     protected $fillable = [
         'tier_id',
+        'product_id',
         'min_stitch',
         'max_stitch',
         'amount',
@@ -25,5 +26,10 @@ class ExtraFee extends Model
     public function tier(): BelongsTo
     {
         return $this->belongsTo(Tier::class, 'tier_id', 'tier_id');
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 }

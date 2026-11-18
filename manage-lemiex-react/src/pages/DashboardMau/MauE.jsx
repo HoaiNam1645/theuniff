@@ -16,9 +16,9 @@ export const layDuLieu = () => {
       loiChao: 'Chào buổi sáng, Simple Hub',
       donHomNay: '19 đơn', cauDonHomNay: 'vào xưởng hôm nay, tất cả đã có file thêu.',
       ghiChuDon: 'Không đơn nào đang chờ bạn xử lý.',
-      soDu: '$112,18', cauSoDu: 'đủ cho khoảng 5 đơn nữa.',
+      soDu: '112,18 ₫', cauSoDu: 'đủ cho khoảng 5 đơn nữa.',
       ghiChuSoDu: 'Nên nạp thêm trước cuối tuần để đơn không bị treo.',
-      donDaGiao: '278 đơn', tongTien: '$7.671',
+      donDaGiao: '278 đơn', tongTien: '7.671 ₫',
       ghiChuGiao: 'Tỷ lệ huỷ 1,6% — thấp hơn mức chung của hệ thống.',
       dangChay: [
         { ma: '5958 8012', ten: 'Comfort Colors 1717 · Black · S', mo: 'Đặt 2 giờ trước',  buoc: buoc(2) },

@@ -184,6 +184,14 @@ const productService = {
   },
 
   /**
+   * Add a variant to an existing product
+   */
+  async createVariant(productId, data) {
+    const response = await api.post(`/products/${productId}/variants`, data);
+    return response.data;
+  },
+
+  /**
    * Get filter options for product creation
    */
   async getFilterOptions() {

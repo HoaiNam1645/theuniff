@@ -37,7 +37,7 @@ const Roles = () => {
             }
         } catch (err) {
             console.error(err);
-            toast.error('Failed to load roles');
+            toast.error('Không thể tải danh sách vai trò');
         } finally {
             setLoading(false);
         }
@@ -146,8 +146,8 @@ const Roles = () => {
     return (
         <div className="page-container roles-page">
             <PageHeader
-                title="Role Management"
-                subtitle="Create, edit and delete roles. System roles are protected."
+                title="Quản lý vai trò"
+                subtitle="Tạo, sửa và xóa vai trò. Vai trò hệ thống được bảo vệ."
             />
 
             <div className="roles-toolbar">
@@ -155,7 +155,7 @@ const Roles = () => {
                     <Search size={18} />
                     <input
                         type="text"
-                        placeholder="Search by name, display name or description..."
+                        placeholder="Tìm theo tên, tên hiển thị hoặc mô tả..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -170,7 +170,7 @@ const Roles = () => {
 
                 <button type="button" className="btn-primary roles-create" onClick={openCreate}>
                     <Plus size={18} />
-                    New Role
+                    Thêm vai trò
                 </button>
             </div>
 
@@ -190,7 +190,7 @@ const Roles = () => {
                                     <code className="role-card__slug">{role.name}</code>
                                 </div>
                                 {!role.removable && (
-                                    <span className="role-card__badge" title="System role — cannot be deleted or renamed">System</span>
+                                    <span className="role-card__badge" title="Vai trò hệ thống — không thể xóa hoặc đổi tên">Hệ thống</span>
                                 )}
                             </div>
 
@@ -215,7 +215,7 @@ const Roles = () => {
                                     className="role-action role-action--edit"
                                     onClick={() => openEdit(role)}
                                 >
-                                    Edit
+                                    Sửa
                                 </button>
                                 <button
                                     type="button"
@@ -224,7 +224,7 @@ const Roles = () => {
                                     disabled={!role.removable}
                                     title={!role.removable ? 'System role cannot be deleted' : undefined}
                                 >
-                                    Delete
+                                    Xóa
                                 </button>
                             </div>
                         </div>
@@ -238,24 +238,24 @@ const Roles = () => {
                     <div className="role-modal" onClick={e => e.stopPropagation()}>
                         <div className="role-modal__head">
                             <h2>{editingRole ? `Edit role: ${editingRole.display_name || editingRole.name}` : 'Create new role'}</h2>
-                            <button type="button" className="role-modal__close" onClick={closeModal} aria-label="Close"><X size={18} /></button>
+                            <button type="button" className="role-modal__close" onClick={closeModal} aria-label="Đóng"><X size={18} /></button>
                         </div>
 
                         <form onSubmit={submitForm} className="role-form">
                             <div className="role-field">
                                 <label>
-                                    Name (slug) <span className="required">*</span>
+                                    Tên (slug) <span className="required">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     value={form.name}
                                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                    placeholder="e.g. Embroiderer"
+                                    placeholder="Ví dụ: Nhân viên thêu"
                                     disabled={editingRole && !editingRole.removable}
                                 />
                                 {editingRole && !editingRole.removable && (
                                     <small className="role-field__hint">
-                                        System role name is locked because permission checks depend on it.
+                                        Tên vai trò hệ thống bị khóa vì việc kiểm tra quyền phụ thuộc vào tên này.
                                     </small>
                                 )}
                                 {formErrors.name && (
@@ -264,12 +264,12 @@ const Roles = () => {
                             </div>
 
                             <div className="role-field">
-                                <label>Display name</label>
+                                <label>Tên hiển thị</label>
                                 <input
                                     type="text"
                                     value={form.display_name}
                                     onChange={(e) => setForm({ ...form, display_name: e.target.value })}
-                                    placeholder="Human-friendly label shown in the UI"
+                                    placeholder="Tên dễ đọc hiển thị trên giao diện"
                                 />
                                 {formErrors.display_name && (
                                     <div className="role-field__error">{formErrors.display_name[0]}</div>
@@ -277,12 +277,12 @@ const Roles = () => {
                             </div>
 
                             <div className="role-field">
-                                <label>Description</label>
+                                <label>Mô tả</label>
                                 <textarea
                                     value={form.description}
                                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                                     rows={3}
-                                    placeholder="What does this role do?"
+                                    placeholder="Vai trò này thực hiện công việc gì?"
                                 />
                                 {formErrors.description && (
                                     <div className="role-field__error">{formErrors.description[0]}</div>
@@ -291,7 +291,7 @@ const Roles = () => {
 
                             <div className="role-modal__actions">
                                 <button type="button" className="btn-secondary" onClick={closeModal} disabled={saving}>
-                                    Cancel
+                                    Hủy
                                 </button>
                                 <button type="submit" className="btn-primary" disabled={saving}>
                                     {saving ? 'Saving…' : editingRole ? 'Save changes' : 'Create role'}
@@ -307,13 +307,13 @@ const Roles = () => {
                 <div className="role-modal-backdrop" onClick={() => !saving && setConfirmDelete(null)}>
                     <div className="role-modal role-modal--confirm" onClick={e => e.stopPropagation()}>
                         <div className="role-modal__head">
-                            <h2>Delete role</h2>
+                            <h2>Xóa vai trò</h2>
                             <button type="button" className="role-modal__close" onClick={() => !saving && setConfirmDelete(null)}><X size={18} /></button>
                         </div>
 
                         <div className="role-modal__body">
                             <p>
-                                Delete role <strong>{confirmDelete.role.display_name || confirmDelete.role.name}</strong>?
+                                Xóa vai trò <strong>{confirmDelete.role.display_name || confirmDelete.role.name}</strong>?
                                 This cannot be undone.
                             </p>
                             {confirmDelete.users.length > 0 ? (
@@ -331,14 +331,14 @@ const Roles = () => {
                                 </div>
                             ) : (
                                 <div className="role-confirm-block role-confirm-block--ok">
-                                    No users are assigned to this role.
+                                    Không có người dùng nào được gán vai trò này.
                                 </div>
                             )}
                         </div>
 
                         <div className="role-modal__actions">
                             <button type="button" className="btn-secondary" onClick={() => setConfirmDelete(null)} disabled={saving}>
-                                Cancel
+                                Hủy
                             </button>
                             <button
                                 type="button"

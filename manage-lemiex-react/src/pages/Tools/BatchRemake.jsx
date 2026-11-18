@@ -30,7 +30,7 @@ const BatchRemake = () => {
         const orderIds = parseOrderIds();
 
         if (orderIds.length === 0) {
-            toast.error('Please enter at least one Order ID');
+            toast.error('Vui lòng nhập ít nhất một mã đơn hàng');
             return;
         }
 
@@ -63,7 +63,7 @@ const BatchRemake = () => {
         const orderIds = parseOrderIds();
 
         if (orderIds.length === 0) {
-            toast.error('Please enter at least one Order ID');
+            toast.error('Vui lòng nhập ít nhất một mã đơn hàng');
             return;
         }
 
@@ -96,7 +96,7 @@ const BatchRemake = () => {
         const orderIds = parseOrderIds();
 
         if (orderIds.length === 0) {
-            toast.error('Please enter at least one Order ID');
+            toast.error('Vui lòng nhập ít nhất một mã đơn hàng');
             return;
         }
 
@@ -129,7 +129,7 @@ const BatchRemake = () => {
         const orderIds = parseOrderIds();
 
         if (orderIds.length === 0) {
-            toast.error('Please enter at least one Order ID');
+            toast.error('Vui lòng nhập ít nhất một mã đơn hàng');
             return;
         }
 
@@ -164,25 +164,25 @@ const BatchRemake = () => {
     };
 
     const formatCurrency = (value) => {
-        return new Intl.NumberFormat('en-US', {
+        return new Intl.NumberFormat('vi-VN', {
             style: 'currency',
-            currency: 'USD'
+            currency: 'VND'
         }).format(value || 0);
     };
 
     return (
         <div className="page-container batch-remake-page">
             <PageHeader
-                title="Batch Remake Tool"
-                subtitle="Remake QR codes, Design files, Convert Labels, or Recalculate Pricing for multiple orders"
+                title="Công cụ tạo lại hàng loạt"
+                subtitle="Tạo lại mã QR, tệp thiết kế, chuyển đổi nhãn hoặc tính lại giá cho nhiều đơn"
             />
 
             <div className="batch-remake-content">
                 {/* Input Section */}
                 <div className="batch-remake-input-section">
                     <div className="input-header">
-                        <h3>Order IDs</h3>
-                        <span className="input-hint">Enter Order IDs separated by comma, space, or newline</span>
+                        <h3>Mã đơn hàng</h3>
+                        <span className="input-hint">Nhập mã đơn, phân tách bằng dấu phẩy, khoảng trắng hoặc xuống dòng</span>
                     </div>
                     <textarea
                         className="order-ids-textarea"
@@ -193,7 +193,7 @@ const BatchRemake = () => {
                         disabled={isProcessing}
                     />
                     <div className="parsed-count">
-                        <span>Parsed: <strong>{parseOrderIds().length}</strong> order(s)</span>
+                        <span>Đã nhận diện: <strong>{parseOrderIds().length}</strong> order(s)</span>
                     </div>
                 </div>
 
@@ -207,10 +207,10 @@ const BatchRemake = () => {
                         {isProcessingQr ? (
                             <>
                                 <span className="spinner"></span>
-                                Processing QR...
+                                Đang xử lý QR...
                             </>
                         ) : (
-                            <><QrCode size={16} /> Batch Remake QR</>
+                            <><QrCode size={16} /> Tạo lại QR hàng loạt</>
                         )}
                     </button>
 
@@ -222,10 +222,10 @@ const BatchRemake = () => {
                         {isProcessingDes ? (
                             <>
                                 <span className="spinner"></span>
-                                Processing Des...
+                                Đang xử lý tệp thiết kế...
                             </>
                         ) : (
-                            <><Palette size={16} /> Batch Remake Des</>
+                            <><Palette size={16} /> Tạo lại thiết kế hàng loạt</>
                         )}
                     </button>
 
@@ -237,10 +237,10 @@ const BatchRemake = () => {
                         {isProcessingPricing ? (
                             <>
                                 <span className="spinner"></span>
-                                Recalculating...
+                                Đang tính lại...
                             </>
                         ) : (
-                            <><DollarSign size={16} /> Recalculate Pricing</>
+                            <><DollarSign size={16} /> Tính lại giá</>
                         )}
                     </button>
 
@@ -252,10 +252,10 @@ const BatchRemake = () => {
                         {isProcessingLabel ? (
                             <>
                                 <span className="spinner"></span>
-                                Converting Labels...
+                                Đang chuyển đổi nhãn...
                             </>
                         ) : (
-                            <><Tag size={16} /> Batch Convert Label</>
+                            <><Tag size={16} /> Chuyển đổi nhãn hàng loạt</>
                         )}
                     </button>
 
@@ -264,7 +264,7 @@ const BatchRemake = () => {
                         onClick={handleClear}
                         disabled={isProcessing}
                     >
-                        Clear
+                        Xóa
                     </button>
                 </div>
 
@@ -275,11 +275,11 @@ const BatchRemake = () => {
 
                         <div className="results-summary">
                             <div className="summary-item">
-                                <span className="summary-label">Total Orders</span>
+                                <span className="summary-label">Tổng đơn hàng</span>
                                 <span className="summary-value">{results.total_orders}</span>
                             </div>
                             <div className="summary-item success">
-                                <span className="summary-label">Success</span>
+                                <span className="summary-label">Thành công</span>
                                 <span className="summary-value">{results.success_orders}</span>
                             </div>
                             {results.type !== 'Pricing' && (
@@ -290,7 +290,7 @@ const BatchRemake = () => {
                             )}
                             {results.failed_orders?.length > 0 && (
                                 <div className="summary-item error">
-                                    <span className="summary-label">Failed</span>
+                                    <span className="summary-label">Thất bại</span>
                                     <span className="summary-value">{results.failed_orders.length}</span>
                                 </div>
                             )}
@@ -299,17 +299,17 @@ const BatchRemake = () => {
                         {/* Pricing Results - Show old/new values */}
                         {results.type === 'Pricing' && results.results?.length > 0 && (
                             <div className="results-details pricing-details">
-                                <h4><DollarSign size={20} /> Pricing Changes</h4>
+                                <h4><DollarSign size={20} /> Thay đổi giá</h4>
                                 <div className="pricing-results-table">
                                     <table>
                                         <thead>
                                             <tr>
-                                                <th>Order</th>
-                                                <th>Old Print Cost</th>
-                                                <th>New Print Cost</th>
-                                                <th>Old Total</th>
-                                                <th>New Total</th>
-                                                <th>Change</th>
+                                                <th>Đơn hàng</th>
+                                                <th>Chi phí in cũ</th>
+                                                <th>Chi phí in mới</th>
+                                                <th>Tổng cũ</th>
+                                                <th>Tổng mới</th>
+                                                <th>Thay đổi</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -334,16 +334,16 @@ const BatchRemake = () => {
                         {/* Label Convert Results - Show old/new tracking */}
                         {results.type === 'Label' && results.results?.length > 0 && (
                             <div className="results-details label-details">
-                                <h4><Tag size={20} /> Label Convert Results</h4>
+                                <h4><Tag size={20} /> Kết quả chuyển đổi nhãn</h4>
                                 <div className="pricing-results-table">
                                     <table>
                                         <thead>
                                             <tr>
-                                                <th>Order</th>
-                                                <th>Old Tracking</th>
-                                                <th>New Tracking</th>
-                                                <th>Updated</th>
-                                                <th>Convert Label</th>
+                                                <th>Đơn hàng</th>
+                                                <th>Mã vận đơn cũ</th>
+                                                <th>Mã vận đơn mới</th>
+                                                <th>Đã cập nhật</th>
+                                                <th>Chuyển đổi nhãn</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -352,7 +352,7 @@ const BatchRemake = () => {
                                                     <td className="order-id">#{r.order_id}</td>
                                                     <td style={{fontSize: '12px', fontFamily: 'monospace'}}>{r.old_tracking || '-'}</td>
                                                     <td style={{fontSize: '12px', fontFamily: 'monospace'}}><strong>{r.new_tracking || '-'}</strong></td>
-                                                    <td>{r.tracking_updated ? <><Check size={16} /> Yes</> : <><Minus size={16} /> No change</>}</td>
+                                                    <td>{r.tracking_updated ? <><Check size={16} /> Yes</> : <><Minus size={16} /> Không thay đổi</>}</td>
                                                     <td>{r.convert_label ? <Check size={16} /> : <X size={16} />}</td>
                                                 </tr>
                                             ))}
@@ -365,7 +365,7 @@ const BatchRemake = () => {
                         {/* Success Details - QR/Des */}
                         {results.type !== 'Pricing' && results.results?.length > 0 && (
                             <div className="results-details">
-                                <h4><CheckCircle2 size={20} /> Processed Orders</h4>
+                                <h4><CheckCircle2 size={20} /> Đơn đã xử lý</h4>
                                 <div className="results-list">
                                     {results.results.map((r, idx) => (
                                         <div key={idx} className={`result-item ${r.success ? 'success' : 'warning'}`}>
@@ -383,7 +383,7 @@ const BatchRemake = () => {
                         {/* Failed Orders */}
                         {results.failed_orders?.length > 0 && (
                             <div className="results-details failed">
-                                <h4><XCircle size={20} /> Failed Orders</h4>
+                                <h4><XCircle size={20} /> Đơn thất bại</h4>
                                 <div className="results-list">
                                     {results.failed_orders.map((f, idx) => (
                                         <div key={idx} className="result-item error">

@@ -33,7 +33,7 @@ const Toast = ({ toasts, onRemove }) => {
               e.stopPropagation();
               onRemove(toast.id);
             }}
-            aria-label="Close"
+            aria-label="Đóng"
           >
             <X size={16} />
           </button>

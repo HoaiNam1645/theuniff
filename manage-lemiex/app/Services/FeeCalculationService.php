@@ -16,19 +16,33 @@ class FeeCalculationService
      * 
      * @param int $tierId Tier ID (0:Silver, 1:Gold, 2:Platinum, 3:Diamond)
      * @param int $stitchCount Number of stitches
+     * @param int|null $productId Product-specific pricing takes precedence over the global tier table
      * @return float Extra fee amount
      */
-    public function calExtraFee(int $tierId, int $stitchCount): float
+    public function calExtraFee(int $tierId, int $stitchCount, ?int $productId = null): float
     {
         try {
-            $extraFee = ExtraFee::where('tier_id', $tierId)
+            $scope = ExtraFee::where('tier_id', $tierId);
+
+            // A product with its own stitch table must not inherit the global table.
+            // Products without an override continue using the existing tier-wide pricing.
+            $hasProductPricing = $productId !== null
+                && (clone $scope)->where('product_id', $productId)->exists();
+
+            $scope = $hasProductPricing
+                ? $scope->where('product_id', $productId)
+                : $scope->whereNull('product_id');
+
+            $extraFee = (clone $scope)
                 ->where('min_stitch', '<=', $stitchCount)
                 ->where('max_stitch', '>=', $stitchCount)
+                ->orderBy('min_stitch')
                 ->first();
 
             if ($extraFee) {
                 Log::info('Extra fee calculated', [
                     'tier_id' => $tierId,
+                    'product_id' => $productId,
                     'stitch_count' => $stitchCount,
                     'amount' => $extraFee->amount
                 ]);
@@ -37,13 +51,14 @@ class FeeCalculationService
             }
 
             // If no matching range found, check if stitch count exceeds max
-            $maxFee = ExtraFee::where('tier_id', $tierId)
+            $maxFee = (clone $scope)
                 ->orderBy('max_stitch', 'desc')
                 ->first();
 
             if ($maxFee && $stitchCount > $maxFee->max_stitch) {
                 Log::info('Extra fee calculated (max range)', [
                     'tier_id' => $tierId,
+                    'product_id' => $productId,
                     'stitch_count' => $stitchCount,
                     'amount' => $maxFee->amount
                 ]);
@@ -53,6 +68,7 @@ class FeeCalculationService
 
             Log::info('No extra fee found', [
                 'tier_id' => $tierId,
+                'product_id' => $productId,
                 'stitch_count' => $stitchCount
             ]);
 
@@ -60,6 +76,7 @@ class FeeCalculationService
         } catch (\Exception $e) {
             Log::error('Failed to calculate extra fee', [
                 'tier_id' => $tierId,
+                'product_id' => $productId,
                 'stitch_count' => $stitchCount,
                 'error' => $e->getMessage()
             ]);

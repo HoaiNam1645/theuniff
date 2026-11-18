@@ -55,7 +55,7 @@ const Welcome = () => {
                 fontSize: '14px',
                 fontWeight: '500'
             }}>
-                Current Role: <span style={{ color: '#7c3aed' }}>{role}</span>
+                Vai trò hiện tại: <span style={{ color: '#7c3aed' }}>{role}</span>
             </div>
 
             <style>{`

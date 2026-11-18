@@ -282,7 +282,7 @@ const FloatingChatbox = () => {
                           e.target.style.height = Math.min(e.target.scrollHeight, 80) + 'px';
                         }}
                       />
-                      <button type="submit" disabled={sending || !message.trim()} aria-label="Send"><Send size={18} /></button>
+                      <button type="submit" disabled={sending || !message.trim()} aria-label="Gửi"><Send size={18} /></button>
                     </form>
                   </>
                 )}

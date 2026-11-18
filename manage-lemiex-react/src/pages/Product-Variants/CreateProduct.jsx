@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../contexts/ToastContext';
 import { Plus, X } from 'lucide-react';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
+import FileUploadInput from '../../components/FileUploadInput/FileUploadInput';
 import productService from '../../services/productService';
 import './CreateProduct.css';
 
@@ -90,6 +91,7 @@ const CreateProduct = () => {
       width: null,
       height: null,
       supplier_price: null,
+      url_mockup: '',
       prices: [],
     };
     setVariants(prev => [...prev, newVariant]);
@@ -298,11 +300,10 @@ const CreateProduct = () => {
 
             <div className="form-group">
               <label className="form-label">{t('createProduct.mockupUrl', 'Mockup URL')}</label>
-              <input
-                type="url"
-                className="form-input"
+              <FileUploadInput
                 value={productData.mockup}
-                onChange={(e) => handleProductChange('mockup', e.target.value)}
+                onChange={(url) => handleProductChange('mockup', url)}
+                type="mockup"
                 placeholder="https://example.com/mockup.jpg"
               />
             </div>
@@ -411,6 +412,16 @@ const CreateProduct = () => {
                           <option key={idx} value={size} />
                         ))}
                       </datalist>
+                    </div>
+
+                    <div className="form-group">
+                      <label className="form-label">{t('productVariants.columns.mockup', 'Mockup')}</label>
+                      <FileUploadInput
+                        value={variant.url_mockup || ''}
+                        onChange={(url) => updateVariant(variant.id, 'url_mockup', url)}
+                        type="mockup"
+                        placeholder={t('productVariants.mockupPlaceholder', 'https://…/anh.jpg')}
+                      />
                     </div>
 
                     <div className="form-group">

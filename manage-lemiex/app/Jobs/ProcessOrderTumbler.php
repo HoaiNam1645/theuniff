@@ -100,6 +100,14 @@ class ProcessOrderTumbler implements ShouldQueue
                 ]);
             }
 
+            $immediateStockResult = $orderService->deductStockImmediatelyForConfiguredSeller($order);
+            if ($immediateStockResult['applied'] && !$immediateStockResult['success']) {
+                Log::warning('Tumbler order created without immediate stock deduction', [
+                    'order_id' => $this->orderId,
+                    'error' => $immediateStockResult['message'] ?? 'Unknown',
+                ]);
+            }
+
             // Step 5: Calculate pricing (simpler for Tumbler - no extra fees)
             Log::info('Calculating pricing for Tumbler order', ['order_id' => $this->orderId]);
             $pricingResult = $this->calculateTumblerPricing($order, $pricingService);

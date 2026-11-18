@@ -38,7 +38,7 @@ const TimelineModal = ({ orderId, orderStt, onClose }) => {
         <div className="timeline-modal-header">
           <h2>{t('orders.modal.timeline', 'Order Timeline')}</h2>
           <p className="timeline-order-info">{t('orders.detail.orderStt', 'Order')} #{orderStt}</p>
-          <button className="timeline-modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="timeline-modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="timeline-modal-body">

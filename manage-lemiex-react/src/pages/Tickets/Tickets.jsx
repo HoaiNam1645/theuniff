@@ -426,7 +426,7 @@ const Tickets = () => {
       {loading ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '60px 20px' }}>
           <LoadingSpinner />
-          <p style={{ marginTop: '16px', color: '#6b7280' }}>Loading tickets...</p>
+          <p style={{ marginTop: '16px', color: '#6b7280' }}>Đang tải yêu cầu hỗ trợ...</p>
         </div>
       ) : tickets.length === 0 ? (
         <div className="panel panel-pad" style={{ textAlign: 'center' }}>

@@ -31,7 +31,7 @@ const VariantProductionsModal = ({ isOpen, onClose, variantId, productions }) =>
             <h2 className="vpm-title">{t('variantProductions.title', 'Productions for Variant')}</h2>
             <p className="vpm-subtitle">{t('variantProductions.variantId', 'Variant ID')}: <strong>{variantId}</strong></p>
           </div>
-          <button className="vpm-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="vpm-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="vpm-body">

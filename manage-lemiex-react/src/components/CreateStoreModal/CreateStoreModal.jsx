@@ -163,7 +163,7 @@ const CreateStoreModal = ({ isOpen, onClose, onSuccess, currentUser }) => {
             <h2>{t('storeModals.createTitle', 'Add New Store')}</h2>
             <p className="create-store-subtitle">{t('storeModals.createSubtitle', 'Create a new store for a seller')}</p>
           </div>
-          <button className="create-store-modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="create-store-modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <form onSubmit={handleSubmit}>

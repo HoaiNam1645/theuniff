@@ -66,6 +66,16 @@ const CreateUser = () => {
     fetchTiers();
   }, []);
 
+  useEffect(() => {
+    const selectedRole = roles.find(role => role.id === parseInt(formData.role_id));
+    if (selectedRole?.name !== 'Seller' || tiers.length === 0) return;
+
+    setFormData(prev => {
+      const hasValidTier = tiers.some(tier => tier.tier_id === Number(prev.tier_id));
+      return hasValidTier ? prev : { ...prev, tier_id: tiers[0].tier_id };
+    });
+  }, [roles, tiers, formData.role_id]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => {
@@ -77,7 +87,10 @@ const CreateUser = () => {
       // Reset tier_id to 0 when changing from Seller to another role
       if (name === 'role_id') {
         const selectedRole = roles.find(r => r.id === parseInt(value));
-        if (selectedRole?.name !== 'Seller') {
+        if (selectedRole?.name === 'Seller') {
+          const hasValidTier = tiers.some(tier => tier.tier_id === Number(newData.tier_id));
+          if (!hasValidTier) newData.tier_id = tiers[0]?.tier_id ?? 0;
+        } else {
           newData.tier_id = 0;
         }
       }
@@ -298,130 +311,25 @@ const CreateUser = () => {
             </div>
           </div>
 
-          {/* Integration Settings */}
+          {isSellerRole() && (
           <div className="form-section">
-            <h3 className="section-title">{t('users.form.integrationSettings', 'Integration Settings')}</h3>
             <div className="form-grid">
               <div className="form-group">
-                <label htmlFor="webhook_url">{t('users.form.webhookUrl', 'Webhook URL')}</label>
-                <input
-                  type="url"
-                  id="webhook_url"
-                  name="webhook_url"
-                  placeholder={t('users.form.webhookUrl', 'Webhook URL')}
-                  value={formData.webhook_url}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="telegram_id">{t('users.form.telegramId', 'Telegram ID')}</label>
-                <input
-                  type="text"
-                  id="telegram_id"
-                  name="telegram_id"
-                  placeholder={t('users.form.telegramId', 'Telegram ID')}
-                  value={formData.telegram_id}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="form-group full-width">
-                <label htmlFor="api_key">{t('users.form.apiKey', 'API Key')}</label>
-                <input
-                  type="text"
-                  id="api_key"
-                  name="api_key"
-                  placeholder={t('users.form.apiKey', 'API Key')}
-                  value={formData.api_key}
-                  onChange={handleChange}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Debit Settings */}
-          <div className="form-section">
-            <h3 className="section-title">{t('users.form.debitSettings', 'Debit Settings')}</h3>
-            <div className="form-grid">
-              <div className="form-group">
-                <label htmlFor="max_debit">{t('users.form.maxDebit', 'Max Debit')}</label>
-                <input
-                  type="number"
-                  id="max_debit"
-                  name="max_debit"
-                  placeholder="0"
-                  value={formData.max_debit}
-                  onChange={handleChange}
-                  min="0"
-                  step="0.01"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="max_date_debit">{t('users.form.maxDateDebit', 'Max Date Debit')}</label>
-                <input
-                  type="number"
-                  id="max_date_debit"
-                  name="max_date_debit"
-                  placeholder="0"
-                  value={formData.max_date_debit}
-                  onChange={handleChange}
-                  min="0"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="min_date_debit">{t('users.form.minDateDebit', 'Min Date Debit')}</label>
-                <input
-                  type="number"
-                  id="min_date_debit"
-                  name="min_date_debit"
-                  placeholder="0"
-                  value={formData.min_date_debit}
-                  onChange={handleChange}
-                  min="0"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Additional Options */}
-          <div className="form-section">
-            <h3 className="section-title">{t('users.form.additionalOptions', 'Additional Options')}</h3>
-            <div className="form-grid">
-              <div className="form-group">
-                <label htmlFor="is_support_us">{t('users.form.supportUs', 'Support Us')}</label>
+                <label htmlFor="tier_id">{t('users.columns.tier', 'Tier')}</label>
                 <select
-                  id="is_support_us"
-                  name="is_support_us"
-                  value={formData.is_support_us ? '1' : '0'}
-                  onChange={(e) => setFormData(prev => ({ ...prev, is_support_us: e.target.value === '1' }))}
+                  id="tier_id"
+                  name="tier_id"
+                  value={formData.tier_id}
+                  onChange={(e) => setFormData(prev => ({ ...prev, tier_id: parseInt(e.target.value) }))}
                 >
-                  <option value="0">{t('users.form.no', 'No')}</option>
-                  <option value="1">{t('users.form.yes', 'Yes')}</option>
+                  {tiers.map(tier => (
+                    <option key={tier.tier_id} value={tier.tier_id}>{tier.name}</option>
+                  ))}
                 </select>
               </div>
-
-              {isSellerRole() && (
-                <div className="form-group">
-                  <label htmlFor="tier_id">{t('users.columns.tier', 'Tier')}</label>
-                  <select
-                    id="tier_id"
-                    name="tier_id"
-                    value={formData.tier_id}
-                    onChange={(e) => setFormData(prev => ({ ...prev, tier_id: parseInt(e.target.value) }))}
-                  >
-                    {tiers.map(tier => (
-                      <option key={tier.tier_id} value={tier.tier_id}>
-                        {tier.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
             </div>
           </div>
+          )}
 
           <div className="form-actions">
             <button

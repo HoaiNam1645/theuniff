@@ -13,6 +13,15 @@ const orderService = {
     }
   },
 
+  async createAdminOrder(orderData) {
+    try {
+      const response = await api.post('/orders/admin-create', orderData);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
   /**
    * Get orders list with filters
    */

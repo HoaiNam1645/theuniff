@@ -68,7 +68,7 @@ const UpdateStockModal = ({ isOpen, onClose, product, onSuccess }) => {
       <div className="modal-content update-stock-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title">{t('updateStock.title', 'Update Stock')}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <div className="modal-body">

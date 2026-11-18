@@ -1,9 +1,9 @@
 const Surcharge = () => {
   return (
     <div className="page-container">
-      <h1 className="page-title">Surcharge</h1>
+      <h1 className="page-title">Phụ phí</h1>
       <div className="page-content">
-        <p>Hello World - Surcharge Page</p>
+        <p>Trang phụ phí</p>
       </div>
     </div>
   );

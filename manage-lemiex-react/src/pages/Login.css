@@ -26,62 +26,13 @@
 
 /* ===== Cột trái: ảnh ===== */
 
-/* Gradient nằm sẵn dưới ảnh: ảnh hỏng hoặc mạng chậm thì cột này vẫn ra
-   hình thay vì một ô trắng. */
+/* Giữ trọn poster dọc; màu nền lấp phần trống trên màn hình rộng. */
 .login-visual {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 40px;
-    background-color: #1e293b;
-    background-image: linear-gradient(135deg, #334155 0%, #0f172a 100%);
-    background-size: cover;
+    background-color: #ffdb55;
+    background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
-}
-
-/* Lớp phủ tối để chữ trắng đọc được trên mọi vùng ảnh */
-.login-visual-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        180deg,
-        rgb(20 12 35 / 0.55) 0%,
-        rgb(20 12 35 / 0.35) 40%,
-        rgb(20 12 35 / 0.85) 100%
-    );
-}
-
-.login-visual-top,
-.login-visual-bottom {
-    position: relative;
-    z-index: 1;
-}
-
-.login-visual-logo {
-    width: 220px;
-    height: auto;
-    border-radius: var(--radius-md);
-    background: #fff;
-    padding: 10px 14px;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
-}
-
-.login-visual-bottom h2 {
-    margin: 0 0 8px;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.25;
-    color: #fff;
-}
-
-.login-visual-bottom p {
-    margin: 0;
-    max-width: 42ch;
-    font-size: 15px;
-    line-height: 1.6;
-    color: rgb(255 255 255 / 0.75);
 }
 
 /* ===== Cột phải: form ===== */
@@ -135,15 +86,6 @@
 .login-card {
     width: 100%;
     max-width: 360px;
-}
-
-/* Logo rút gọn chỉ dùng khi cột ảnh đã ẩn (xem media query cuối file) */
-.login-logo-compact {
-    display: none;
-    width: 164px;
-    height: auto;
-    border-radius: var(--radius-md);
-    margin-bottom: 24px;
 }
 
 .login-card h1 {
@@ -376,10 +318,6 @@
 
     .login-visual {
         display: none;
-    }
-
-    .login-logo-compact {
-        display: block;
     }
 }
 

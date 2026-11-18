@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useToast } from '../../contexts/ToastContext';
 import { ArrowLeft, ClipboardList, AlertTriangle, Truck, MapPin, Package, Info, Check } from 'lucide-react';
 import orderService from '../../services/orderService';
 import storeService from '../../services/storeService';
 import ProductVariantCascade from '../../components/ProductVariantCascade/ProductVariantCascade';
 import { ORDER_STATUSES, SHIPPING_METHODS, SHIPPING_SERVICES } from '../../constants/orderConstants';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrderNoDesign.css';
 
 const CreateOrderNoDesign = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
   const [loading, setLoading] = useState(false);
@@ -166,15 +169,15 @@ const CreateOrderNoDesign = () => {
       const response = await orderService.createOrder(orderData);
 
       if (response.status) {
-        toast.success(`Order created successfully! Order ID: ${response.data.order_id}`);
+        toast.success(`Tạo đơn hàng thành công! Mã đơn: ${response.data.order_id}`);
         // Optional: Navigate after a short delay
         setTimeout(() => navigate('/orders'), 1500);
       } else {
-        toast.error(response.message || 'Failed to create order');
+        toast.error(response.message || 'Không thể tạo đơn hàng');
       }
     } catch (err) {
-      console.error('Error creating order:', err);
-      const errorMessage = err.response?.data?.message || err.message || 'Failed to create order';
+      console.error('Lỗi khi tạo đơn hàng:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Không thể tạo đơn hàng';
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -185,28 +188,28 @@ const CreateOrderNoDesign = () => {
     <div className="page-container order-form-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Create Order - No Design</h1>
+          <h1 className="page-title">Tạo đơn - Không thiết kế</h1>
           <p className="page-subtitle">
-            Create blank product orders without design files. Provide shipping address instead of labels.
+            Tạo đơn sản phẩm trống không có tệp thiết kế. Cung cấp địa chỉ giao hàng thay cho nhãn vận chuyển.
           </p>
         </div>
         <button className="btn btn-secondary" onClick={() => navigate('/orders')}>
-          <ArrowLeft size={16} /> Back to Orders
+          <ArrowLeft size={16} /> Quay lại danh sách đơn
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="order-form">
-        {/* Order Information */}
+        {/* Thông tin đơn hàng */}
         <div className="form-section">
           <div className="section-header">
-            <h2><ClipboardList size={20} /> Order Information</h2>
-            <span className="section-badge">Required</span>
+            <h2><ClipboardList size={20} /> Thông tin đơn hàng</h2>
+            <span className="section-badge">Bắt buộc</span>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
               <label htmlFor="ref_id">
-                Order Reference ID <span className="required">*</span>
+                Mã tham chiếu đơn hàng <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -217,17 +220,17 @@ const CreateOrderNoDesign = () => {
                 placeholder="e.g., ORDER-12345"
                 required
               />
-              <small>Unique identifier for this order</small>
+              <small>Mã định danh duy nhất của đơn hàng</small>
             </div>
 
             <div className="form-group">
               <label htmlFor="api_key">
-                Store / API Key <span className="required">*</span>
+                Cửa hàng / API Key <span className="required">*</span>
               </label>
               {loadingStores ? (
                 <div className="loading-select">
                   <span className="spinner-small"></span>
-                  Loading stores...
+                  Đang tải cửa hàng...
                 </div>
               ) : stores.length > 0 ? (
                 <>
@@ -239,15 +242,15 @@ const CreateOrderNoDesign = () => {
                     required
                     style={{ width: '100%' }}
                   >
-                    <option value="">Select a store...</option>
+                    <option value="">Chọn cửa hàng...</option>
                     {stores.map((store) => (
                       <option key={store.id} value={store.api_key || ''}>
-                        {store.name} {store.api_key ? `(${store.api_key.substring(0, 20)}...)` : '(No API Key)'}
+                        {store.name} {store.api_key ? `(${store.api_key.substring(0, 20)}...)` : '(Không có API Key)'}
                       </option>
                     ))}
                   </select>
                   <small style={{ display: 'block', marginTop: '4px', color: '#666' }}>
-                    {stores.length} store(s) available • Selected: {formData.api_key ? 'Yes' : 'None'}
+                    {stores.length} cửa hàng khả dụng • Đã chọn: {formData.api_key ? 'Có' : 'Không'}
                   </small>
                 </>
               ) : (
@@ -258,18 +261,18 @@ const CreateOrderNoDesign = () => {
                     name="api_key"
                     value={formData.api_key}
                     onChange={handleInputChange}
-                    placeholder="Your API key"
+                    placeholder="API key của bạn"
                     required
                   />
                   <small style={{ display: 'block', marginTop: '4px', color: '#f59e0b' }}>
-                    <AlertTriangle size={16} /> No stores found. Please enter API key manually or contact admin.
+                    <AlertTriangle size={16} /> Không tìm thấy cửa hàng. Vui lòng nhập API key thủ công hoặc liên hệ quản trị viên.
                   </small>
                 </>
               )}
             </div>
 
             <div className="form-group">
-              <label htmlFor="seller_ref">Seller Reference</label>
+              <label htmlFor="seller_ref">Tham chiếu người bán</label>
               <input
                 type="text"
                 id="seller_ref"
@@ -278,12 +281,12 @@ const CreateOrderNoDesign = () => {
                 onChange={handleInputChange}
                 placeholder="e.g., SHOP-12345"
               />
-              <small>Optional seller reference</small>
+              <small>Tham chiếu tùy chọn của người bán</small>
             </div>
 
             <div className="form-group">
               <label htmlFor="order_status">
-                Order Status <span className="required">*</span>
+                Trạng thái đơn hàng <span className="required">*</span>
               </label>
               <select
                 id="order_status"
@@ -294,28 +297,28 @@ const CreateOrderNoDesign = () => {
               >
                 {ORDER_STATUSES.map((status) => (
                   <option key={status.value} value={status.value}>
-                    {status.label}
+                    {getOrderStatusLabel(status.value, t)}
                   </option>
                 ))}
               </select>
               <small>
-                {ORDER_STATUSES.find(s => s.value === formData.order_status)?.description || 'Order priority level'}
+                {ORDER_STATUSES.find(s => s.value === formData.order_status)?.description || 'Mức độ ưu tiên của đơn hàng'}
               </small>
             </div>
           </div>
         </div>
 
-        {/* Shipping Information */}
+        {/* Thông tin vận chuyển */}
         <div className="form-section">
           <div className="section-header">
-            <h2><Truck size={20} /> Shipping Information</h2>
-            <span className="section-badge">Required</span>
+            <h2><Truck size={20} /> Thông tin vận chuyển</h2>
+            <span className="section-badge">Bắt buộc</span>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
               <label htmlFor="shipping_method">
-                Shipping Method <span className="required">*</span>
+                Phương thức vận chuyển <span className="required">*</span>
               </label>
               <select
                 id="shipping_method"
@@ -336,7 +339,7 @@ const CreateOrderNoDesign = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="shipping_service">Shipping Service</label>
+              <label htmlFor="shipping_service">Dịch vụ vận chuyển</label>
               <select
                 id="shipping_service"
                 name="shipping_service"
@@ -357,30 +360,30 @@ const CreateOrderNoDesign = () => {
 
 
             <div className="form-group full-width">
-              <label htmlFor="note">Order Notes</label>
+              <label htmlFor="note">Ghi chú đơn hàng</label>
               <textarea
                 id="note"
                 name="note"
                 value={formData.note}
                 onChange={handleInputChange}
-                placeholder="Add any special instructions or notes..."
+                placeholder="Thêm hướng dẫn hoặc ghi chú đặc biệt..."
                 rows="3"
               />
             </div>
           </div>
         </div>
 
-        {/* Shipping Address */}
+        {/* Địa chỉ giao hàng */}
         <div className="form-section">
           <div className="section-header">
-            <h2><MapPin size={20} /> Shipping Address</h2>
-            <span className="section-badge">Required</span>
+            <h2><MapPin size={20} /> Địa chỉ giao hàng</h2>
+            <span className="section-badge">Bắt buộc</span>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
               <label htmlFor="address_name">
-                Recipient Name <span className="required">*</span>
+                Tên người nhận <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -391,11 +394,11 @@ const CreateOrderNoDesign = () => {
                 placeholder="John Doe"
                 required
               />
-              <small>Full name of the recipient</small>
+              <small>Họ tên đầy đủ của người nhận</small>
             </div>
 
             <div className="form-group">
-              <label htmlFor="address_phone">Phone Number</label>
+              <label htmlFor="address_phone">Số điện thoại</label>
               <input
                 type="tel"
                 id="address_phone"
@@ -404,12 +407,12 @@ const CreateOrderNoDesign = () => {
                 onChange={handleAddressChange}
                 placeholder="+1234567890"
               />
-              <small>Contact phone number</small>
+              <small>Số điện thoại liên hệ</small>
             </div>
 
             <div className="form-group full-width">
               <label htmlFor="address_street1">
-                Street Address <span className="required">*</span>
+                Địa chỉ <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -420,24 +423,24 @@ const CreateOrderNoDesign = () => {
                 placeholder="123 Main Street"
                 required
               />
-              <small>Street address, P.O. box, company name, c/o</small>
+              <small>Địa chỉ đường, hộp thư, tên công ty hoặc người nhận thay</small>
             </div>
 
             <div className="form-group full-width">
-              <label htmlFor="address_street2">Apartment, suite, etc.</label>
+              <label htmlFor="address_street2">Căn hộ, phòng, tầng...</label>
               <input
                 type="text"
                 id="address_street2"
                 name="street2"
                 value={formData.address.street2}
                 onChange={handleAddressChange}
-                placeholder="Apartment, suite, unit, building, floor, etc."
+                placeholder="Căn hộ, phòng, tòa nhà, tầng..."
               />
             </div>
 
             <div className="form-group">
               <label htmlFor="address_city">
-                City <span className="required">*</span>
+                Thành phố <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -452,7 +455,7 @@ const CreateOrderNoDesign = () => {
 
             <div className="form-group">
               <label htmlFor="address_state">
-                State/Province <span className="required">*</span>
+                Tỉnh/Bang <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -463,12 +466,12 @@ const CreateOrderNoDesign = () => {
                 placeholder="NY"
                 required
               />
-              <small>State, province, or region</small>
+              <small>Tỉnh, bang hoặc khu vực</small>
             </div>
 
             <div className="form-group">
               <label htmlFor="address_zip">
-                ZIP/Postal Code <span className="required">*</span>
+                Mã bưu chính <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -483,7 +486,7 @@ const CreateOrderNoDesign = () => {
 
             <div className="form-group">
               <label htmlFor="address_country">
-                Country <span className="required">*</span>
+                Quốc gia <span className="required">*</span>
               </label>
               <select
                 id="address_country"
@@ -492,24 +495,24 @@ const CreateOrderNoDesign = () => {
                 onChange={handleAddressChange}
                 required
               >
-                <option value="US">United States</option>
+                <option value="US">Hoa Kỳ</option>
                 <option value="CA">Canada</option>
-                <option value="GB">United Kingdom</option>
-                <option value="AU">Australia</option>
-                <option value="DE">Germany</option>
-                <option value="FR">France</option>
-                <option value="JP">Japan</option>
-                <option value="VN">Vietnam</option>
+                <option value="GB">Vương quốc Anh</option>
+                <option value="AU">Úc</option>
+                <option value="DE">Đức</option>
+                <option value="FR">Pháp</option>
+                <option value="JP">Nhật Bản</option>
+                <option value="VN">Việt Nam</option>
               </select>
-              <small>Select the destination country</small>
+              <small>Chọn quốc gia nhận hàng</small>
             </div>
           </div>
 
           <div className="info-box">
             <span className="info-icon"><Package size={16} /></span>
             <div>
-              <strong>NO DESIGN Orders:</strong> We'll create shipping labels based on this address.
-              No need to provide TikTok shipping labels for this order type.
+              <strong>ĐƠN KHÔNG THIẾT KẾ:</strong> Hệ thống sẽ tạo nhãn vận chuyển dựa trên địa chỉ này.
+              Không cần cung cấp nhãn vận chuyển TikTok cho loại đơn này.
             </div>
           </div>
         </div>
@@ -517,23 +520,23 @@ const CreateOrderNoDesign = () => {
         {/* Line Items */}
         <div className="form-section">
           <div className="section-header">
-            <h2><Package size={20} /> Products</h2>
+            <h2><Package size={20} /> Sản phẩm</h2>
             <button type="button" className="btn btn-sm btn-primary" onClick={addItem}>
-              + Add Product
+              + Thêm sản phẩm
             </button>
           </div>
 
           {formData.line_items.map((item, index) => (
             <div key={index} className="line-item-card">
               <div className="line-item-header">
-                <h3>Product #{index + 1}</h3>
+                <h3>Sản phẩm #{index + 1}</h3>
                 {formData.line_items.length > 1 && (
                   <button
                     type="button"
                     className="btn btn-sm btn-danger"
                     onClick={() => removeItem(index)}
                   >
-                    Remove
+                    Xóa
                   </button>
                 )}
               </div>
@@ -541,7 +544,7 @@ const CreateOrderNoDesign = () => {
               <div className="form-grid">
                 <div className="form-group full-width">
                   <label>
-                    Product Variant <span className="required">*</span>
+                    Biến thể sản phẩm <span className="required">*</span>
                   </label>
                   <ProductVariantCascade
                     value={item.variant_id}
@@ -549,19 +552,19 @@ const CreateOrderNoDesign = () => {
                     onVariantSelect={(variantData) => handleVariantSelect(index, variantData)}
                   />
                   <small>
-                    Select product, then color, then size to get the variant
+                    Chọn sản phẩm, sau đó chọn màu và kích thước để lấy biến thể
                   </small>
                 </div>
 
                 <div className="form-group full-width">
                   <label>
-                    Variant ID <span className="required">*</span>
+                    Mã biến thể <span className="required">*</span>
                   </label>
                   <input
                     type="text"
                     value={item.variant_id || ''}
                     readOnly
-                    placeholder="Select product, color, and size above"
+                    placeholder="Chọn sản phẩm, màu và kích thước ở trên"
                     required
                     style={{
                       background: item.variant_id ? '#f0fdf4' : '#f9fafb',
@@ -579,7 +582,7 @@ const CreateOrderNoDesign = () => {
 
                 <div className="form-group">
                   <label>
-                    Quantity <span className="required">*</span>
+                    Số lượng <span className="required">*</span>
                   </label>
                   <input
                     type="number"
@@ -591,7 +594,7 @@ const CreateOrderNoDesign = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Sides</label>
+                  <label>Số mặt</label>
                   <input
                     type="number"
                     value={item.sides}
@@ -602,7 +605,7 @@ const CreateOrderNoDesign = () => {
 
                 <div className="form-group full-width">
                   <label>
-                    Mockup Front URL <span className="required">*</span>
+                    URL ảnh mẫu mặt trước <span className="required">*</span>
                   </label>
                   <input
                     type="url"
@@ -611,11 +614,11 @@ const CreateOrderNoDesign = () => {
                     placeholder="https://example.com/mockup-front.png"
                     required
                   />
-                  <small>At least one mockup is required</small>
+                  <small>Cần ít nhất một ảnh mẫu</small>
                 </div>
 
                 <div className="form-group">
-                  <label>Mockup Back URL</label>
+                  <label>URL ảnh mẫu mặt sau</label>
                   <input
                     type="url"
                     value={item.mockup_back}
@@ -625,7 +628,7 @@ const CreateOrderNoDesign = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Mockup Sleeve Left URL</label>
+                  <label>URL ảnh mẫu tay trái</label>
                   <input
                     type="url"
                     value={item.mockup_sleeve_left}
@@ -635,7 +638,7 @@ const CreateOrderNoDesign = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Mockup Sleeve Right URL</label>
+                  <label>URL ảnh mẫu tay phải</label>
                   <input
                     type="url"
                     value={item.mockup_sleeve_right}
@@ -645,7 +648,7 @@ const CreateOrderNoDesign = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Style ID</label>
+                  <label>Mã kiểu dáng</label>
                   <input
                     type="text"
                     value={item.id_style}
@@ -658,7 +661,7 @@ const CreateOrderNoDesign = () => {
               <div className="info-box">
                 <span className="info-icon"><Info size={16} /></span>
                 <div>
-                  <strong>NO DESIGN Order:</strong> Print files must be empty. This is for blank
+                  <strong>ĐƠN KHÔNG THIẾT KẾ:</strong> Tệp in phải để trống. Đây là đơn sản phẩm trống
                   products only. We'll create shipping labels based on the address provided above.
                 </div>
               </div>
@@ -669,7 +672,7 @@ const CreateOrderNoDesign = () => {
         {/* Submit Button */}
         <div className="form-actions">
           <button type="button" className="btn btn-secondary" onClick={() => navigate('/orders')}>
-            Cancel
+            Hủy
           </button>
           <button
             type="submit"
@@ -677,7 +680,7 @@ const CreateOrderNoDesign = () => {
             disabled={loading}
             style={{ minWidth: '180px', opacity: loading ? 0.6 : 1 }}
           >
-            {loading ? 'Creating...' : <><Check size={16} /> Create Order</>}
+            {loading ? 'Đang tạo...' : <><Check size={16} /> Tạo đơn hàng</>}
           </button>
         </div>
       </form>

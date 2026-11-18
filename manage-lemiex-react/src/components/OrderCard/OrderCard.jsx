@@ -8,10 +8,13 @@ import orderService from '../../services/orderService';
 import TimelineModal from '../TimelineModal/TimelineModal';
 import FulfillStatusSelect from '../FulfillStatusSelect/FulfillStatusSelect';
 import { formatDateTime } from '../../utils/datetime';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
+import { useTranslation } from 'react-i18next';
 import './OrderCard.css';
 
 const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSelected, onSelect, showCheckbox }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const toast = useToast();
   const [userRole, setUserRole] = useState('');
   const [showTimeline, setShowTimeline] = useState(false);
@@ -69,17 +72,15 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
     return colors[tier] || colors.Silver;
   };
 
-  const formatStatus = (status) => {
-    return status
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
-  };
+  const formatStatus = (status) => status
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
     }).format(amount || 0);
   };
 
@@ -142,7 +143,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
   const handleRemakeSelected = async (e) => {
     e.stopPropagation();
     if (selectedMetaIds.length === 0) {
-      toast.error('Please select at least 1 design to remake');
+      toast.error('Vui lòng chọn ít nhất một thiết kế để tạo lại');
       return;
     }
 
@@ -170,7 +171,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
   const handleRemakeQr = async (e) => {
     e.stopPropagation();
     if (selectedItemIds.length === 0) {
-      toast.error('Please select at least 1 item to remake QR');
+      toast.error('Vui lòng chọn ít nhất một sản phẩm để tạo lại QR');
       return;
     }
 
@@ -242,7 +243,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
               className="status-badge"
               style={{ backgroundColor: getStatusColor(currentOrder.fulfill_status) }}
             >
-              {formatStatus(currentOrder.fulfill_status)}
+              {getOrderStatusLabel(currentOrder.fulfill_status, t)}
             </span>
           )}
           {currentOrder.days_since_created > 3 && currentOrder.fulfill_status !== 'shipped' && currentOrder.fulfill_status !== 'cancelled' && (
@@ -285,10 +286,10 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
           {/* Seller & Store - Admin & Staff */}
           {(userRole === 'Admin' || userRole === 'Staff') && order.seller && (
             <div className="info-section">
-              <div className="section-title"><Store size={16} /> Seller & Store</div>
+              <div className="section-title"><Store size={16} /> Người bán & Cửa hàng</div>
               <div className="info-row">
                 <div className="info-item">
-                  <span className="info-label">Seller</span>
+                  <span className="info-label">Người bán</span>
                   <span className="info-value">
                     {order.seller.username || 'N/A'}
                     {order.seller.tier && (
@@ -300,7 +301,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
                 </div>
                 {order.seller.store_name && (
                   <div className="info-item">
-                    <span className="info-label">Store</span>
+                    <span className="info-label">Cửa hàng</span>
                     <span className="info-value">{order.seller.store_name}</span>
                   </div>
                 )}
@@ -310,17 +311,17 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
 
           {/* Shipping */}
           <div className="info-section">
-            <div className="section-title"><Truck size={16} /> Shipping</div>
+            <div className="section-title"><Truck size={16} /> Vận chuyển</div>
             <div className="info-row">
               <div className="info-item">
-                <span className="info-label">Service</span>
+                <span className="info-label">Dịch vụ</span>
                 <span className="info-value">
                   {order.shipping?.service || 'N/A'} - {formatStatus(order.shipping?.method || 'standard')}
                 </span>
               </div>
               {order.shipping?.tracking_id && (
                 <div className="info-item">
-                  <span className="info-label">Tracking</span>
+                  <span className="info-label">Mã vận đơn</span>
                   <span className="info-value tracking-id">{order.shipping.tracking_id}</span>
                 </div>
               )}
@@ -331,7 +332,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
                 {order.shipping?.address && order.shipping.address.street1 && (
                   <div className="info-row">
                     <div className="info-item full-width">
-                      <span className="info-label">Address</span>
+                      <span className="info-label">Địa chỉ</span>
                       <span className="info-value address-text">
                         {order.shipping.address.street1}
                         {order.shipping.address.street2 && `, ${order.shipping.address.street2}`}
@@ -343,17 +344,17 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
                 <div className="info-row">
                   {order.shipping?.label_url && (
                     <div className="info-item">
-                      <span className="info-label">Shipping Label</span>
+                      <span className="info-label">Nhãn vận chuyển</span>
                       <a href={order.shipping.label_url} target="_blank" rel="noopener noreferrer" className="info-value link">
-                        View Label
+                        Xem nhãn
                       </a>
                     </div>
                   )}
                   {order.convert_label && (
                     <div className="info-item">
-                      <span className="info-label">Convert Label</span>
+                      <span className="info-label">Chuyển đổi nhãn</span>
                       <a href={order.convert_label} target="_blank" rel="noopener noreferrer" className="info-value link">
-                        View Convert
+                        Xem bản chuyển đổi
                       </a>
                     </div>
                   )}
@@ -364,7 +365,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
             {userRole === 'Seller' && order.shipping?.address && (
               <div className="info-row">
                 <div className="info-item full-width">
-                  <span className="info-label">Destination</span>
+                  <span className="info-label">Điểm đến</span>
                   <span className="info-value address-text">
                     {order.shipping.address.city}, {order.shipping.address.state}, {order.shipping.address.country}
                   </span>
@@ -376,37 +377,37 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
           {/* Pricing */}
           {order.pricing && (
             <div className="info-section costs-section">
-              <div className="section-title"><DollarSign size={16} /> Pricing</div>
+              <div className="section-title"><DollarSign size={16} /> Chi phí</div>
               <div className="costs-grid">
                 <div className="cost-item">
-                  <span className="cost-label">Print Cost</span>
+                  <span className="cost-label">Chi phí in</span>
                   <span className="cost-value">{formatCurrency(order.pricing.print_cost ?? 0)}</span>
                 </div>
                 <div className="cost-item">
-                  <span className="cost-label">Shipping Cost</span>
+                  <span className="cost-label">Phí vận chuyển</span>
                   <span className="cost-value">{formatCurrency(order.pricing.shipping_cost ?? 0)}</span>
                 </div>
                 {(order.pricing.extra_fee ?? 0) > 0 && (
                   <div className="cost-item">
-                    <span className="cost-label">Extra Fee</span>
+                    <span className="cost-label">Phụ phí</span>
                     <span className="cost-value">{formatCurrency(order.pricing.extra_fee)}</span>
                   </div>
                 )}
                 {(order.pricing.refund_fee ?? 0) > 0 && (
                   <div className="cost-item">
-                    <span className="cost-label">Refund Fee</span>
+                    <span className="cost-label">Phí hoàn</span>
                     <span className="cost-value refund">{formatCurrency(order.pricing.refund_fee)}</span>
                   </div>
                 )}
               </div>
               <div className="costs-total">
                 <div className="total-row">
-                  <span className="total-label">Total Cost</span>
+                  <span className="total-label">Tổng chi phí</span>
                   <span className="total-value">{formatCurrency(order.pricing.total_cost ?? 0)}</span>
                 </div>
                 {userRole === 'Admin' && order.pricing.profit_margin && (
                   <div className="profit-row">
-                    <span className="profit-label">Profit Margin</span>
+                    <span className="profit-label">Biên lợi nhuận</span>
                     <span className="profit-value">{order.pricing.profit_margin}%</span>
                   </div>
                 )}
@@ -418,7 +419,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
           {userRole === 'Staff' && order.items && order.items.length > 0 && (
             <div className="info-section items-details-section">
               <div className="section-title">
-                <Package size={16} /> Items Details
+                <Package size={16} /> Chi tiết sản phẩm
                 <div className="section-actions" style={{ marginLeft: 'auto', display: 'flex', gap: '8px' }}>
                   {selectedMetaIds.length > 0 && (
                     <button
@@ -450,7 +451,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
                         checked={selectedItemIds.includes(item.id)}
                         onChange={(e) => handleToggleItem(item.id, e)}
                         onClick={(e) => e.stopPropagation()}
-                        title="Select for QR Remake"
+                        title="Chọn để tạo lại QR"
                         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                       />
                       <span className="item-number">#{index + 1}</span>
@@ -490,7 +491,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
                       )
                     ))}
                     {!item.mockup && !item.mockup_back && (!item.designs || item.designs.every(d => !d.pdf_url)) && (
-                      <span className="no-mockup">No mockup available</span>
+                      <span className="no-mockup">Chưa có ảnh mẫu</span>
                     )}
                   </div>
 
@@ -506,7 +507,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
                               checked={selectedMetaIds.includes(design.meta_id)}
                               onChange={(e) => handleToggleMeta(design.meta_id, e)}
                               onClick={(e) => e.stopPropagation()}
-                              title="Select to remake"
+                              title="Chọn để tạo lại"
                             />
                           )}
                           <span className="design-position-label">{design.position.toUpperCase()}:</span>
@@ -533,7 +534,7 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
           {/* Production Status - Inline */}
           {(userRole === 'Admin' || userRole === 'Staff') && order.production_statuses && order.production_statuses.length > 0 && (
             <div className="production-status-inline">
-              <span className="production-inline-label"><Factory size={16} /> Production:</span>
+              <span className="production-inline-label"><Factory size={16} /> Sản xuất:</span>
               <div className="production-badges-inline">
                 {order.production_statuses.map((status, idx) => (
                   <span key={idx} className={`production-badge-small production-${status}`}>
@@ -567,9 +568,9 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
         <button
           className="action-btn action-btn-detail"
           onClick={(e) => handleActionClick(e, 'detail')}
-          title="View order details"
+          title="Xem chi tiết đơn hàng"
         >
-          Detail
+          Chi tiết
         </button>
 
         <button
@@ -578,9 +579,9 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
             e.stopPropagation();
             setShowTimeline(true);
           }}
-          title="View order timeline"
+          title="Xem lịch sử đơn hàng"
         >
-          Timeline
+          Lịch sử
         </button>
 
         {/* Edit button: Admin/Staff can edit any status, Seller only new_order/on_hold */}
@@ -590,9 +591,9 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
             <button
               className="action-btn action-btn-edit"
               onClick={(e) => handleActionClick(e, 'edit')}
-              title="Edit order information"
+              title="Sửa thông tin đơn hàng"
             >
-              Edit
+              Sửa
             </button>
           )}
 
@@ -601,9 +602,9 @@ const OrderCard = ({ order, onClick, onOrderUpdate, onCreateTicket, onEdit, isSe
           <button
             className="action-btn action-btn-support"
             onClick={(e) => handleActionClick(e, 'support')}
-            title="Contact support for this order"
+            title="Liên hệ hỗ trợ cho đơn hàng này"
           >
-            Support
+            Hỗ trợ
           </button>
         )}
       </div>

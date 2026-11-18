@@ -110,7 +110,7 @@ class ProductService
     /**
      * Create a variant for a product
      */
-    private function createVariant(Product $product, array $variantData): ProductVariant
+    public function createVariant(Product $product, array $variantData): ProductVariant
     {
         $variant = ProductVariant::create([
             'product_id' => $product->id,
@@ -126,6 +126,7 @@ class ProductService
             'width' => $variantData['width'] ?? null,
             'height' => $variantData['height'] ?? null,
             'supplier_price' => $variantData['supplier_price'] ?? null,
+            'url_mockup' => $variantData['url_mockup'] ?? null,
         ]);
 
         Log::info('Variant created', [

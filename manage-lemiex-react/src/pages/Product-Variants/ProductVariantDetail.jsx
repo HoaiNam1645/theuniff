@@ -3,14 +3,16 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle, ArrowLeft, Check, CheckCircle2, ChevronLeft, ChevronRight,
-  CircleDollarSign, ImageIcon, Package, Palette, Pencil
+  CircleDollarSign, ImageIcon, Package, Palette, Pencil, Plus
 } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 import DataTable from '../../components/DataTable/DataTable';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
+import FileUploadInput from '../../components/FileUploadInput/FileUploadInput';
 import Tooltip from '../../components/Tooltip/Tooltip';
 import EditProductModal from '../../components/EditProductModal/EditProductModal';
 import TierPricingModal from '../../components/TierPricingModal/TierPricingModal';
+import Modal from '../../components/Modal/Modal';
 import productService from '../../services/productService';
 import authService from '../../services/authService';
 import { getUserRole } from '../../utils/permissions';
@@ -39,6 +41,12 @@ const ProductVariantDetail = () => {
   const [showEditProductModal, setShowEditProductModal] = useState(false);
   const [editingVariantId, setEditingVariantId] = useState(null);
   const [editingVariantData, setEditingVariantData] = useState({});
+  const [showAddVariantModal, setShowAddVariantModal] = useState(false);
+  const [addingVariant, setAddingVariant] = useState(false);
+  const [newVariant, setNewVariant] = useState({
+    variant_id: '', sku: '', color: '', size: '', stock: 0,
+    supplier_price: '', url_mockup: '', active: true,
+  });
 
   // Tier Pricing Modal
   const [showTierPricingModal, setShowTierPricingModal] = useState(false);
@@ -76,9 +84,9 @@ const ProductVariantDetail = () => {
   };
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
     }).format(amount || 0);
   };
 
@@ -116,7 +124,7 @@ const ProductVariantDetail = () => {
       const response = await productService.updateVariant(variantId, editingVariantData);
 
       if (response.code === 200) {
-        toast.success('Variant updated successfully');
+        toast.success('Cập nhật biến thể thành công');
 
         // Update variant in state without reloading entire page
         setVariants(prevVariants =>
@@ -161,6 +169,60 @@ const ProductVariantDetail = () => {
     setEditingVariantData(prev => ({ ...prev, [field]: value }));
   };
 
+  const closeAddVariantModal = () => {
+    if (addingVariant) return;
+    setShowAddVariantModal(false);
+    setNewVariant({
+      variant_id: '', sku: '', color: '', size: '', stock: 0,
+      supplier_price: '', url_mockup: '', active: true,
+    });
+  };
+
+  const handleCreateVariant = async (event) => {
+    event.preventDefault();
+    const variantId = newVariant.variant_id.trim();
+
+    if (!variantId) {
+      toast.error('Vui lòng nhập mã biến thể');
+      return;
+    }
+
+    try {
+      setAddingVariant(true);
+      const response = await productService.createVariant(id, {
+        ...newVariant,
+        variant_id: variantId,
+        sku: newVariant.sku.trim() || null,
+        style: product?.style || null,
+        color: newVariant.color.trim() || null,
+        size: newVariant.size.trim() || null,
+        stock: Number(newVariant.stock) || 0,
+        supplier_price: newVariant.supplier_price === '' ? null : Number(newVariant.supplier_price),
+        url_mockup: newVariant.url_mockup || null,
+      });
+
+      if (response.code === 200) {
+        toast.success('Thêm biến thể thành công');
+        setShowAddVariantModal(false);
+        setNewVariant({
+          variant_id: '', sku: '', color: '', size: '', stock: 0,
+          supplier_price: '', url_mockup: '', active: true,
+        });
+        await loadProductDetail();
+      }
+    } catch (error) {
+      const errors = error.response?.data?.errors;
+      const firstError = errors ? Object.values(errors)[0] : null;
+      toast.error(
+        (Array.isArray(firstError) ? firstError[0] : firstError)
+        || error.response?.data?.message
+        || 'Không thể thêm biến thể'
+      );
+    } finally {
+      setAddingVariant(false);
+    }
+  };
+
   const handleDeleteVariant = async (variant, e) => {
     e.stopPropagation();
     if (window.confirm(t('productVariants.confirmDeleteVariant', `Are you sure you want to delete variant ${variant.variant_id}?`))) {
@@ -185,7 +247,7 @@ const ProductVariantDetail = () => {
       const response = await productService.updateVariantPricing(variantId, priceData);
 
       if (response.code === 200) {
-        toast.success('Tier pricing updated successfully');
+        toast.success('Cập nhật giá theo hạng thành công');
 
         // Rebuild local tier_pricing in the same shape the API returns:
         // { [method]: { [tierName]: { [type]: price } } }
@@ -238,7 +300,7 @@ const ProductVariantDetail = () => {
                   className="inline-edit-input"
                   value={editingVariantData.variant_id || ''}
                   onChange={(e) => handleVariantFieldChange('variant_id', e.target.value)}
-                  placeholder="Variant ID"
+                  placeholder="Mã biến thể"
                 />
                 <input
                   type="text"
@@ -308,12 +370,13 @@ const ProductVariantDetail = () => {
 
           if (isEditing) {
             return (
-              <input
-                type="url"
-                className="inline-edit-input"
+              <FileUploadInput
                 value={editingVariantData.url_mockup || ''}
-                onChange={(e) => handleVariantFieldChange('url_mockup', e.target.value)}
+                onChange={(url) => handleVariantFieldChange('url_mockup', url)}
+                type="mockup"
                 placeholder={t('productVariants.mockupPlaceholder', 'https://…/anh.jpg')}
+                showPreview={false}
+                compact
               />
             );
           }
@@ -799,7 +862,14 @@ const ProductVariantDetail = () => {
       <div className="variants-section">
         <div className="section-header">
           <h2 className="section-title">{t('productVariants.productVariantsTitle', 'Product Variants')}</h2>
-          <span className="section-subtitle">{variants.length} {t('productVariants.columns.variants', 'variants')}</span>
+          <div className="variants-header-actions">
+            <span className="section-subtitle">{variants.length} {t('productVariants.columns.variants', 'variants')}</span>
+            {!isSeller && (
+              <button className="btn btn-primary add-variant-button" onClick={() => setShowAddVariantModal(true)}>
+                <Plus size={17} /> Thêm biến thể
+              </button>
+            )}
+          </div>
         </div>
 
         <DataTable
@@ -808,6 +878,49 @@ const ProductVariantDetail = () => {
           emptyMessage={t('productVariants.noVariantsFound', 'No variants found for this product')}
         />
       </div>
+
+      {showAddVariantModal && (
+        <Modal title="Thêm biến thể" onClose={closeAddVariantModal} size="large" containerClassName="add-variant-modal">
+          <form className="add-variant-form" onSubmit={handleCreateVariant}>
+            <div className="add-variant-grid">
+              <label className="add-variant-field">
+                <span>Mã biến thể *</span>
+                <input autoFocus required value={newVariant.variant_id} onChange={(e) => setNewVariant((v) => ({ ...v, variant_id: e.target.value }))} placeholder="VD: BOXY-DEN-M" />
+              </label>
+              <label className="add-variant-field">
+                <span>SKU</span>
+                <input value={newVariant.sku} onChange={(e) => setNewVariant((v) => ({ ...v, sku: e.target.value }))} placeholder="VD: SKU-BOXY-DEN-M" />
+              </label>
+              <label className="add-variant-field">
+                <span>Màu sắc</span>
+                <input value={newVariant.color} onChange={(e) => setNewVariant((v) => ({ ...v, color: e.target.value }))} placeholder="Đen" />
+              </label>
+              <label className="add-variant-field">
+                <span>Kích cỡ</span>
+                <input value={newVariant.size} onChange={(e) => setNewVariant((v) => ({ ...v, size: e.target.value }))} placeholder="M" />
+              </label>
+              <label className="add-variant-field">
+                <span>Tồn kho</span>
+                <input type="number" min="0" step="1" value={newVariant.stock} onChange={(e) => setNewVariant((v) => ({ ...v, stock: e.target.value }))} />
+              </label>
+              <label className="add-variant-field">
+                <span>Giá nhập (đ)</span>
+                <input type="number" min="0" value={newVariant.supplier_price} onChange={(e) => setNewVariant((v) => ({ ...v, supplier_price: e.target.value }))} placeholder="0" />
+              </label>
+              <div className="add-variant-field add-variant-image-field">
+                <span>Ảnh mockup</span>
+                <FileUploadInput value={newVariant.url_mockup} onChange={(url) => setNewVariant((v) => ({ ...v, url_mockup: url }))} type="mockup" placeholder="https://.../anh.jpg" />
+              </div>
+            </div>
+            <div className="add-variant-actions">
+              <button type="button" className="btn btn-secondary" onClick={closeAddVariantModal} disabled={addingVariant}>Hủy</button>
+              <button type="submit" className="btn btn-primary" disabled={addingVariant}>
+                {addingVariant ? 'Đang thêm...' : 'Thêm biến thể'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       {/* Edit Product Modal */}
       <EditProductModal

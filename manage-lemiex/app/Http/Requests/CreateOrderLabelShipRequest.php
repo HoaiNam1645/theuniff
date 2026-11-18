@@ -105,22 +105,9 @@ class CreateOrderLabelShipRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            // Validate each line item has at least one mockup
             $lineItems = $this->input('line_items', []);
 
             foreach ($lineItems as $index => $item) {
-                $hasMockup = !empty($item['mockup']) ||
-                    !empty($item['mockup_back']) ||
-                    !empty($item['mockup_sleeve_left']) ||
-                    !empty($item['mockup_sleeve_right']);
-
-                if (!$hasMockup) {
-                    $validator->errors()->add(
-                        "line_items.{$index}.mockup",
-                        'At least one mockup is required (mockup, mockup_back, mockup_sleeve_left, or mockup_sleeve_right)'
-                    );
-                }
-
                 // Vi tri in duoc phep phu thuoc HINH THUC cua tung item, khong
                 // phu thuoc endpoint nua: theu dung 5 mat, in chi front/back.
                 // Nho vay mot don co the vua co item in vua co item theu.
@@ -139,20 +126,6 @@ class CreateOrderLabelShipRequest extends FormRequest
                         }
                     }
 
-                    $hasUrl = !empty($file['url']) ||
-                        !empty($file['url_emb']) ||
-                        !empty($file['url_pes']);
-
-                    // A "No Design" side (team builds the design) legitimately has no file — only
-                    // require a URL when the side is NOT marked no-design.
-                    $isNoDesign = filter_var($file['is_no_design'] ?? false, FILTER_VALIDATE_BOOLEAN);
-
-                    if (!$hasUrl && !$isNoDesign) {
-                        $validator->errors()->add(
-                            "line_items.{$index}.print_files.{$fileIndex}",
-                            'Each print file must have at least one URL (url, url_emb, or url_pes) — or tick "No Design"'
-                        );
-                    }
                 }
             }
         });

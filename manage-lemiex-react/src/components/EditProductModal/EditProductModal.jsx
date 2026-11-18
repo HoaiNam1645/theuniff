@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'; // Added import
 import { X } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
+import FileUploadInput from '../FileUploadInput/FileUploadInput';
 import productService from '../../services/productService';
 import './EditProductModal.css';
 
@@ -115,7 +116,7 @@ const EditProductModal = ({ isOpen, onClose, product, onSuccess }) => {
       <div className="edit-product-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title">{t('editProduct.title', 'Edit Product')}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={20} /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="modal-body">
@@ -206,11 +207,10 @@ const EditProductModal = ({ isOpen, onClose, product, onSuccess }) => {
 
             <div className="form-group form-group-full">
               <label className="form-label">{t('editProduct.mockupUrl', 'Mockup URL')}</label>
-              <input
-                type="url"
-                className="form-input"
+              <FileUploadInput
                 value={formData.mockup}
-                onChange={(e) => handleChange('mockup', e.target.value)}
+                onChange={(url) => handleChange('mockup', url)}
+                type="mockup"
                 placeholder={t('editProduct.mockupUrlPlaceholder', 'https://example.com/mockup.jpg')}
               />
             </div>

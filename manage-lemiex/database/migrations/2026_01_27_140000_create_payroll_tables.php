@@ -13,7 +13,7 @@ return new class extends Migration
             $table->id();
             $table->string('name'); // e.g., "Tier 15$"
             $table->decimal('hourly_rate', 10, 2); // 15.00
-            $table->string('currency', 3)->default('USD');
+            $table->string('currency', 3)->default('VND');
             $table->text('description')->nullable();
             $table->timestamps();
         });

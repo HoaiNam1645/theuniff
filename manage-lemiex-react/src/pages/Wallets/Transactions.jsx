@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileDown, Wallet } from 'lucide-react';
+import { ExternalLink, FileDown, Wallet } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 import DataTable from '../../components/DataTable/DataTable';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
@@ -41,6 +41,7 @@ const Transactions = () => {
     date_from: '',
     date_to: '',
     type: '',
+    source: '',
     status: '',
     search: '',
   });
@@ -118,6 +119,11 @@ const Transactions = () => {
     setPagination(prev => ({ ...prev, current_page: 1 }));
   };
 
+  const handleTabChange = (type = '', source = '') => {
+    setFilters((prev) => ({ ...prev, type, source }));
+    setPagination((prev) => ({ ...prev, current_page: 1 }));
+  };
+
   const handlePageChange = (page) => {
     setPagination(prev => ({ ...prev, current_page: page }));
   };
@@ -153,9 +159,9 @@ const Transactions = () => {
   };
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
     }).format(amount || 0);
   };
 
@@ -199,8 +205,7 @@ const Transactions = () => {
     );
   };
 
-  // Define table columns
-  const columns = [
+  const standardColumns = [
     {
       header: t('transactions.columns.id', 'ID'),
       field: 'id',
@@ -321,10 +326,76 @@ const Transactions = () => {
     },
   ];
 
+  const retailColumns = [
+    {
+      header: t('transactions.columns.id', 'ID'),
+      field: 'id',
+      minWidth: '80px',
+      align: 'center',
+      render: (tx) => <strong>#{tx.id}</strong>
+    },
+    {
+      header: t('transactions.columns.transactionId', 'Transaction ID'),
+      field: 'transaction_id',
+      minWidth: '210px',
+      render: (tx) => <span style={{ fontFamily: 'monospace', fontSize: '12px' }}>{tx.transaction_id}</span>
+    },
+    ...(userRole === 'Admin' || userRole === 'Finance' ? [{
+      header: t('transactions.columns.seller', 'Seller'),
+      field: 'seller',
+      minWidth: '130px',
+      render: (tx) => tx.seller?.username || '-'
+    }] : []),
+    {
+      header: t('transactions.columns.customer', 'Customer'),
+      field: 'retail_receipt.customer_name',
+      minWidth: '190px',
+      render: (tx) => (
+        <div className="retail-customer-cell">
+          <strong>{tx.retail_receipt?.customer_name || t('retailSale.walkInCustomerLabel', 'Khách lẻ')}</strong>
+          {tx.retail_receipt?.customer_phone && <span>{tx.retail_receipt.customer_phone}</span>}
+        </div>
+      )
+    },
+    {
+      header: t('transactions.columns.invoice', 'Invoice'),
+      field: 'retail_receipt.receipt_number',
+      minWidth: '190px',
+      render: (tx) => tx.retail_receipt?.pdf_url ? (
+        <a className="retail-invoice-link" href={tx.retail_receipt.pdf_url} target="_blank" rel="noreferrer">
+          {tx.retail_receipt.receipt_number} <ExternalLink size={14} />
+        </a>
+      ) : '-'
+    },
+    {
+      header: t('transactions.columns.amount', 'Amount'),
+      field: 'amount',
+      minWidth: '130px',
+      align: 'right',
+      render: (tx) => <strong style={{ color: 'var(--color-success)' }}>{formatCurrency(tx.amount)}</strong>
+    },
+    {
+      header: t('transactions.columns.status', 'Status'),
+      field: 'status',
+      minWidth: '110px',
+      align: 'center',
+      render: (tx) => getStatusBadge(tx.status)
+    },
+    {
+      header: t('transactions.columns.date', 'Date'),
+      field: 'created_at',
+      minWidth: '160px',
+      render: (tx) => formatDateTime(tx.created_at)
+    },
+  ];
+
+  const columns = filters.source === 'retail_sale' ? retailColumns : standardColumns;
+
   const getExportButtonLabel = () => {
     if (filters.type === 'payment') return t('transactions.export.payments', 'Export Payments');
     if (filters.type === 'deposit') return t('transactions.export.deposits', 'Export Deposits');
     if (filters.type === 'refund') return t('transactions.export.refunds', 'Export Refunds');
+    if (filters.source === 'retail_sale') return t('transactions.export.retailSales', 'Export Retail Sales');
     return t('transactions.export.all', 'Export All');
   };
 
@@ -352,29 +423,37 @@ const Transactions = () => {
       {/* Filters */}
       <div className="transactions-tabs">
         <button
-          className={`tab-btn ${filters.type === '' ? 'active' : ''}`}
-          onClick={() => handleFilterChange('type', '')}
+          className={`tab-btn ${filters.type === '' && filters.source === '' ? 'active' : ''}`}
+          onClick={() => handleTabChange()}
         >
           {t('transactions.tabs.all', 'All Transactions')}
         </button>
         <button
           className={`tab-btn ${filters.type === 'payment' ? 'active' : ''}`}
-          onClick={() => handleFilterChange('type', 'payment')}
+          onClick={() => handleTabChange('payment')}
         >
           {t('transactions.tabs.payments', 'Payments (Debit)')}
         </button>
         <button
           className={`tab-btn ${filters.type === 'deposit' ? 'active' : ''}`}
-          onClick={() => handleFilterChange('type', 'deposit')}
+          onClick={() => handleTabChange('deposit')}
         >
           {t('transactions.tabs.deposits', 'Deposits (Credit)')}
         </button>
         <button
           className={`tab-btn ${filters.type === 'refund' ? 'active' : ''}`}
-          onClick={() => handleFilterChange('type', 'refund')}
+          onClick={() => handleTabChange('refund')}
         >
           {t('transactions.tabs.refunds', 'Refunds')}
         </button>
+        {(userRole === 'Admin' || userRole === 'Finance') && (
+          <button
+            className={`tab-btn ${filters.source === 'retail_sale' ? 'active' : ''}`}
+            onClick={() => handleTabChange('', 'retail_sale')}
+          >
+            {t('transactions.tabs.retailSales', 'Retail Sales')}
+          </button>
+        )}
       </div>
 
       <div className={`transactions-filters ${(userRole === 'Admin' || userRole === 'Finance') ? 'admin-view' : ''}`}>

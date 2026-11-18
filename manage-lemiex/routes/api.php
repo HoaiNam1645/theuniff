@@ -11,6 +11,7 @@ use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\PartnerAppController;
 use App\Http\Controllers\PartnerStoreController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RetailSaleController;
 use App\Http\Controllers\StockAuditLogController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockDashboardController;
@@ -71,6 +72,8 @@ Route::group(['prefix' => 'users', 'middleware' => 'admin'], function () {
 Route::post('/update-label', [OrderController::class, 'updateLabel']);
 // Orders API
 Route::post('/orders/create', [OrderController::class, 'createOrder']);
+Route::post('/orders/admin-create', [OrderController::class, 'createAdminOrder'])
+    ->middleware(['jwt.auth', 'admin']);
 
 // Tumbler Orders API (public endpoints)
 // Bo hai route tumbler: chung chi la cach CU de noi "don nay la in".
@@ -82,6 +85,8 @@ Route::post('/orders/export-urls', [OrderController::class, 'exportOrderUrls']);
 
 // Order detail - supports both JWT auth and admin api_key
 Route::get('/orders/{id}', [OrderController::class, 'getOrderById'])->where('id', '[0-9]+')->middleware('optional.api.key');
+// QR tracking is public; the random 12-digit order ID acts as the lookup token.
+Route::get('/orders/track/{orderId}', [OrderController::class, 'trackOrder'])->where('orderId', '[0-9]+');
 // Process order
 Route::get('/orders/process-order', [OrderController::class, 'getProcessOrderStatus']);
 
@@ -101,7 +106,6 @@ Route::group(['prefix' => 'orders', 'middleware' => 'jwt.auth'], function () {
     Route::put('/qc-reject', [OrderItemController::class, 'qcRejectItem']);
     Route::post('/post-label', [OrderController::class, 'postLabel']);
     Route::get('/update-label', [OrderController::class, 'updateLabel']);
-    Route::get('/track/{orderId}', [OrderController::class, 'trackOrder']);
     Route::get('/videos', [OrderController::class, 'getAllVideos']);
     Route::get('/videos/{orderItemId}', [OrderController::class, 'getVideos']);
     // Note: /{id} moved outside group to support optional api_key auth
@@ -128,6 +132,14 @@ Route::group(['prefix' => 'orders', 'middleware' => 'jwt.auth'], function () {
     Route::post('/upload-video', [OrderController::class, 'uploadVideo']);
     Route::post('/upload/file', [\App\Http\Controllers\UploadController::class, 'uploadFile']);
 });
+
+Route::post('/retail-sales', [RetailSaleController::class, 'store'])->middleware('jwt.auth');
+Route::get('/retail-sales', [RetailSaleController::class, 'index'])->middleware('jwt.auth');
+Route::post('/retail-sales/{receipt}/confirm-payment', [RetailSaleController::class, 'confirmPayment'])
+    ->middleware('jwt.auth');
+Route::get('/retail-sales/{receipt}/invoice.pdf', [RetailSaleController::class, 'invoice'])
+    ->middleware('signed')
+    ->name('retail-sales.invoice');
 
 // Proxy endpoint for printing shipping labels (avoid CORS)
 Route::get('/proxy/shipping-label', [OrderController::class, 'proxyShippingLabel']);
@@ -219,6 +231,7 @@ Route::group(['prefix' => 'products', 'middleware' => 'jwt.auth'], function () {
     Route::get('/filter-options', [ProductController::class, 'getFilterOptions']);
     Route::get('/metadata', [ProductController::class, 'getMetadata']);
     Route::get('/variants', [ProductController::class, 'getVariants']);
+    Route::post('/{productId}/variants', [ProductController::class, 'storeVariant']);
     Route::put('/variants/{id}', [ProductController::class, 'updateVariant']);
     Route::put('/variants/{variantId}/pricing', [ProductController::class, 'updateVariantPricing']);
     Route::get('/variants/{variantId}', [ProductController::class, 'getVariantById']);

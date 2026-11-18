@@ -33,7 +33,7 @@ const OrderItemsModal = ({ order, onClose }) => {
   // Remake selected designs
   const handleRemakeSelected = async () => {
     if (selectedMetaIds.length === 0) {
-      toast.error('Please select at least 1 design to remake');
+      toast.error('Vui lòng chọn ít nhất một thiết kế để tạo lại');
       return;
     }
 
@@ -60,7 +60,7 @@ const OrderItemsModal = ({ order, onClose }) => {
   // Remake selected QR codes
   const handleRemakeQr = async () => {
     if (selectedItemIds.length === 0) {
-      toast.error('Please select at least 1 item to remake QR');
+      toast.error('Vui lòng chọn ít nhất một sản phẩm để tạo lại QR');
       return;
     }
 
@@ -85,9 +85,9 @@ const OrderItemsModal = ({ order, onClose }) => {
   };
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
     }).format(amount || 0);
   };
 
@@ -112,7 +112,7 @@ const OrderItemsModal = ({ order, onClose }) => {
                         type="checkbox"
                         checked={selectedItemIds.includes(item.id)}
                         onChange={() => handleToggleItem(item.id)}
-                        title="Select for QR Remake"
+                        title="Chọn để tạo lại QR"
                       />
                     </div>
                     <span className="oim-item-index">{index + 1}</span>
@@ -133,21 +133,21 @@ const OrderItemsModal = ({ order, onClose }) => {
                       {item.mockup ? (
                         <a href={item.mockup} target="_blank" rel="noopener noreferrer" className="oim-image-link">
                           <img src={item.mockup} alt="Front Mockup" className="oim-image" />
-                          <span className="oim-image-label">Front</span>
+                          <span className="oim-image-label">Mặt trước</span>
                         </a>
                       ) : (
                         <div className="oim-image-placeholder">
-                          <span>No Front</span>
+                          <span>Không có mặt trước</span>
                         </div>
                       )}
                       {item.mockup_back ? (
                         <a href={item.mockup_back} target="_blank" rel="noopener noreferrer" className="oim-image-link">
                           <img src={item.mockup_back} alt="Back Mockup" className="oim-image" />
-                          <span className="oim-image-label">Back</span>
+                          <span className="oim-image-label">Mặt sau</span>
                         </a>
                       ) : (
                         <div className="oim-image-placeholder">
-                          <span>No Back</span>
+                          <span>Không có mặt sau</span>
                         </div>
                       )}
                     </div>
@@ -157,7 +157,7 @@ const OrderItemsModal = ({ order, onClose }) => {
                       <div className="oim-details-grid">
                         {item.variant_id && (
                           <div className="oim-detail-item">
-                            <span className="oim-detail-label">Variant ID</span>
+                            <span className="oim-detail-label">Mã biến thể</span>
                             <span className="oim-detail-value">{item.variant_id}</span>
                           </div>
                         )}
@@ -187,13 +187,13 @@ const OrderItemsModal = ({ order, onClose }) => {
                         )}
                         {item.stitch_count && (
                           <div className="oim-detail-item">
-                            <span className="oim-detail-label">Stitch Count</span>
+                            <span className="oim-detail-label">Số mũi thêu</span>
                             <span className="oim-detail-value">{item.stitch_count.toLocaleString()}</span>
                           </div>
                         )}
                         {item.price && (
                           <div className="oim-detail-item">
-                            <span className="oim-detail-label">Price</span>
+                            <span className="oim-detail-label">Giá</span>
                             <span className="oim-detail-value oim-price">{formatCurrency(item.price)}</span>
                           </div>
                         )}
@@ -224,7 +224,7 @@ const OrderItemsModal = ({ order, onClose }) => {
                                     className="oim-design-checkbox"
                                     checked={selectedMetaIds.includes(design.meta_id)}
                                     onChange={() => handleToggleMeta(design.meta_id)}
-                                    title="Select to remake"
+                                    title="Chọn để tạo lại"
                                   />
                                 )}
                                 <span className="oim-design-position">{design.position?.toUpperCase() || 'N/A'}</span>

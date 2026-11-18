@@ -431,7 +431,9 @@ class OrderProcessingService
             $itemOnePrice = [];
 
             // Collect PES files
-            $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+            $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
+                ->where('order_id', $order->id)
+                ->get();
             $pushService = app(\App\Services\PushFileJsonToBackblazeService::class);
 
             foreach ($items as $item) {
@@ -594,7 +596,8 @@ class OrderProcessingService
                 );
 
                 // Calculate extra fee
-                $extraFee += $feeService->calExtraFee($tier, $stitchCount);
+                $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
+                $extraFee += $feeService->calExtraFee($tier, $stitchCount, $productId);
 
                 // Calculate embroidery fee based on embroidery type from the meta column
                 $embType = $embroideryTypes[$itemId][$side] ?? 'standard';
@@ -685,7 +688,9 @@ class OrderProcessingService
         }
 
         $tier = $sellerPanel->panel_tier_id;
-        $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+        $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
+            ->where('order_id', $order->id)
+            ->get();
 
         // Embroidery types per item/side — same source columns as processConvert.
         $embroideryTypes = [];
@@ -717,7 +722,11 @@ class OrderProcessingService
                 $stitchCount = $meta->switch ?? 0;
                 $side = preg_replace('/_dst$/', '', $meta->meta_key);
 
-                $extraFee += $feeService->calExtraFee($tier, $stitchCount);
+                $extraFee += $feeService->calExtraFee(
+                    $tier,
+                    $stitchCount,
+                    $item->productVariant?->product_id
+                );
                 $embType = $embroideryTypes[$item->id][$side] ?? 'standard';
                 $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount);
             }
@@ -998,7 +1007,9 @@ class OrderProcessingService
         $refundFee = 0;
         $embroideryFee = 0;
 
-        $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+        $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
+            ->where('order_id', $order->id)
+            ->get();
 
         // Collect embroidery types from the embroidery_type COLUMN on PES/EMB meta records
         $embroideryTypes = [];
@@ -1037,7 +1048,11 @@ class OrderProcessingService
 
             foreach ($dstMetas as $meta) {
                 $stitchCount = $meta->switch ?? 0;
-                $extraFee += $feeService->calExtraFee($tier, $stitchCount);
+                $extraFee += $feeService->calExtraFee(
+                    $tier,
+                    $stitchCount,
+                    $item->productVariant?->product_id
+                );
 
                 if ($sideCount == 1) {
                     $refundFee += $feeService->calRefundFee($tier, $stitchCount);

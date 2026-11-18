@@ -1,9 +1,9 @@
 const Debits = () => {
   return (
     <div className="page-container">
-      <h1 className="page-title">Debits</h1>
+      <h1 className="page-title">Công nợ</h1>
       <div className="page-content">
-        <p>Hello World - Debits Page</p>
+        <p>Trang công nợ</p>
       </div>
     </div>
   );

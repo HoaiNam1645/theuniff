@@ -166,7 +166,7 @@ const TableOrderItems = ({ order, userRole }) => {
                         <div className="item-attributes-grid">
                             {item.color && (
                                 <div className="attr-col">
-                                    <span className="attr-label">Color</span>
+                                    <span className="attr-label">Màu</span>
                                     <span className="attr-val-color">
                                         <span style={{ backgroundColor: item.color.toLowerCase() }} className="color-dot"></span>
                                         {item.color}
@@ -175,19 +175,19 @@ const TableOrderItems = ({ order, userRole }) => {
                             )}
                             {item.size && (
                                 <div className="attr-col">
-                                    <span className="attr-label">Size</span>
+                                    <span className="attr-label">Kích thước</span>
                                     <span className="attr-val">{item.size}</span>
                                 </div>
                             )}
                             {item.style && (
                                 <div className="attr-col">
-                                    <span className="attr-label">Style</span>
+                                    <span className="attr-label">Kiểu dáng</span>
                                     <span className="attr-val">{item.style}</span>
                                 </div>
                             )}
                             {item.stitch_count > 0 && (
                                 <div className="attr-col">
-                                    <span className="attr-label">Stitch</span>
+                                    <span className="attr-label">Số mũi</span>
                                     <span className="attr-val">{item.stitch_count.toLocaleString()}</span>
                                 </div>
                             )}
@@ -207,7 +207,7 @@ const TableOrderItems = ({ order, userRole }) => {
                                         })()}
                                         alt="Front"
                                     />
-                                    <span className="mockup-label">Front</span>
+                                    <span className="mockup-label">Mặt trước</span>
                                 </div>
                             )}
                             {item.mockup_back && (
@@ -222,7 +222,7 @@ const TableOrderItems = ({ order, userRole }) => {
                                         })()}
                                         alt="Back"
                                     />
-                                    <span className="mockup-label">Back</span>
+                                    <span className="mockup-label">Mặt sau</span>
                                 </div>
                             )}
                             {/* Merge Images (for Tumbler/Print orders) */}
@@ -240,6 +240,16 @@ const TableOrderItems = ({ order, userRole }) => {
                                         alt={`Merged ${mIdx + 1}`}
                                     />
                                     <span className="mockup-label">Merge {mIdx + 1}</span>
+                                </div>
+                            ))}
+                            {item.designs?.filter((design) => design.print_url && /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(design.print_url)).map((design, dIdx) => (
+                                <div
+                                    key={`print-${design.position}-${dIdx}`}
+                                    className="mockup-wrap print-design-image"
+                                    onClick={(e) => openPreview(e, design.print_url, `File in - ${design.position}`)}
+                                >
+                                    <img src={design.print_url} alt={`File in ${design.position}`} />
+                                    <span className="mockup-label">File in · {design.position}</span>
                                 </div>
                             ))}
                         </div>
@@ -272,6 +282,7 @@ const TableOrderItems = ({ order, userRole }) => {
                                             {design.emb_url && <a href={design.emb_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-emb">EMB</a>}
                                             {design.pes_url && <a href={design.pes_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-pes">PES</a>}
                                             {design.pdf_url && <a href={design.pdf_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-pdf">PDF</a>}
+                                            {design.print_url && <a href={design.print_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-print">FILE IN</a>}
                                         </div>
                                     </div>
                                 ))}

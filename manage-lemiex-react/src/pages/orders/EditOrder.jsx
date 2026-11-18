@@ -1,22 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Ban, Check, ClipboardList, Info, Package, Palette, Plus, Tag, Truck } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 import orderService from '../../services/orderService';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import { SHIPPING_METHODS, SHIPPING_SERVICES } from '../../constants/orderConstants';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrderNoDesign.css';
 
-// Format status text
-const formatStatus = (status) => {
-  if (!status) return 'N/A';
-  return status
-    .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-};
-
 const EditOrder = () => {
+  const { t } = useTranslation();
   const { orderId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -118,12 +112,12 @@ const EditOrder = () => {
           })),
         });
       } else {
-        toast.error('Failed to load order data');
+        toast.error('Không thể tải dữ liệu đơn hàng');
         navigate('/orders');
       }
     } catch (error) {
-      console.error('Failed to load order:', error);
-      toast.error('Failed to load order');
+      console.error('Không thể tải đơn hàng:', error);
+      toast.error('Không thể tải đơn hàng');
       navigate('/orders');
     } finally {
       setLoadingOrder(false);
@@ -286,11 +280,11 @@ const EditOrder = () => {
       const response = await orderService.updateOrder(orderData);
 
       if (response.status) {
-        toast.success('Order updated successfully!');
+        toast.success('Cập nhật đơn hàng thành công!');
         // Refresh data tại chỗ thay vì redirect
         await loadOrder();
       } else {
-        toast.error(response.message || 'Failed to update order');
+        toast.error(response.message || 'Không thể cập nhật đơn hàng');
       }
     } catch (err) {
       console.error('Error updating order:', err);
@@ -301,7 +295,7 @@ const EditOrder = () => {
         const errorMessages = Object.values(errorData.errors).flat();
         errorMessages.forEach(msg => toast.error(msg));
       } else {
-        const errorMessage = errorData?.message || err.message || 'Failed to update order';
+        const errorMessage = errorData?.message || err.message || 'Không thể cập nhật đơn hàng';
         toast.error(errorMessage);
       }
     } finally {
@@ -314,7 +308,7 @@ const EditOrder = () => {
       <div className="page-container order-form-page">
         <div className="loading-container">
           <LoadingSpinner />
-          <p>Loading order...</p>
+          <p>Đang tải đơn hàng...</p>
         </div>
       </div>
     );
@@ -329,11 +323,11 @@ const EditOrder = () => {
         <div>
           <h1 className="page-title">Edit Order #{originalOrder?.order_stt}</h1>
           <p className="page-subtitle">
-            {isLabelShip ? <><Tag size={16} /> Label Ship Order</> : <><Truck size={16} /> Seller Ship Order</>} - {formData.ref_id}
+            {isLabelShip ? <><Tag size={16} /> Đơn dùng nhãn có sẵn</> : <><Truck size={16} /> Đơn người bán vận chuyển</>} - {formData.ref_id}
           </p>
         </div>
         <button className="btn btn-secondary" onClick={() => navigate(`/orders`)}>
-          <ArrowLeft size={16} /> Back to Order
+          <ArrowLeft size={16} /> Quay lại đơn hàng
         </button>
       </div>
 
@@ -342,7 +336,7 @@ const EditOrder = () => {
         <div className="info-box" style={{ background: '#fee2e2', borderColor: '#ef4444', marginBottom: '24px' }}>
           <span className="info-icon"><Ban size={20} /></span>
           <div>
-            <strong>Cannot Update:</strong> {blockReason}
+            <strong>Không thể cập nhật:</strong> {blockReason}
           </div>
         </div>
       )}
@@ -352,7 +346,7 @@ const EditOrder = () => {
         <div className="info-box" style={{ background: '#dbeafe', borderColor: '#3b82f6', marginBottom: '24px' }}>
           <span className="info-icon"><Info size={20} /></span>
           <div>
-            <strong>Editable fields:</strong> Shipping method, service, note, mockup, print files
+            <strong>Các trường có thể sửa:</strong> Phương thức vận chuyển, dịch vụ, ghi chú, ảnh mẫu và tệp thiết kế
             {isLabelShip && ', shipping label'}
             {', recipient address'}
           </div>
@@ -360,26 +354,26 @@ const EditOrder = () => {
       )}
 
       <form onSubmit={handleSubmit} className="order-form">
-        {/* Order Information - Read Only */}
+        {/* Thông tin đơn hàng - Chỉ đọc */}
         <div className="form-section">
           <div className="section-header">
-            <h2><ClipboardList size={20} /> Order Information</h2>
-            <span className="section-badge" style={{ background: '#6b7280' }}>Read Only</span>
+            <h2><ClipboardList size={20} /> Thông tin đơn hàng</h2>
+            <span className="section-badge" style={{ background: '#6b7280' }}>Chỉ đọc</span>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
-              <label>Order ID</label>
+              <label>Mã đơn</label>
               <input type="text" value={formData.id} disabled className="input-disabled" />
             </div>
 
             <div className="form-group">
-              <label>Reference ID</label>
+              <label>Mã tham chiếu</label>
               <input type="text" value={formData.ref_id} disabled className="input-disabled" />
             </div>
 
             <div className="form-group">
-              <label>Order Type</label>
+              <label>Loại đơn</label>
               <input
                 type="text"
                 value={isLabelShip ? 'Label Ship' : 'Seller Ship'}
@@ -389,38 +383,38 @@ const EditOrder = () => {
             </div>
 
             <div className="form-group">
-              <label>Store / API Key</label>
+              <label>Cửa hàng / API Key</label>
               <input type="text" value={formData.api_key} disabled className="input-disabled" />
             </div>
 
             <div className="form-group">
-              <label>Seller Ref</label>
+              <label>Tham chiếu người bán</label>
               <input type="text" value={formData.seller_ref || 'N/A'} disabled className="input-disabled" />
             </div>
 
             <div className="form-group">
-              <label>Fulfill Status</label>
+              <label>Trạng thái hoàn thành</label>
               <div className="status-display">
                 <span className={`status-badge status-${formData.order_status}`}>
-                  {formatStatus(formData.order_status)}
+                  {getOrderStatusLabel(formData.order_status, t)}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Shipping Information */}
+        {/* Thông tin vận chuyển */}
         <div className="form-section">
           <div className="section-header">
-            <h2><Truck size={20} /> Shipping Information</h2>
+            <h2><Truck size={20} /> Thông tin vận chuyển</h2>
             <span className="section-badge" style={{ background: canUpdate ? '#10b981' : '#6b7280' }}>
-              {canUpdate ? 'Editable' : 'Locked'}
+              {canUpdate ? 'Có thể sửa' : 'Đã khóa'}
             </span>
           </div>
 
           <div className="form-grid">
             <div className="form-group">
-              <label htmlFor="shipping_method">Shipping Method</label>
+              <label htmlFor="shipping_method">Phương thức vận chuyển</label>
               <select
                 id="shipping_method"
                 name="shipping_method"
@@ -437,7 +431,7 @@ const EditOrder = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="shipping_service">Shipping Service</label>
+              <label htmlFor="shipping_service">Dịch vụ vận chuyển</label>
               <select
                 id="shipping_service"
                 name="shipping_service"
@@ -454,7 +448,7 @@ const EditOrder = () => {
             </div>
 
             <div className="form-group full-width">
-              <label htmlFor="tracking_id">Tracking ID</label>
+              <label htmlFor="tracking_id">Mã vận đơn</label>
               <input
                 type="text"
                 id="tracking_id"
@@ -470,7 +464,7 @@ const EditOrder = () => {
             {isLabelShip && (
               <div className="form-group full-width">
                 <label htmlFor="shipping_label">
-                  Shipping Label URL
+                  URL nhãn vận chuyển
                 </label>
                 <input
                   type="text"
@@ -483,7 +477,7 @@ const EditOrder = () => {
                 />
                 {formData.shipping_label && (
                   <a href={formData.shipping_label} target="_blank" rel="noopener noreferrer" className="field-link">
-                    View current label <ArrowRight size={16} />
+                    Xem nhãn hiện tại <ArrowRight size={16} />
                   </a>
                 )}
               </div>
@@ -492,7 +486,7 @@ const EditOrder = () => {
             {/* Address - For both Label Ship and Seller Ship */}
             <>
               <div className="form-group">
-                <label htmlFor="name">Recipient Name</label>
+                <label htmlFor="name">Tên người nhận</label>
                 <input
                   type="text"
                   id="name"
@@ -505,7 +499,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="phone">Phone</label>
+                <label htmlFor="phone">Số điện thoại</label>
                 <input
                   type="text"
                   id="phone"
@@ -518,7 +512,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group full-width">
-                <label htmlFor="street1">Street Address 1</label>
+                <label htmlFor="street1">Địa chỉ dòng 1</label>
                 <input
                   type="text"
                   id="street1"
@@ -531,7 +525,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group full-width">
-                <label htmlFor="street2">Street Address 2</label>
+                <label htmlFor="street2">Địa chỉ dòng 2</label>
                 <input
                   type="text"
                   id="street2"
@@ -544,7 +538,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="city">City</label>
+                <label htmlFor="city">Thành phố</label>
                 <input
                   type="text"
                   id="city"
@@ -557,7 +551,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="state">State</label>
+                <label htmlFor="state">Tỉnh/Bang</label>
                 <input
                   type="text"
                   id="state"
@@ -570,7 +564,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="zip">ZIP Code</label>
+                <label htmlFor="zip">Mã bưu chính</label>
                 <input
                   type="text"
                   id="zip"
@@ -583,7 +577,7 @@ const EditOrder = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="country">Country</label>
+                <label htmlFor="country">Quốc gia</label>
                 <input
                   type="text"
                   id="country"
@@ -597,13 +591,13 @@ const EditOrder = () => {
             </>
 
             <div className="form-group full-width">
-              <label htmlFor="note">Order Notes</label>
+              <label htmlFor="note">Ghi chú đơn hàng</label>
               <textarea
                 id="note"
                 name="note"
                 value={formData.note}
                 onChange={handleInputChange}
-                placeholder="Add any special instructions or notes..."
+                placeholder="Thêm hướng dẫn hoặc ghi chú đặc biệt..."
                 rows="3"
                 disabled={!canUpdate}
               />
@@ -614,22 +608,22 @@ const EditOrder = () => {
         {/* Line Items */}
         <div className="form-section">
           <div className="section-header">
-            <h2><Package size={20} /> Products & Design Files</h2>
+            <h2><Package size={20} /> Sản phẩm & tệp thiết kế</h2>
             <span className="section-badge" style={{ background: canUpdate ? '#10b981' : '#6b7280' }}>
-              {canUpdate ? 'Editable' : 'Locked'}
+              {canUpdate ? 'Có thể sửa' : 'Đã khóa'}
             </span>
           </div>
 
           {formData.line_items.map((item, itemIndex) => (
             <div key={itemIndex} className="line-item-card">
               <div className="line-item-header">
-                <h3>Product #{itemIndex + 1}</h3>
+                <h3>Sản phẩm #{itemIndex + 1}</h3>
               </div>
 
               <div className="form-grid">
                 {/* Read-only fields */}
                 <div className="form-group">
-                  <label>Variant ID</label>
+                  <label>Mã biến thể</label>
                   <input
                     type="text"
                     value={item.variant_id}
@@ -639,7 +633,7 @@ const EditOrder = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Product Name</label>
+                  <label>Tên sản phẩm</label>
                   <input
                     type="text"
                     value={item.product_name}
@@ -649,7 +643,7 @@ const EditOrder = () => {
                 </div>
 
                 <div className="form-group">
-                  <label>Quantity</label>
+                  <label>Số lượng</label>
                   <input
                     type="number"
                     value={item.quantity}
@@ -660,7 +654,7 @@ const EditOrder = () => {
 
                 {/* Editable mockup fields */}
                 <div className="form-group full-width">
-                  <label>Mockup Front URL</label>
+                  <label>URL ảnh mẫu mặt trước</label>
                   <input
                     type="url"
                     value={item.mockup}
@@ -670,13 +664,13 @@ const EditOrder = () => {
                   />
                   {item.mockup && (
                     <a href={item.mockup} target="_blank" rel="noopener noreferrer" className="field-link">
-                      View mockup <ArrowRight size={16} />
+                      Xem ảnh mẫu <ArrowRight size={16} />
                     </a>
                   )}
                 </div>
 
                 <div className="form-group full-width">
-                  <label>Mockup Back URL</label>
+                  <label>URL ảnh mẫu mặt sau</label>
                   <input
                     type="url"
                     value={item.mockup_back}
@@ -686,7 +680,7 @@ const EditOrder = () => {
                   />
                   {item.mockup_back && (
                     <a href={item.mockup_back} target="_blank" rel="noopener noreferrer" className="field-link">
-                      View mockup <ArrowRight size={16} />
+                      Xem ảnh mẫu <ArrowRight size={16} />
                     </a>
                   )}
                 </div>
@@ -696,7 +690,7 @@ const EditOrder = () => {
               <div style={{ marginTop: '24px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                   <h4 style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>
-                    <Palette size={20} /> Design Files
+                    <Palette size={20} /> Tệp thiết kế
                   </h4>
                   {canUpdate && (
                     <button
@@ -704,7 +698,7 @@ const EditOrder = () => {
                       className="btn btn-sm btn-primary"
                       onClick={() => addPrintFile(itemIndex)}
                     >
-                      <Plus size={16} /> Add Design Side
+                      <Plus size={16} /> Thêm mặt thiết kế
                     </button>
                   )}
                 </div>
@@ -712,21 +706,21 @@ const EditOrder = () => {
                 {item.print_files.map((file, fileIndex) => (
                   <div key={fileIndex} className="print-file-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                      <strong>Design #{fileIndex + 1} - {file.key.toUpperCase()}</strong>
+                      <strong>Thiết kế #{fileIndex + 1} - {file.key.toUpperCase()}</strong>
                       {canUpdate && item.print_files.length > 1 && (
                         <button
                           type="button"
                           className="btn btn-sm btn-danger"
                           onClick={() => removePrintFile(itemIndex, fileIndex)}
                         >
-                          Remove
+                          Xóa
                         </button>
                       )}
                     </div>
 
                     <div className="form-grid">
                       <div className="form-group">
-                        <label>Position</label>
+                        <label>Vị trí</label>
                         <select
                           value={file.key}
                           onChange={(e) => handlePrintFileChange(itemIndex, fileIndex, 'key', e.target.value)}
@@ -734,13 +728,13 @@ const EditOrder = () => {
                         >
                           {/* In chi in duoc mat truoc/sau; theu them tay ao.
                               Phai khop PRINT_POSITIONS o backend. */}
-                          <option value="front">Front</option>
-                          <option value="back">Back</option>
+                          <option value="front">Mặt trước</option>
+                          <option value="back">Mặt sau</option>
                           {item.method !== 'print' && (
                             <>
-                              <option value="sleeve_left">Sleeve Left</option>
-                              <option value="sleeve_right">Sleeve Right</option>
-                              <option value="special_design">Special Design</option>
+                              <option value="sleeve_left">Tay trái</option>
+                              <option value="sleeve_right">Tay phải</option>
+                              <option value="special_design">Thiết kế đặc biệt</option>
                             </>
                           )}
                         </select>
@@ -769,7 +763,7 @@ const EditOrder = () => {
                       {item.method !== 'print' && (
                         <>
                           <div className="form-group">
-                            <label>EMB File URL</label>
+                            <label>URL tệp EMB</label>
                             <input
                               type="url"
                               value={file.url_emb}
@@ -779,13 +773,13 @@ const EditOrder = () => {
                             />
                             {file.url_emb && (
                               <a href={file.url_emb} target="_blank" rel="noopener noreferrer" className="field-link">
-                                View EMB <ArrowRight size={16} />
+                                Xem EMB <ArrowRight size={16} />
                               </a>
                             )}
                           </div>
 
                           <div className="form-group">
-                            <label>PES File URL</label>
+                            <label>URL tệp PES</label>
                             <input
                               type="url"
                               value={file.url_pes}
@@ -795,7 +789,7 @@ const EditOrder = () => {
                             />
                             {file.url_pes && (
                               <a href={file.url_pes} target="_blank" rel="noopener noreferrer" className="field-link">
-                                View PES <ArrowRight size={16} />
+                                Xem PES <ArrowRight size={16} />
                               </a>
                             )}
                           </div>
@@ -812,7 +806,7 @@ const EditOrder = () => {
         {/* Submit Button */}
         <div className="form-actions">
           <button type="button" className="btn btn-secondary" onClick={() => navigate(`/orders/${orderId}`)}>
-            Cancel
+            Hủy
           </button>
           <button
             type="submit"
@@ -820,7 +814,7 @@ const EditOrder = () => {
             disabled={loading || !canUpdate}
             style={{ minWidth: '180px', opacity: (loading || !canUpdate) ? 0.6 : 1 }}
           >
-            {loading ? 'Updating...' : <><Check size={16} /> Update Order</>}
+            {loading ? 'Đang cập nhật...' : <><Check size={16} /> Cập nhật đơn hàng</>}
           </button>
         </div>
       </form>

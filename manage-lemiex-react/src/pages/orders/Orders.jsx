@@ -2,9 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Copy, Download, LayoutGrid, List, Package, Plus, Upload, X, Zap } from 'lucide-react';
+import { AlertTriangle, Copy, Download, LayoutGrid, List, Package, Plus, ReceiptText, Upload, X, Zap } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
-import OrderTypeModal from '../../components/OrderTypeModal/OrderTypeModal';
 import OrderFilters from '../../components/OrderFilters/OrderFilters';
 import OrderCard from '../../components/OrderCard/OrderCard';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
@@ -21,7 +20,10 @@ import orderService from '../../services/orderService';
 import TableOrderItems from '../../components/TableOrderItems/TableOrderItems';
 import EditOrderModal from '../../components/EditOrderModal/EditOrderModal';
 import PageHeader from '../../components/PageHeader/PageHeader';
+import RetailSale from './RetailSale';
+import retailSaleService from '../../services/retailSaleService';
 import { formatDate } from '../../utils/datetime';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './Orders.css';
 import '../../components/BuyLabelButton/BuyLabelStyles.css';
 
@@ -30,7 +32,6 @@ const Orders = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToast();
   const { t } = useTranslation();
-  const [showTypeModal, setShowTypeModal] = useState(false);
   const [showStoreRequiredModal, setShowStoreRequiredModal] = useState(false);
   const [isSeller, setIsSeller] = useState(false);
   const [viewMode, setViewMode] = useState('table'); // 'card' or 'table' - default to table
@@ -38,7 +39,7 @@ const Orders = () => {
   const userRole = currentUser?.role?.name || currentUser?.role;
 
   // Read initial values from URL
-  const getInitialTab = () => searchParams.get('tab') || 'embroidery';
+  const getInitialTab = () => searchParams.get('tab') || 'all';
   const getInitialPage = () => parseInt(searchParams.get('page')) || 1;
   const getInitialPerPage = () => parseInt(searchParams.get('per_page')) || 20;
   const getInitialFilters = () => {
@@ -115,6 +116,7 @@ const Orders = () => {
   const [editingOrder, setEditingOrder] = useState(null); // For Edit Order Modal
   const [payingOrderId, setPayingOrderId] = useState(null); // Order currently being paid (admin)
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showRetailSaleModal, setShowRetailSaleModal] = useState(false);
   const [importFile, setImportFile] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
@@ -137,7 +139,7 @@ const Orders = () => {
     const params = new URLSearchParams();
 
     // Tab
-    if (newTab && newTab !== 'embroidery') params.set('tab', newTab);
+    if (newTab && newTab !== 'all') params.set('tab', newTab);
 
     // Pagination
     if (newPage && newPage > 1) params.set('page', newPage.toString());
@@ -172,37 +174,20 @@ const Orders = () => {
 
   const buildOrderQueryParams = (includePagination = true) => {
     const params = {
-      category: activeTab,
       ...filters,
     };
+
+    if (activeTab !== 'all' && activeTab !== 'retail') {
+      params.category = activeTab;
+    }
 
     if (includePagination) {
       params.page = currentPage;
       params.per_page = perPage;
     }
 
-    // Statuses hidden from the default listing. They stay hidden across ALL
-    // browse filters and only become visible for direct identity lookup.
-    const defaultExclusions = ['cancelled', 'shipped', 'test_order', 'cancelled_refund_shipping', 'closed'];
-    const isIdentityLookup = Boolean(
-      filters.order_id || filters.ref_id || filters.tracking_number
-    );
-
-    let excludeStatus = [];
-    if (!isIdentityLookup) {
-      excludeStatus = [...defaultExclusions];
-      if (filters.exclude_status?.length > 0) {
-        excludeStatus.push(...filters.exclude_status);
-      }
-
-      const requestedStatuses = filters.fulfill_status || [];
-      excludeStatus = [...new Set(excludeStatus)].filter(
-        (s) => !requestedStatuses.includes(s)
-      );
-    }
-
-    if (excludeStatus.length > 0) {
-      params.exclude_status = excludeStatus.join(',');
+    if (filters.exclude_status?.length > 0) {
+      params.exclude_status = filters.exclude_status.join(',');
     }
 
     return params;
@@ -235,6 +220,19 @@ const Orders = () => {
       setError(null);
 
       const params = buildOrderQueryParams(true);
+
+      if (activeTab === 'retail') {
+        const response = await retailSaleService.getAll(params);
+        if (response.status && response.data) {
+          setOrders(response.data.receipts || []);
+          const pagination = response.data.pagination || {};
+          setTotalPages(pagination.last_page || 1);
+          setTotalOrders(pagination.total || 0);
+          setCurrentPage(pagination.current_page || 1);
+          setSummary(null);
+        }
+        return;
+      }
 
       const response = await orderService.getOrders(params);
 
@@ -273,32 +271,6 @@ const Orders = () => {
     }
   };
 
-  // Handle category selection (Step 1)
-  // Handle order type selection (Step 2)
-  const handleSelectOrderType = (type) => {
-    switch (type) {
-      // Embroidery order types
-      case 'no_design':
-        navigate('/orders/create/no-design');
-        break;
-      case 'seller_ship':
-        navigate('/orders/create/seller-ship');
-        break;
-      case 'label_ship':
-        navigate('/orders/create/label-ship');
-        break;
-      // Tumbler order types
-      case 'tumbler_label_ship':
-        navigate('/orders/create/tumbler-label-ship');
-        break;
-      case 'tumbler_seller_ship':
-        navigate('/orders/create/tumbler-seller-ship');
-        break;
-      default:
-        break;
-    }
-  };
-
   const handleFilterChange = (newFilters) => {
     setFilters(newFilters);
     setCurrentPage(1); // Reset to first page
@@ -328,8 +300,90 @@ const Orders = () => {
   };
 
   const handleOrderClick = (orderId) => {
+    if (activeTab === 'retail') return;
     navigate(`/orders/${orderId}`);
   };
+
+  const getRetailTableColumns = () => [
+    {
+      header: 'Mã hóa đơn',
+      field: 'receipt_number',
+      minWidth: '170px',
+      render: (receipt) => (
+        <div className="retail-order-code">
+          <strong>{receipt.receipt_number}</strong>
+          <span>Bán lẻ</span>
+        </div>
+      ),
+    },
+    ...(userRole === 'Admin' || userRole === 'Staff' ? [{
+      header: 'Người tạo',
+      field: 'creator',
+      minWidth: '140px',
+      render: (receipt) => receipt.creator?.username || receipt.creator?.email || '-',
+    }] : []),
+    {
+      header: 'Khách hàng',
+      field: 'customer_name',
+      minWidth: '180px',
+      render: (receipt) => (
+        <div className="retail-customer-cell">
+          <strong>{receipt.customer_name || 'Khách lẻ'}</strong>
+          <span>{receipt.customer_phone || '-'}</span>
+        </div>
+      ),
+    },
+    {
+      header: 'Sản phẩm',
+      field: 'items',
+      minWidth: '320px',
+      render: (receipt) => (
+        <div className="retail-items-cell">
+          {receipt.items?.map((item) => (
+            <div key={item.id}>
+              <span>{item.product_name} - {item.color || '-'} - {item.size || '-'}</span>
+              <strong>x{item.quantity}</strong>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      header: 'Ngày tạo',
+      field: 'created_at',
+      minWidth: '125px',
+      render: (receipt) => formatDate(receipt.created_at, { day: 'numeric' }),
+    },
+    {
+      header: 'Thanh toán',
+      field: 'is_paid',
+      minWidth: '120px',
+      align: 'center',
+      render: (receipt) => (
+        <span className={`pay-chip ${receipt.is_paid ? 'is-paid' : 'is-unpaid'}`}>
+          {receipt.is_paid ? 'Đã thanh toán' : 'Chưa thanh toán'}
+        </span>
+      ),
+    },
+    {
+      header: 'Tổng tiền',
+      field: 'total',
+      minWidth: '130px',
+      align: 'right',
+      render: (receipt) => <strong>{formatCurrency(receipt.total)}</strong>,
+    },
+    {
+      header: 'Thao tác',
+      field: 'actions',
+      minWidth: '110px',
+      align: 'center',
+      render: (receipt) => (
+        <a className="table-btn table-btn-view" href={receipt.pdf_url} target="_blank" rel="noopener noreferrer">
+          Hóa đơn PDF
+        </a>
+      ),
+    },
+  ];
 
   // Buy Label Selection Handlers
   const handleSelectOrder = (orderId, e) => {
@@ -369,7 +423,7 @@ const Orders = () => {
       .filter(tracking => tracking); // Remove empty/null values
 
     if (trackingNumbers.length === 0) {
-      toast.warning('No tracking numbers found for selected orders');
+      toast.warning('Không tìm thấy mã vận đơn trong các đơn đã chọn');
       return;
     }
 
@@ -379,7 +433,7 @@ const Orders = () => {
         toast.success(`Copied ${trackingNumbers.length} tracking number(s) to clipboard`);
       })
       .catch(() => {
-        toast.error('Failed to copy tracking numbers');
+        toast.error('Không thể sao chép mã vận đơn');
       });
   };
 
@@ -410,21 +464,24 @@ const Orders = () => {
     // Fetch latest user data to ensure we have stores list
     const response = await authService.fetchUser();
     const currentUser = response.success ? response.user : authService.getUser();
+    const currentRole = currentUser?.role?.name || currentUser?.role;
 
-    if (!currentUser?.stores || currentUser.stores.length === 0) {
+    // Admin assigns the order to a seller in the create flow, so the seller's
+    // stores are used instead of requiring a store owned by the admin account.
+    if (currentRole !== 'Admin' && (!currentUser?.stores || currentUser.stores.length === 0)) {
       setShowStoreRequiredModal(true);
     } else {
       // Vao thang buoc chon luong ship. Buoc "Theu / In coc giu nhiet" truoc
       // day chi la cach CU de noi don thuoc kenh nao — nay moi item tu mang
       // hinh thuc rieng nen hoi o day vua thua vua chan don tron ca hai.
-      setShowTypeModal(true);
+      navigate('/orders/create/seller-ship');
     }
   };
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
     }).format(amount || 0);
   };
 
@@ -553,7 +610,7 @@ const Orders = () => {
     try {
       const response = await orderService.sellerCancel(order.id, 'Cancelled by seller');
       if (response.status) {
-        toast.success('Order cancelled successfully');
+        toast.success('Hủy đơn hàng thành công');
         loadOrders();
       } else {
         toast.error(response.message || 'Failed to cancel order');
@@ -643,6 +700,20 @@ const Orders = () => {
           </div>
         )
       }] : []),
+      {
+        header: t('orders.table.note', 'Note'),
+        field: 'note',
+        minWidth: '180px',
+        render: (order) => {
+          const note = order.note?.trim();
+
+          return note ? (
+            <span className="order-note-cell" title={note}>{note}</span>
+          ) : (
+            <span className="order-note-empty">-</span>
+          );
+        }
+      },
       // Ưu tiên + loại thêu gom một cột: cả hai gần như luôn là giá trị mặc định,
       // tách riêng chỉ tốn 200px chiều ngang để hiển thị "Normal / Standard".
       {
@@ -657,7 +728,7 @@ const Orders = () => {
           return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', alignItems: 'flex-start' }}>
               <span className={`attr-chip ${isPriority ? 'attr-chip-alert' : ''}`}>
-                {isPriority ? <><Zap size={16} /> Priority</> : 'Normal'}
+                {isPriority ? <><Zap size={16} /> Ưu tiên</> : 'Normal'}
               </span>
               <span className={`attr-chip ${isSpecial ? 'attr-chip-alert' : ''}`}>{embType}</span>
             </div>
@@ -689,7 +760,7 @@ const Orders = () => {
                   textTransform: 'uppercase',
                   whiteSpace: 'nowrap'
                 }}>
-                  {order.fulfill_status.replace('_', ' ')}
+                  {getOrderStatusLabel(order.fulfill_status, t)}
                 </span>
                 {/* Cancel button for Seller - only show when new_order and unpaid */}
                 {userRole === 'Seller' &&
@@ -721,21 +792,15 @@ const Orders = () => {
       {
         header: t('orders.table.items'),
         field: 'items_count',
-        // Sellers are blocked from viewing items, except the whitelisted seller (id 42).
-        minWidth: (userRole === 'Seller' && Number(currentUser?.id) !== 42) ? '88px' : '360px',
+        minWidth: '360px',
         align: 'center',
-        render: (order) => {
-          if (userRole === 'Seller' && Number(currentUser?.id) !== 42) {
-            return <div style={{ textAlign: 'center', color: '#9ca3af', fontSize: '20px' }}>-</div>;
-          }
-          return (
-            <TableOrderItems
-              order={order}
-              userRole={userRole}
-              onOrderUpdate={() => loadOrders()}
-            />
-          );
-        }
+        render: (order) => (
+          <TableOrderItems
+            order={order}
+            userRole={userRole}
+            onOrderUpdate={() => loadOrders()}
+          />
+        )
       },
       {
         header: t('orders.table.trackingNumber'),
@@ -931,48 +996,55 @@ const Orders = () => {
         tabs={
           <div className="category-tabs">
             <button
-              className={`category-tab ${activeTab === 'embroidery' ? 'active' : ''}`}
+              className={`category-tab ${activeTab === 'all' ? 'active' : ''}`}
               onClick={() => {
-                setActiveTab('embroidery');
+                setActiveTab('all');
                 setCurrentPage(1);
-                updateURL(filters, 1, perPage, 'embroidery');
+                updateURL(filters, 1, perPage, 'all');
               }}
             >
-              {t('orders.tabs.embroidery')}
+              Tất cả
             </button>
             <button
-              className={`category-tab ${activeTab === 'print' ? 'active' : ''}`}
+              className={`category-tab ${activeTab === 'retail' ? 'active' : ''}`}
               onClick={() => {
-                setActiveTab('print');
+                setActiveTab('retail');
                 setCurrentPage(1);
-                updateURL(filters, 1, perPage, 'print');
+                setViewMode('table');
+                updateURL(filters, 1, perPage, 'retail');
               }}
             >
-              {t('orders.tabs.print')}
+              Bán lẻ
             </button>
           </div>
         }
       >
         <div className="header-actions-order">
-          <div className="view-toggle">
+          {activeTab !== 'retail' && <div className="view-toggle">
             <button
               className={`view-toggle-btn ${viewMode === 'card' ? 'active' : ''}`}
               onClick={() => setViewMode('card')}
-              title="Card View"
+              title="Dạng thẻ"
             >
               <LayoutGrid size={18} />
             </button>
             <button
               className={`view-toggle-btn ${viewMode === 'table' ? 'active' : ''}`}
               onClick={() => setViewMode('table')}
-              title="Table View"
+              title="Dạng bảng"
             >
               <List size={18} />
             </button>
-          </div>
+          </div>}
           {isSeller && (
             <button className="btn btn-secondary" onClick={() => { setImportResult(null); setImportFile(null); setImportProgress(null); setShowImportModal(true); }}>
               {t('orders.importCsv', 'Import CSV')}
+            </button>
+          )}
+          {isSeller && (
+            <button className="btn btn-secondary" onClick={() => setShowRetailSaleModal(true)}>
+              <ReceiptText size={16} />
+              {t('retailSale.button', 'Bán Lẻ')}
             </button>
           )}
           {isSeller && (
@@ -1001,7 +1073,7 @@ const Orders = () => {
           <div className="alert alert-error">
             <span className="alert-icon"><AlertTriangle size={20} /></span>
             <div>
-              <strong>Error:</strong> {error}
+              <strong>Lỗi:</strong> {error}
             </div>
           </div>
         )}
@@ -1009,12 +1081,12 @@ const Orders = () => {
         {initialLoading ? (
           <div className="loading-container">
             <LoadingSpinner />
-            <p>Loading orders...</p>
+            <p>Đang tải đơn hàng...</p>
           </div>
         ) : loading ? (
           <div className="filter-loading">
             <span className="spinner-small"></span>
-            <span>Updating...</span>
+            <span>Đang cập nhật...</span>
           </div>
         ) : orders.length === 0 ? (
           <div className="empty-state">
@@ -1044,7 +1116,7 @@ const Orders = () => {
             ) : isSeller ? (
               <>
                 <p>{t('orders.noOrders')}</p>
-                <button className="btn btn-primary" onClick={() => setShowCategoryModal(true)}>
+                <button className="btn btn-primary" onClick={handleCreateOrderClick}>
                   {t('orders.createOrder')}
                 </button>
               </>
@@ -1055,7 +1127,13 @@ const Orders = () => {
         ) : (
           <>
             {/* Orders View - Card or Table */}
-            {viewMode === 'card' ? (
+            {activeTab === 'retail' ? (
+              <DataTable
+                columns={getRetailTableColumns()}
+                data={orders}
+                emptyMessage="Chưa có hóa đơn bán lẻ"
+              />
+            ) : viewMode === 'card' ? (
               <div className="orders-grid">
                 {orders.map((order) => (
                   <OrderCard
@@ -1111,7 +1189,7 @@ const Orders = () => {
             />
 
             {/* Order Summary - Total Amounts */}
-            {summary && userRole !== 'Staff' && (
+            {activeTab !== 'retail' && summary && userRole !== 'Staff' && (
               <div className="order-summary-bar">
                 <div className="summary-item summary-item-all">
                   <span className="summary-label">{t('orders.summary.total')}:</span>
@@ -1127,16 +1205,6 @@ const Orders = () => {
         )}
       </div>
 
-      {isSeller && (
-        <>
-          <OrderTypeModal
-            isOpen={showTypeModal}
-            onClose={() => setShowTypeModal(false)}
-            onSelectType={handleSelectOrderType}
-          />
-        </>
-      )}
-
       {showItemsModal && (
         <OrderItemsModal
           order={selectedOrderItems}
@@ -1148,6 +1216,10 @@ const Orders = () => {
         />
       )}
 
+      {showRetailSaleModal && (
+        <RetailSale onClose={() => setShowRetailSaleModal(false)} />
+      )}
+
       {/* Create Ticket Modal */}
       <CreateTicketModal
         isOpen={showCreateTicketModal}
@@ -1156,7 +1228,7 @@ const Orders = () => {
           setSelectedOrderId(null);
         }}
         onSuccess={() => {
-          toast.success('Support ticket created successfully!');
+          toast.success('Tạo yêu cầu hỗ trợ thành công!');
           loadOrders(); // Refresh orders to update has_ticket status
         }}
         orderId={selectedOrderId}
@@ -1201,7 +1273,7 @@ const Orders = () => {
           <button
             className="copy-tracking-btn"
             onClick={handleCopyTracking}
-            title="Copy tracking numbers of selected orders"
+            title="Sao chép mã vận đơn của các đơn đã chọn"
           >
             <Copy size={16} />
             Copy Tracking ({selectedOrderIds.length})

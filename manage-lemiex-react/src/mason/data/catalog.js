@@ -47,7 +47,7 @@ export const masonCatalog = rawProducts.map((item, index) => {
     category,
     price: typeof item.price === 'number' ? item.price : 29.99,
     compareAtPrice: Number(((typeof item.price === 'number' ? item.price : 29.99) * 1.35).toFixed(2)),
-    currency: item.currency || 'USD',
+    currency: 'VND',
     inStock: (item.availability || '').toLowerCase().includes('instock'),
     rating: item.rating_value ? Number(item.rating_value) : Number((4.4 + (index % 5) * 0.1).toFixed(1)),
     ratingCount: item.rating_count || 30 + index * 4,

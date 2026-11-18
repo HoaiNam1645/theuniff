@@ -17,7 +17,7 @@ class UploadController extends Controller
      */
     private const ALLOWED_TYPES = [
         'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-        'design' => ['pes', 'emb', 'dst'],
+        'design' => ['pes', 'emb', 'dst', 'png', 'jpg', 'jpeg', 'pdf'],
     ];
 
     /**

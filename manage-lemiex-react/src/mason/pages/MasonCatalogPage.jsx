@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MasonSeo from '../components/MasonSeo';
 import { masonCatalog, masonCategories } from '../data/catalog';
+import { formatCurrency as money } from '../../utils/currency';
 
-const money = (value) => `$${value.toFixed(2)}`;
 
 const MasonCatalogPage = () => {
   const [query, setQuery] = useState('');

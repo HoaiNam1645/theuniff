@@ -22,6 +22,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemMeta;
 use App\Models\ProductDecorationMethod;
+use App\Models\Store;
 use App\Models\Timeline;
 use App\Models\User;
 use App\Services\OrderService;
@@ -147,6 +148,47 @@ class OrderController extends Controller
         $this->notifyNewOrderToTelegram($response);
 
         return $response;
+    }
+
+    /**
+     * Create an order from the admin UI for a specific seller.
+     *
+     * The regular create endpoint remains available for store integrations. This
+     * authenticated endpoint prevents an admin from accidentally assigning an
+     * order to a seller whose store/API key was not selected.
+     */
+    public function createAdminOrder(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'seller_id' => 'required|integer|exists:users,id',
+            'api_key' => 'required|string|max:255',
+        ]);
+
+        $seller = User::with('role')->find($validated['seller_id']);
+        if (!$seller || !in_array($seller->role?->name, UserRole::sellerRoleNames(), true)) {
+            return response()->json([
+                'code' => HttpCode::VALIDATION_ERROR,
+                'status' => false,
+                'message' => 'Người dùng được chọn không phải Seller.',
+                'errors' => ['seller_id' => ['Người dùng được chọn không phải Seller.']],
+            ], HttpCode::VALIDATION_ERROR);
+        }
+
+        $storeBelongsToSeller = Store::query()
+            ->where('api_key', $validated['api_key'])
+            ->where('user_id', $seller->id)
+            ->exists();
+
+        if (!$storeBelongsToSeller) {
+            return response()->json([
+                'code' => HttpCode::VALIDATION_ERROR,
+                'status' => false,
+                'message' => 'Cửa hàng không thuộc Seller đã chọn.',
+                'errors' => ['api_key' => ['Cửa hàng không thuộc Seller đã chọn.']],
+            ], HttpCode::VALIDATION_ERROR);
+        }
+
+        return $this->createOrder($request);
     }
 
     /**
@@ -754,12 +796,12 @@ class OrderController extends Controller
             // Reject if this seller must pick a print size (khổ) on every design side.
             $this->assertPrintSizeSelectedForSeller($validated['line_items'], (int) $user->id, $itemMethods);
 
-            // Step 3: Prepare order data with address
-            $address = $validated['address'];
+            // Step 3: Prepare optional address data. It may be completed later.
+            $address = $validated['address'] ?? [];
 
             // Parse name into first_name and last_name
-            $nameParts = explode(' ', $address['name'], 2);
-            $firstName = $nameParts[0] ?? null;
+            $nameParts = explode(' ', $address['name'] ?? '', 2);
+            $firstName = ($nameParts[0] ?? '') !== '' ? $nameParts[0] : null;
             $lastName = $nameParts[1] ?? null;
 
             // Check for placeholder character
@@ -792,12 +834,12 @@ class OrderController extends Controller
                 $country = null;
             } else {
                 $phone = $address['phone'] ?? null;
-                $street1 = $address['street1'];
+                $street1 = $address['street1'] ?? null;
                 $street2 = $address['street2'] ?? null;
-                $city = $address['city'];
-                $state = $address['state'];
-                $zip = $address['zip'];
-                $country = $address['country'];
+                $city = $address['city'] ?? null;
+                $state = $address['state'] ?? null;
+                $zip = $address['zip'] ?? null;
+                $country = $address['country'] ?? null;
             }
 
             // Calculate priority fee based on tier
@@ -1226,6 +1268,7 @@ class OrderController extends Controller
                     'tickets:id,order_id',
                     'orderPanel:id,order_id,total_cost,print_cost,shipping_cost,priority_fee,extra_fee,refund_fee,embroidery_fee',
                     'items:id,order_id,variant_id,method,external_item_id,product_name,quantity,price,note,sides',
+                    'items.metas:id,order_item_id,meta_key,switch',
                     'items.productVariant:id,variant_id,style,color,size,sku',
                 ]);
 
@@ -1297,6 +1340,7 @@ class OrderController extends Controller
                     'Size',
                     'Item Note',
                     'Sides',
+                    'Stitch Count',
                 ]);
 
                 $query->chunk(500, function ($orders) use ($out, $isPanelLeader) {
@@ -1342,11 +1386,15 @@ class OrderController extends Controller
                         ];
 
                         if ($order->items->isEmpty()) {
-                            fputcsv($out, array_merge($base, array_fill(0, 13, '')));
+                            fputcsv($out, array_merge($base, array_fill(0, 14, '')));
                             continue;
                         }
 
                         foreach ($order->items as $item) {
+                            $stitchCount = (int) $item->metas
+                                ->filter(fn ($meta) => str_ends_with($meta->meta_key, '_dst'))
+                                ->sum(fn ($meta) => (int) ($meta->switch ?? 0));
+
                             fputcsv($out, array_merge($base, [
                                 $item->id,
                                 $item->external_item_id,
@@ -1361,6 +1409,7 @@ class OrderController extends Controller
                                 $item->productVariant?->size,
                                 $item->note,
                                 is_array($item->sides) ? implode(', ', $item->sides) : $item->sides,
+                                $stitchCount,
                             ]));
                         }
                     }
@@ -1852,6 +1901,23 @@ class OrderController extends Controller
                 foreach ($item->metas as $meta) {
                     $metaKey = $meta->meta_key;
 
+                    if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_print$/', $metaKey, $matches)) {
+                        $position = $matches[1];
+                        $designsByPosition[$position] ??= [
+                            'position' => $position,
+                            'meta_id' => null,
+                            'pdf_url' => null,
+                            'dst_url' => null,
+                            'emb_url' => null,
+                            'pes_url' => null,
+                            'print_url' => null,
+                            'stitch_count' => 0,
+                        ];
+                        $designsByPosition[$position]['print_url'] = $meta->meta_value;
+                        $designsByPosition[$position]['meta_id'] = $meta->id;
+                        continue;
+                    }
+
                     if (in_array($metaKey, ['front_image', 'wrap_image'])) {
                         $position = str_replace('_image', '', $metaKey);
                         if (!isset($designsByPosition[$position])) {
@@ -2074,6 +2140,23 @@ class OrderController extends Controller
                 foreach ($item->metas as $meta) {
                     $metaKey = $meta->meta_key;
 
+                    if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_print$/', $metaKey, $matches)) {
+                        $position = $matches[1];
+                        $designsByPosition[$position] ??= [
+                            'position' => $position,
+                            'meta_id' => null,
+                            'pdf_url' => null,
+                            'dst_url' => null,
+                            'emb_url' => null,
+                            'pes_url' => null,
+                            'print_url' => null,
+                            'stitch_count' => 0,
+                        ];
+                        $designsByPosition[$position]['print_url'] = $meta->meta_value;
+                        $designsByPosition[$position]['meta_id'] = $meta->id;
+                        continue;
+                    }
+
                     if (in_array($metaKey, ['front_image', 'wrap_image'])) {
                         $position = str_replace('_image', '', $metaKey);
                         if (!isset($designsByPosition[$position])) {
@@ -2289,6 +2372,23 @@ class OrderController extends Controller
 
                 foreach ($item->metas as $meta) {
                     $metaKey = $meta->meta_key;
+
+                    if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_print$/', $metaKey, $matches)) {
+                        $position = $matches[1];
+                        $designsByPosition[$position] ??= [
+                            'position' => $position,
+                            'meta_id' => null,
+                            'pdf_url' => null,
+                            'dst_url' => null,
+                            'emb_url' => null,
+                            'pes_url' => null,
+                            'print_url' => null,
+                            'stitch_count' => 0,
+                        ];
+                        $designsByPosition[$position]['print_url'] = $meta->meta_value;
+                        $designsByPosition[$position]['meta_id'] = $meta->id;
+                        continue;
+                    }
 
                     if (in_array($metaKey, ['front_image', 'wrap_image'])) {
                         $position = str_replace('_image', '', $metaKey);

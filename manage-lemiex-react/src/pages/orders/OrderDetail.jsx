@@ -9,6 +9,7 @@ import TimelineModal from '../../components/TimelineModal/TimelineModal';
 import FulfillStatusSelect from '../../components/FulfillStatusSelect/FulfillStatusSelect';
 import EditOrderModal from '../../components/EditOrderModal/EditOrderModal';
 import { formatDateTime } from '../../utils/datetime';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './OrderDetail.css';
 
 const OrderDetail = () => {
@@ -78,7 +79,7 @@ const OrderDetail = () => {
       const response = await orderService.postLabel(order.id);
 
       if (response.status) {
-        toast.success('Label updated successfully!');
+        toast.success('Cập nhật nhãn thành công!');
         // Refresh order data to get updated label info
         await fetchOrderDetail();
       } else {
@@ -93,9 +94,9 @@ const OrderDetail = () => {
   };
 
   const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'VND',
     }).format(amount || 0);
   };
 
@@ -133,7 +134,7 @@ const OrderDetail = () => {
     try {
       const response = await orderService.sellerCancel(order.id, 'Cancelled by seller');
       if (response.status) {
-        toast.success('Order cancelled successfully');
+        toast.success('Hủy đơn hàng thành công');
         setOrder({ ...order, fulfill_status: 'cancelled' });
       } else {
         toast.error(response.message || 'Failed to cancel order');
@@ -199,7 +200,7 @@ const OrderDetail = () => {
                   className="status-badge-large"
                   style={{ backgroundColor: getStatusColor(order.fulfill_status) }}
                 >
-                  {order.fulfill_status.replace('_', ' ').toUpperCase()}
+                  {getOrderStatusLabel(order.fulfill_status, t)}
                 </span>
                 {/* Cancel button for Seller - only show when new_order and unpaid */}
                 {userRole === 'Seller' &&
@@ -415,9 +416,16 @@ const OrderDetail = () => {
                         </a>
                       )
                     ))}
+                    {item.designs && item.designs.map((design, idx) => (
+                      design.print_url && /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(design.print_url) && (
+                        <a key={`print-${idx}`} href={design.print_url} target="_blank" rel="noopener noreferrer">
+                          <img src={design.print_url} alt={`File in ${design.position}`} className="item-image" />
+                        </a>
+                      )
+                    ))}
                   </div>
 
-                  {userRole === 'Staff' && item.designs && item.designs.length > 0 && (
+                  {item.designs && item.designs.length > 0 && (
                     <div className="item-designs">
                       {item.designs.map((design, idx) => (
                         <div key={idx} className="design-files">
@@ -431,6 +439,9 @@ const OrderDetail = () => {
                             )}
                             {design.pes_url && (
                               <a href={design.pes_url} target="_blank" rel="noopener noreferrer" className="file-btn pes">PES</a>
+                            )}
+                            {design.print_url && (
+                              <a href={design.print_url} target="_blank" rel="noopener noreferrer" className="file-btn print">FILE IN</a>
                             )}
                           </div>
                         </div>
@@ -480,12 +491,12 @@ const OrderDetail = () => {
                 console.error('Download failed:', err);
                 // Fallback: Open in new tab
                 window.open(url, '_blank');
-                toast.error('Download failed, opened in new tab instead');
+                toast.error('Tải xuống thất bại, đã mở trong tab mới');
               }
             };
 
             const handleDownloadAllQR = async () => {
-              toast.info('Starting download...');
+              toast.info('Đang bắt đầu tải xuống...');
               let successCount = 0;
               for (const qr of allQrCodes) {
                 try {
@@ -521,7 +532,7 @@ const OrderDetail = () => {
                         <button
                           className="qr-download-btn"
                           onClick={() => handleDownloadQR(qr.url, qr.filename)}
-                          title="Download QR"
+                          title="Tải mã QR"
                         >
                           <Download size={18} />
                         </button>
@@ -631,7 +642,7 @@ const OrderDetail = () => {
                   </button>
                 )}
               <button className="action-btn support">
-                Support
+                Hỗ trợ
               </button>
               {(userRole === 'Admin' || userRole === 'Support' || userRole === 'Seller') && (
                 <button

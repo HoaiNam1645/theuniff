@@ -8,6 +8,7 @@ import storeService from '../../services/storeService';
 import tierService from '../../services/tierService';
 import ProductVariantCascade from '../../components/ProductVariantCascade/ProductVariantCascade';
 import { ORDER_STATUSES, SHIPPING_METHODS, SHIPPING_SERVICES, TUMBLER_PRINT_POSITIONS } from '../../constants/orderConstants';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrderNoDesign.css';
 
 const CreateOrderTumblerSellerShip = () => {
@@ -180,7 +181,7 @@ const CreateOrderTumblerSellerShip = () => {
 
     const removeItem = (index) => {
         if (formData.line_items.length === 1) {
-            toast.warning('At least one line item is required');
+            toast.warning('Cần ít nhất một sản phẩm');
             return;
         }
         const newLineItems = formData.line_items.filter((_, i) => i !== index);
@@ -195,34 +196,34 @@ const CreateOrderTumblerSellerShip = () => {
 
         // Validation
         if (!formData.ref_id.trim()) {
-            toast.error('Reference ID is required');
+            toast.error('Mã tham chiếu là bắt buộc');
             return;
         }
         if (!formData.api_key) {
-            toast.error('Please select a store');
+            toast.error('Vui lòng chọn cửa hàng');
             return;
         }
 
         // Validate address
         const { address } = formData;
         if (!address.name.trim()) {
-            toast.error('Recipient name is required');
+            toast.error('Tên người nhận là bắt buộc');
             return;
         }
         if (!address.street1.trim()) {
-            toast.error('Street address is required');
+            toast.error('Địa chỉ là bắt buộc');
             return;
         }
         if (!address.city.trim()) {
-            toast.error('City is required');
+            toast.error('Thành phố là bắt buộc');
             return;
         }
         if (!address.state.trim()) {
-            toast.error('State is required');
+            toast.error('Tỉnh/Bang là bắt buộc');
             return;
         }
         if (!address.zip.trim()) {
-            toast.error('ZIP code is required');
+            toast.error('Mã bưu chính là bắt buộc');
             return;
         }
 
@@ -251,7 +252,7 @@ const CreateOrderTumblerSellerShip = () => {
             const response = await orderService.createTumblerSellerShipOrder(formData);
 
             if (response.status) {
-                toast.success('Tumbler order created successfully!');
+                toast.success('Tạo đơn Tumbler thành công!');
                 navigate('/orders');
             } else {
                 toast.error(response.message || 'Failed to create order');
@@ -291,7 +292,7 @@ const CreateOrderTumblerSellerShip = () => {
                     <div className="form-grid">
                         <div className="form-group">
                             <label htmlFor="ref_id">
-                                Order Reference ID <span className="required">*</span>
+                                Mã tham chiếu đơn hàng <span className="required">*</span>
                             </label>
                             <input
                                 type="text"
@@ -302,17 +303,17 @@ const CreateOrderTumblerSellerShip = () => {
                                 placeholder="e.g., ORDER-12345"
                                 required
                             />
-                            <small>Unique identifier for this order</small>
+                            <small>Mã định danh duy nhất của đơn hàng</small>
                         </div>
 
                         <div className="form-group">
                             <label htmlFor="api_key">
-                                Store / API Key <span className="required">*</span>
+                                Cửa hàng / API Key <span className="required">*</span>
                             </label>
                             {loadingStores ? (
                                 <div className="loading-select">
                                     <span className="spinner-small"></span>
-                                    Loading stores...
+                                    Đang tải cửa hàng...
                                 </div>
                             ) : stores.length > 0 ? (
                                 <>
@@ -324,7 +325,7 @@ const CreateOrderTumblerSellerShip = () => {
                                         required
                                         style={{ width: '100%' }}
                                     >
-                                        <option value="">Select a store...</option>
+                                        <option value="">Chọn cửa hàng...</option>
                                         {stores.map((store) => (
                                             <option key={store.id} value={store.api_key || ''}>
                                                 {store.name} {store.api_key ? `(${store.api_key.substring(0, 20)}...)` : '(No API Key)'}
@@ -347,14 +348,14 @@ const CreateOrderTumblerSellerShip = () => {
                                         required
                                     />
                                     <small style={{ color: '#f59e0b' }}>
-                                        <AlertTriangle size={16} /> No stores found. Please enter API key manually.
+                                        <AlertTriangle size={16} /> Không tìm thấy cửa hàng. Vui lòng nhập API key thủ công.
                                     </small>
                                 </>
                             )}
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="seller_ref">Seller Reference</label>
+                            <label htmlFor="seller_ref">Tham chiếu người bán</label>
                             <input
                                 type="text"
                                 id="seller_ref"
@@ -367,7 +368,7 @@ const CreateOrderTumblerSellerShip = () => {
 
                         <div className="form-group">
                             <label htmlFor="order_status">
-                                Order Status <span className="required">*</span>
+                                Trạng thái đơn hàng <span className="required">*</span>
                             </label>
                             <select
                                 id="order_status"
@@ -378,7 +379,7 @@ const CreateOrderTumblerSellerShip = () => {
                             >
                                 {ORDER_STATUSES.map((status) => (
                                     <option key={status.value} value={status.value}>
-                                        {status.label}
+                                        {getOrderStatusLabel(status.value, t)}
                                     </option>
                                 ))}
                             </select>
@@ -587,7 +588,7 @@ const CreateOrderTumblerSellerShip = () => {
                     <div className="info-box">
                         <span className="info-icon"><CupSoda size={20} /></span>
                         <div>
-                            <strong>TUMBLER SELLER SHIP:</strong> We will purchase and apply the shipping label.
+                            <strong>TUMBLER NGƯỜI BÁN VẬN CHUYỂN:</strong> We will purchase and apply the shipping label.
                             Only image files (PNG/JPG) are supported - no PES/EMB files.
                         </div>
                     </div>

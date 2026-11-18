@@ -212,7 +212,7 @@ const Videos = () => {
                                                         >
                                                             <source src={videoUrl} type="video/mp4" />
                                                             <source src={videoUrl} type="video/webm" />
-                                                            Your browser does not support video playback.
+                                                            Trình duyệt của bạn không hỗ trợ phát video.
                                                         </video>
                                                     ) : (
                                                         <div className="video-thumbnail" onClick={() => handlePlayVideo(videoKey)}>

@@ -245,6 +245,7 @@ class TierController extends Controller
 
         // Check for overlapping ranges
         $overlap = ExtraFee::where('tier_id', $tierId)
+            ->whereNull('product_id')
             ->where(function ($query) use ($request) {
                 $query->whereBetween('min_stitch', [$request->min_stitch, $request->max_stitch])
                     ->orWhereBetween('max_stitch', [$request->min_stitch, $request->max_stitch])
@@ -264,6 +265,7 @@ class TierController extends Controller
 
         $extraFee = ExtraFee::create([
             'tier_id' => $tierId,
+            'product_id' => null,
             'min_stitch' => $request->min_stitch,
             'max_stitch' => $request->max_stitch,
             'amount' => $request->amount,
@@ -281,7 +283,10 @@ class TierController extends Controller
      */
     public function updateExtraFee(Request $request, int $tierId, int $id): JsonResponse
     {
-        $extraFee = ExtraFee::where('tier_id', $tierId)->where('id', $id)->first();
+        $extraFee = ExtraFee::where('tier_id', $tierId)
+            ->whereNull('product_id')
+            ->where('id', $id)
+            ->first();
 
         if (!$extraFee) {
             return response()->json([
@@ -306,6 +311,7 @@ class TierController extends Controller
 
         // Check for overlapping ranges (excluding current record)
         $overlap = ExtraFee::where('tier_id', $tierId)
+            ->whereNull('product_id')
             ->where('id', '!=', $id)
             ->where(function ($query) use ($request) {
                 $query->whereBetween('min_stitch', [$request->min_stitch, $request->max_stitch])
@@ -342,7 +348,10 @@ class TierController extends Controller
      */
     public function deleteExtraFee(int $tierId, int $id): JsonResponse
     {
-        $extraFee = ExtraFee::where('tier_id', $tierId)->where('id', $id)->first();
+        $extraFee = ExtraFee::where('tier_id', $tierId)
+            ->whereNull('product_id')
+            ->where('id', $id)
+            ->first();
 
         if (!$extraFee) {
             return response()->json([

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 import payrollService from '../../services/payrollService';
+import { formatCurrency } from '../../utils/currency';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import DataTable from '../../components/DataTable/DataTable';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
@@ -526,7 +527,7 @@ const PayrollReport = () => {
             align: 'center',
             render: (row) => (
                 row.current_rate > 0 ? (
-                    <span className="rate-badge">${row.current_rate}/hr</span>
+                    <span className="rate-badge">{formatCurrency(row.current_rate)}/hr</span>
                 ) : (
                     <span className="text-muted">-</span>
                 )
@@ -568,7 +569,7 @@ const PayrollReport = () => {
             width: '130px',
             align: 'right',
             render: (row) => (
-                <strong className="money">${getBaseSalaryValue(row).toFixed(2)}</strong>
+                <strong className="money">{formatCurrency(getBaseSalaryValue(row))}</strong>
             )
         },
         {
@@ -582,7 +583,7 @@ const PayrollReport = () => {
                 if (isEditing) {
                     return (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ color: 'var(--color-text-tertiary)', fontSize: '13px' }}>$</span>
+                            <span style={{ color: 'var(--color-text-tertiary)', fontSize: '13px' }}>₫</span>
                             <input
                                 type="number"
                                 className="form-control"
@@ -618,7 +619,7 @@ const PayrollReport = () => {
                         })}
                         title={t('payroll.clickToEdit', 'Click to edit')}
                     >
-                        ${(row.net_salary || 0).toFixed(2)}
+                        {formatCurrency(row.net_salary)}
                         <Pencil size={13} className="edit-hint" />
                     </span>
                 );
@@ -635,7 +636,7 @@ const PayrollReport = () => {
                 if (isEditing) {
                     return (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span style={{ color: 'var(--color-text-tertiary)', fontSize: '13px' }}>$</span>
+                            <span style={{ color: 'var(--color-text-tertiary)', fontSize: '13px' }}>₫</span>
                             <input
                                 type="number"
                                 className="form-control"
@@ -671,7 +672,7 @@ const PayrollReport = () => {
                         })}
                         title={t('payroll.clickToEdit', 'Click to edit')}
                     >
-                        ${(row.company_tax || 0).toFixed(2)}
+                        {formatCurrency(row.company_tax)}
                         <Pencil size={13} className="edit-hint" />
                     </span>
                 );
@@ -684,7 +685,7 @@ const PayrollReport = () => {
             align: 'right',
             render: (row) => {
                 const total = getPayrollTotalValue(row);
-                return <strong className="money" style={{ color: 'var(--color-accent-primary)' }}>${total.toFixed(2)}</strong>;
+                return <strong className="money" style={{ color: 'var(--color-accent-primary)' }}>{formatCurrency(total)}</strong>;
             }
         },
         {
@@ -811,8 +812,8 @@ const PayrollReport = () => {
                     </div>
                     <div className="summary-content">
                         <div className="summary-label">{t('payroll.totalSalary', 'Total Salary')}</div>
-                        <div className="summary-value">${(totals.grossSalary + totals.adjustments + totals.companyTax).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                        <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>Base + Adjustments + Co. Tax</div>
+                        <div className="summary-value">{formatCurrency(totals.grossSalary + totals.adjustments + totals.companyTax)}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>Lương cơ bản + Điều chỉnh + Thuế công ty</div>
                     </div>
                 </div>
 
@@ -822,7 +823,7 @@ const PayrollReport = () => {
                     </div>
                     <div className="summary-content">
                         <div className="summary-label">{t('payroll.netTotal', 'Net Salary')}</div>
-                        <div className="summary-value" style={{ color: 'var(--status-success-ink)' }}>${totals.netSalary.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div className="summary-value" style={{ color: 'var(--status-success-ink)' }}>{formatCurrency(totals.netSalary)}</div>
                     </div>
                 </div>
 
@@ -832,7 +833,7 @@ const PayrollReport = () => {
                     </div>
                     <div className="summary-content">
                         <div className="summary-label">{t('payroll.companyTaxTotal', 'Co. Tax')}</div>
-                        <div className="summary-value" style={{ color: 'var(--status-warning-ink)' }}>${totals.companyTax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div className="summary-value" style={{ color: 'var(--status-warning-ink)' }}>{formatCurrency(totals.companyTax)}</div>
                     </div>
                 </div>
 
@@ -890,7 +891,7 @@ const PayrollReport = () => {
                                         />
                                         <span>
                                             {emp.user_name}
-                                            {emp.current_rate > 0 && <small className="text-muted"> (${emp.current_rate}/hr)</small>}
+                                            {emp.current_rate > 0 && <small className="text-muted"> ({formatCurrency(emp.current_rate)}/hr)</small>}
                                         </span>
                                     </label>
                                 ))}
@@ -915,7 +916,7 @@ const PayrollReport = () => {
                             <option value="">-- {t('common.select') || 'Select'} --</option>
                             {tiers.map(tier => (
                                 <option key={tier.id} value={tier.id}>
-                                    {tier.name} - ${tier.hourly_rate}/hr
+                                    {tier.name} - {formatCurrency(tier.hourly_rate)}/hr
                                 </option>
                             ))}
                         </select>
@@ -1034,9 +1035,9 @@ const PayrollReport = () => {
                                 <div key={item.id} className={`log-item ${item.deleted_at ? 'deleted' : 'active'}`}>
                                     <div className="log-rate">
                                         {item.tier ? (
-                                            <span>{item.tier.name} - ${item.tier.hourly_rate}/hr</span>
+                                            <span>{item.tier.name} - {formatCurrency(item.tier.hourly_rate)}/hr</span>
                                         ) : (
-                                            <span>{t('payroll.salaryLog.custom')}: ${item.custom_hourly_rate}/hr</span>
+                                            <span>{t('payroll.salaryLog.custom')}: {formatCurrency(item.custom_hourly_rate)}/hr</span>
                                         )}
                                     </div>
                                     <div className="log-meta">

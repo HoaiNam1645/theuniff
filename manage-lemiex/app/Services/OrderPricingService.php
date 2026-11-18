@@ -205,37 +205,12 @@ class OrderPricingService
             };
         }
 
-        // Seller shipping: Base shipping + Additional items cost
+        // Seller shipping uses only the configured base rate.
         $sellerShipping = $this->priceRow($variant, $tier, 'seller_shipping', $method);
 
         $baseShipping = $sellerShipping ? $sellerShipping->price : 0;
 
-        // Calculate additional items cost (SELLER SHIP logic)
-        $items = OrderItem::with('productVariant')->where('order_id', $order->id)->get();
-        $additionalCost = 0;
-
-        foreach ($items as $index => $item) {
-            // Skip first item (index 0) - only base shipping
-            if ($index === 0) {
-                continue;
-            }
-
-            // Get variant to check style
-            $itemVariant = ProductVariant::where('variant_id', $item->variant_id)->first();
-            if (!$itemVariant) {
-                continue;
-            }
-
-            // Determine rate based on style
-            // T-Shirt variants are cheaper, others (Hoodie, Sweatshirt) are more expensive
-            $rate = (stripos($itemVariant->style, 'T-Shirt') !== false ||
-                stripos($itemVariant->style, 'Tee') !== false) ? 2 : 3;
-
-            // Calculate: rate × quantity for each additional item
-            $additionalCost += $rate * $item->quantity;
-        }
-
-        return round($baseShipping + $additionalCost, 2);
+        return round($baseShipping, 2);
     }
 
     /**

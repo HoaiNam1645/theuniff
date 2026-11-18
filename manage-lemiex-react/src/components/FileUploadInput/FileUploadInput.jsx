@@ -42,7 +42,7 @@ const FileUploadInput = ({
     // Default accept based on type
     const defaultAccept = type === 'mockup'
         ? 'image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp'
-        : '.pes,.emb,.dst';
+        : '.pes,.emb,.dst,.png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf';
 
     const handleFileSelect = async (e) => {
         const file = e.target.files?.[0];

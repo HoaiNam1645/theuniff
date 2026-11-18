@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\UserProfile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\URL;
 use Exception;
 
 class TransactionService
@@ -57,7 +58,12 @@ class TransactionService
             // NOTE: panel_amount/margin_amount MUST be in this explicit select() — once select()
             // is set, the columns passed to paginate() are ignored, so they cannot be added there.
             $query = Transaction::query()
-                ->with(['seller:id,username,email', 'order:id,order_stt,ref_id,store_id', 'order.store:id,name'])
+                ->with([
+                    'seller:id,username,email',
+                    'order:id,order_stt,ref_id,store_id',
+                    'order.store:id,name',
+                    'retailReceiptPayment:id,paid_transaction_id,receipt_number,customer_name,customer_phone',
+                ])
                 ->select([
                     'id',
                     'seller_id',
@@ -104,6 +110,10 @@ class TransactionService
                 $query->where('type', $params['type']);
             }
 
+            if (($params['source'] ?? null) === 'retail_sale') {
+                $query->whereHas('retailReceiptPayment');
+            }
+
             // Status filter
             if (!empty($params['status'])) {
                 $query->where('status', $params['status']);
@@ -135,6 +145,12 @@ class TransactionService
                     // Search by seller username
                     $q->orWhereHas('seller', function ($sellerQuery) use ($search) {
                         $sellerQuery->where('username', 'like', "%{$search}%");
+                    });
+
+                    $q->orWhereHas('retailReceiptPayment', function ($receiptQuery) use ($search) {
+                        $receiptQuery->where('receipt_number', 'like', "%{$search}%")
+                            ->orWhere('customer_name', 'like', "%{$search}%")
+                            ->orWhere('customer_phone', 'like', "%{$search}%");
                     });
                 });
             }
@@ -612,7 +628,11 @@ class TransactionService
 
             // Build query (same as getTransactionsList but without pagination)
             $query = Transaction::query()
-                ->with(['seller:id,username,email', 'order:id,order_stt,ref_id'])
+                ->with([
+                    'seller:id,username,email',
+                    'order:id,order_stt,ref_id',
+                    'retailReceiptPayment:id,paid_transaction_id,receipt_number,customer_name,customer_phone',
+                ])
                 ->select([
                     'id',
                     'seller_id',
@@ -648,6 +668,9 @@ class TransactionService
             }
             if (!empty($params['type'])) {
                 $query->where('type', $params['type']);
+            }
+            if (($params['source'] ?? null) === 'retail_sale') {
+                $query->whereHas('retailReceiptPayment');
             }
             if (!empty($params['status'])) {
                 $query->where('status', $params['status']);
@@ -690,6 +713,8 @@ class TransactionService
      */
     protected function transformTransactionData($transaction): array
     {
+        $retailReceipt = $transaction->retailReceiptPayment;
+
         return [
             'id' => $transaction->id,
             'seller' => [
@@ -705,6 +730,13 @@ class TransactionService
                     'id' => $transaction->order->store->id,
                     'name' => $transaction->order->store->name,
                 ] : null,
+            ] : null,
+            'retail_receipt' => $retailReceipt ? [
+                'id' => $retailReceipt->id,
+                'receipt_number' => $retailReceipt->receipt_number,
+                'customer_name' => $retailReceipt->customer_name,
+                'customer_phone' => $retailReceipt->customer_phone,
+                'pdf_url' => URL::signedRoute('retail-sales.invoice', ['receipt' => $retailReceipt->id]),
             ] : null,
             'transaction_id' => $transaction->transaction_id,
             'type' => $transaction->type,
@@ -726,11 +758,11 @@ class TransactionService
      */
     protected function generateCSV($transactions): string
     {
-        $csv = "ID,Transaction ID,Seller,Order ID,Type,Amount,Fee,Remaining Balance,Status,Note,Created At\n";
+        $csv = "ID,Transaction ID,Seller,Order ID,Type,Amount,Fee,Remaining Balance,Status,Note,Customer,Phone,Retail Receipt,Invoice PDF,Created At\n";
 
         foreach ($transactions as $transaction) {
             $csv .= sprintf(
-                "%d,%s,%s,%s,%s,%.2f,%.2f,%.2f,%s,%s,%s\n",
+                "%d,%s,%s,%s,%s,%.2f,%.2f,%.2f,%s,%s,%s,%s,%s,%s,%s\n",
                 $transaction->id,
                 $transaction->transaction_id,
                 $transaction->seller->username ?? 'N/A',
@@ -741,6 +773,12 @@ class TransactionService
                 $transaction->remaining_balance,
                 $transaction->status,
                 str_replace(["\n", "\r", ","], [" ", " ", ";"], $transaction->note ?? ''),
+                str_replace(["\n", "\r", ","], [" ", " ", ";"], $transaction->retailReceiptPayment?->customer_name ?? ''),
+                str_replace(["\n", "\r", ","], [" ", " ", ";"], $transaction->retailReceiptPayment?->customer_phone ?? ''),
+                $transaction->retailReceiptPayment?->receipt_number ?? '',
+                $transaction->retailReceiptPayment
+                    ? URL::signedRoute('retail-sales.invoice', ['receipt' => $transaction->retailReceiptPayment->id])
+                    : '',
                 $transaction->created_at->format('Y-m-d H:i:s')
             );
         }

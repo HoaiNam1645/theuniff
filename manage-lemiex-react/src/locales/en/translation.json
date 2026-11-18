@@ -27,7 +27,12 @@
     "vsPrevious": "vs previous period",
     "thisPeriod": "this period",
     "allTime": "All time",
-    "processing": "Processing..."
+    "processing": "Processing...",
+    "required": "required",
+    "reset": "Reset",
+    "select": "Select",
+    "saving": "Saving...",
+    "refresh": "Refresh"
   },
   "login": {
     "title": "Welcome Back",
@@ -195,10 +200,10 @@
     "loadFailed": "Could not load data",
     "ranges": {
       "1": "Today",
-      "yesterday": "Yesterday",
       "7": "7 days",
       "30": "30 days",
       "90": "90 days",
+      "yesterday": "Yesterday",
       "custom": "Pick dates"
     },
     "views": {
@@ -415,10 +420,34 @@
     "xepChuyenTheu": "Thread batching",
     "dashboard": "Dashboard",
     "orders": "Orders",
+    "designs": "Designs",
     "products": "Products",
+    "productVariants": "Product Variants",
     "stock": "Stock",
+    "stockManagement": "Stock Management",
+    "stockDashboard": "Dashboard",
+    "manageStock": "Manage Stock",
+    "shortageReport": "Shortage Report",
+    "shortageByVariant": "Shortage by Variant",
+    "auditLogs": "Audit Logs",
+    "stores": "Stores",
+    "staffReport": "Staff Report",
+    "hrPayroll": "HR & Payroll",
+    "attendances": "Attendances",
+    "payrollReport": "Payroll Report",
+    "trackings": "Trackings",
+    "videos": "Videos",
+    "tickets": "Tickets",
+    "wallets": "Wallets",
     "transactions": "Transactions",
+    "pendingFund": "Pending Fund",
+    "systems": "Systems",
     "users": "Users",
+    "roles": "Roles",
+    "permissions": "Permissions",
+    "tiers": "Tiers",
+    "sellerPanels": "Seller Panels",
+    "embroideryProgress": "Embroidery Progress",
     "payroll": "Payroll",
     "salaryTiers": "Salary Tiers",
     "settings": "Settings",
@@ -426,7 +455,23 @@
     "language": "Language",
     "lightMode": "Light Mode",
     "darkMode": "Dark Mode",
-    "darkModeLocked": "Dark mode is temporarily disabled"
+    "darkModeLocked": "Dark mode is temporarily disabled",
+    "balance": "Balance",
+    "addFund": "Add fund",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "loading": "Loading...",
+    "adminUser": "Admin User",
+    "profileDetails": "Profile details",
+    "orderCode": "Order code",
+    "orderCodeHint": "Enter an order code and press Enter to open it in a new tab",
+    "openTracking": "Open tracking page",
+    "scanQr": "Scan QR code",
+    "cameraUnavailable": "Camera access denied or not available",
+    "invalidQrCode": "Invalid QR code format",
+    "switchToEnglish": "Switch to English",
+    "switchToVietnamese": "Switch to Vietnamese",
+    "close": "Close"
   },
   "createOrder": {
     "createNewOrder": "Create New Order",
@@ -451,12 +496,12 @@
     "labelShipDesc": "Orders with design files and TikTok shipping labels. Lower shipping costs.",
     "hasDesignFiles": "Has design files",
     "tiktokLabelRequired": "TikTok label required",
-    "lowShipping": "Low shipping ($0.50-$0.75)",
+    "lowShipping": "Low shipping (0.50-0.75 ₫)",
     "lowShippingSimple": "Low shipping",
     "pesConversion": "PES conversion",
     "sellerShip": "Seller Ship",
     "sellerShipDesc": "Orders with design files and shipping address. Higher shipping costs but no label needed.",
-    "higherShipping": "Higher shipping ($4.50-$8.00)",
+    "higherShipping": "Higher shipping (4.50-8.00 ₫)",
     "tumblerLabelShip": "Tumbler Label Ship",
     "tumblerLabelShipDesc": "Tumbler orders with TikTok shipping labels. Lower shipping costs.",
     "imageDesignOnly": "Image design only",
@@ -479,11 +524,17 @@
     "noOrders": "No orders found",
     "createOrder": "Create Order",
     "refresh": "Refresh",
-    "export": "Export",
+    "export": {
+      "title": "Export matching orders",
+      "button": "Export",
+      "success": "Export orders started",
+      "failed": "Failed to export orders"
+    },
     "tabs": {
       "embroidery": "Embroidery",
       "print": "Print",
-      "all": "All"
+      "all": "All",
+      "tumbler": "Tumbler Print"
     },
     "filters": {
       "title": "Filters",
@@ -514,7 +565,11 @@
       "paymentStatus": "Payment Status",
       "clearAll": "Clear All",
       "apply": "Apply Filters",
-      "tryAdjusting": "Try adjusting your filters"
+      "tryAdjusting": "Try adjusting your filters",
+      "shippingInfo": "Shipping Info",
+      "missingShippingInfo": "Missing Info (Label/Tracking/Convert)",
+      "embroideryType": "Emb Type",
+      "allEmbTypes": "All Types"
     },
     "table": {
       "select": "Select",
@@ -534,8 +589,12 @@
       "updatedAt": "Updated",
       "actions": "Actions",
       "ticket": "Ticket",
+      "note": "Note",
       "fulfillmentPriority": "Priority",
-      "embroideryType": "Emb Type"
+      "embroideryType": "Emb Type",
+      "sellerDate": "Seller",
+      "attributes": "Attributes",
+      "cost": "Cost"
     },
     "actions": {
       "viewDetails": "View Details",
@@ -631,7 +690,9 @@
       "orderNotFound": "Order Not Found",
       "videos": "Videos",
       "printSize": "Print Size",
-      "itemNote": "Note"
+      "itemNote": "Note",
+      "customerName": "Customer Name",
+      "phone": "Phone"
     },
     "confirmDuplicate": "Duplicate this order into a new one (New Order, unpaid)?",
     "duplicateSuccess": "Order duplicated",
@@ -647,6 +708,32 @@
       "copied": "Copied {{count}} order IDs to clipboard",
       "empty": "No order IDs returned",
       "failed": "Could not get order IDs"
+    },
+    "confirmPay": "Pay this order now?",
+    "payNowSuccess": "Order paid",
+    "payNowFailed": "Order was not paid",
+    "importCsv": "Import CSV",
+    "storeRequired": {
+      "title": "Store Required",
+      "message": "You need to create a store before creating an order.",
+      "createStore": "Go to Stores"
+    },
+    "import": {
+      "title": "Import orders from CSV",
+      "downloadTemplate": "Download template",
+      "chooseFile": "Choose a CSV file…",
+      "processing": "Processing...",
+      "completed": "Completed",
+      "summary": "Created",
+      "failedWord": "failed",
+      "importing": "Importing...",
+      "upload": "Upload & Create",
+      "templateFailed": "Failed to download template",
+      "noFile": "Please choose a CSV file",
+      "empty": "No orders found in file",
+      "requestFailed": "Request failed",
+      "summaryToast": "Imported {{created}} orders; {{failed}} failed",
+      "failed": "Import failed"
     }
   },
   "pagination": {
@@ -658,7 +745,8 @@
     "next": "Next",
     "previous": "Previous",
     "firstPage": "First Page",
-    "lastPage": "Last Page"
+    "lastPage": "Last Page",
+    "pages": "Pages"
   },
   "ticket": {
     "alreadyExists": "Ticket Already Exists",
@@ -681,6 +769,46 @@
     "orderIdMissing": "Order ID is missing. Please try again.",
     "createFailed": "Failed to create ticket. Please try again.",
     "creating": "Creating..."
+  },
+  "retailSale": {
+    "button": "Retail Sale",
+    "title": "Retail Sale",
+    "subtitle": "Choose products, enter selling prices, and export a PDF receipt",
+    "customer": "Customer",
+    "optional": "Optional",
+    "customerName": "Customer name",
+    "customerPhone": "Phone number",
+    "walkInCustomer": "Leave blank to show Walk-in customer",
+    "walkInCustomerLabel": "Walk-in customer",
+    "products": "Retail products",
+    "addProduct": "Add product",
+    "pickFirstProduct": "Choose the first product",
+    "pickHint": "Choose product, color, size, and quantity",
+    "noProduct": "There are no active products",
+    "quantity": "Quantity",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "unitPrice": "Unit price",
+    "lineTotal": "Line total",
+    "grandTotal": "Amount due",
+    "totalFormula": "Total = quantity × unit price for each product",
+    "createInvoice": "Create PDF receipt",
+    "creating": "Creating receipt...",
+    "created": "Retail receipt created",
+    "createFailed": "Could not create receipt",
+    "itemRequired": "Add at least one product",
+    "priceRequired": "Enter a unit price for every product",
+    "invoiceReady": "Receipt is ready",
+    "openPdf": "Open PDF to print",
+    "copyLink": "Copy link",
+    "linkCopied": "PDF link copied",
+    "confirmPayment": "Confirm payment",
+    "confirmingPayment": "Confirming...",
+    "confirmPaymentPrompt": "Confirm that the customer has paid? Stock will be deducted immediately.",
+    "paymentConfirmed": "Payment confirmed, stock deducted, and transaction created",
+    "paymentFailed": "Could not confirm payment",
+    "paid": "Paid",
+    "newReceipt": "New receipt"
   },
   "buyLabel": {
     "selectAtLeast": "Please select at least one order",
@@ -710,7 +838,9 @@
     "printSize": "Print Size",
     "printSizeNone": "— Size —",
     "itemNote": "Item Note",
-    "itemNotePh": "Note for this item..."
+    "itemNotePh": "Note for this item...",
+    "fulfillmentPriority": "Priority",
+    "trackingId": "Tracking ID"
   },
   "orderItems": {
     "noItems": "No items found in this order",
@@ -733,6 +863,11 @@
     "orderRefId": "Order Reference ID",
     "orderRefIdPlaceholder": "e.g., ORDER-12345",
     "orderRefIdHint": "Unique identifier for this order",
+    "assignedSeller": "Assigned Seller",
+    "loadingSellers": "Loading sellers...",
+    "selectSeller": "Select a seller...",
+    "sellerRequired": "Select the seller who will own and pay for this order",
+    "sellersLoadFailed": "Failed to load sellers",
     "storeApiKey": "Store / API Key",
     "loadingStores": "Loading stores...",
     "selectStore": "Select a store...",
@@ -748,7 +883,7 @@
     "shippingService": "Shipping Service",
     "fulfillmentPriority": "Fulfillment Priority",
     "tiktokLabelUrl": "TikTok Shipping Label URL",
-    "tiktokLabelHint": "TikTok shipping label URL (lower shipping cost: $0.50-$0.75)",
+    "tiktokLabelHint": "TikTok shipping label URL (lower shipping cost: 0.50-0.75 ₫)",
     "orderNotes": "Order Notes",
     "itemNote": "Item Note",
     "itemNotePlaceholder": "Special instructions for this product (visible to workshop and order detail)...",
@@ -756,7 +891,7 @@
     "embroideryColorNone": "-- Select color --",
     "orderNotesPlaceholder": "Add any special instructions or notes...",
     "labelShipTitle": "LABEL SHIP",
-    "labelShipDesc": "Use TikTok shipping labels for lower costs ($0.50-$0.75). No address needed - label contains all shipping info.",
+    "labelShipDesc": "Use TikTok shipping labels for lower costs (0.50-0.75 ₫). No address needed - label contains all shipping info.",
     "sellerShipTitle": "SELLER SHIP",
     "sellerShipDesc": "We handle the shipping. Provide a complete shipping address and we'll purchase the label.",
     "shippingAddress": "Shipping Address",
@@ -806,7 +941,17 @@
     "embFileUrl": "EMB File URL",
     "pesFileUrl": "PES File URL",
     "addMockupSide": "Add mockup side",
-    "removeMockupSide": "Remove this side"
+    "removeMockupSide": "Remove this side",
+    "methodPrint": "Print",
+    "methodEmbroidery": "Embroidery",
+    "method": "Method",
+    "methodHint": "The product list below is filtered by this selection",
+    "mockupHint": "Upload image or paste URL",
+    "isNoDesignHint": "Charge no-design fee for this side",
+    "isNoDesign": "No Design",
+    "designFileUrl": "Design File",
+    "printSize": "Print Size",
+    "printSizeNone": "— None —"
   },
   "productVariants": {
     "title": "Product Variants",
@@ -896,7 +1041,11 @@
     "countSubtitle": "{{count}} products",
     "mockupPlaceholder": "https://…/image.jpg",
     "mockupEmpty": "No image",
-    "mockupInherited": "Using the shared product image"
+    "mockupInherited": "Using the shared product image",
+    "decorationMethods": "Decoration Methods",
+    "dualTitle": "This product supports both printing and embroidery, appears in both tabs, and shares one stock quantity",
+    "dual": "Print & Embroidery",
+    "sharedStockNote": "Products supporting both printing and embroidery appear in both tabs and share one stock quantity; inventory is not counted twice."
   },
   "updateStock": {
     "title": "Update Stock",
@@ -945,7 +1094,9 @@
     "creating": "Creating...",
     "createProduct": "Create Product",
     "createdSuccessfully": "Product created successfully",
-    "failedToCreate": "Failed to create product"
+    "failedToCreate": "Failed to create product",
+    "decorationMethods": "Decoration Methods",
+    "decorationMethodsHint": "Select both if the product supports printing and embroidery; inventory still uses one shared quantity."
   },
   "editProduct": {
     "title": "Edit Product",
@@ -969,7 +1120,9 @@
     "mockupUrlPlaceholder": "https://example.com/mockup.jpg",
     "status": "Status",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "decorationMethods": "Decoration Methods",
+    "decorationMethodsHint": "Select both if the product supports printing and embroidery; inventory still uses one shared quantity."
   },
   "manageStock": {
     "title": "Stock Management",
@@ -1100,7 +1253,15 @@
     "unknownReason": "Unknown Reason",
     "noItems": "No Items",
     "unknownReasonDesc": "This order is pending for an unknown reason. It may be on manual hold or waiting for other business logic.",
-    "noItemsDesc": "This order has no items. Please check the order details."
+    "noItemsDesc": "This order has no items. Please check the order details.",
+    "items": "Items",
+    "action": "Action",
+    "viewByVariant": "View by Variant",
+    "totalPendingOrders": "Total Pending Orders",
+    "ordersWithShortage": "Orders With Shortage",
+    "sortBy": "Sort By",
+    "noPendingOrders": "No pending orders found",
+    "noPendingOrdersDesc": "All orders have been processed or have sufficient stock."
   },
   "stockAuditLogs": {
     "title": "Stock Audit Logs",
@@ -1141,7 +1302,8 @@
     "unsavedChanges": "Unsaved changes",
     "unsavedConfirm": "You have unsaved changes. Are you sure you want to close?",
     "saveChanges": "Save Changes",
-    "saving": "Saving..."
+    "saving": "Saving...",
+    "methodHint": "Embroidery and print prices are separate. Fill in both tabs, then save once."
   },
   "importProduct": {
     "title": "Import Products from CSV",
@@ -1180,7 +1342,13 @@
     "importSuccess": "Products imported successfully!",
     "importFailed": "Failed to import products",
     "decorationMethods": "What the product can be made as: embroidery, print, or both — comma separated",
-    "priceMethod": "Channel for the prices on this row. A dual-label product needs TWO rows with the same variant_id: one embroidery, one print"
+    "priceMethod": "Channel for the prices on this row. A dual-label product needs TWO rows with the same variant_id: one embroidery, one print",
+    "currentDataDownloaded": "Current product data downloaded",
+    "currentDataDownloadFailed": "Failed to download current product data",
+    "importQueued": "Import queued! Products are being processed in the background.",
+    "downloadCurrentData": "Download Current Data",
+    "reimportHint": "You can download current data, edit prices, then import the same file back to update existing variants.",
+    "importQueuedDesc": "Your file ({{count}} rows) is being processed in the background. Products will be updated shortly."
   },
   "stockHistory": {
     "title": "Stock History",
@@ -1584,13 +1752,15 @@
       "all": "Export All",
       "payments": "Export Payments",
       "deposits": "Export Deposits",
-      "refunds": "Export Refunds"
+      "refunds": "Export Refunds",
+      "retailSales": "Export Retail Sales"
     },
     "tabs": {
       "all": "All Transactions",
       "payments": "Payments (Debit)",
       "deposits": "Deposits (Credit)",
-      "refunds": "Refunds"
+      "refunds": "Refunds",
+      "retailSales": "Retail Sales"
     },
     "filters": {
       "allSellers": "All Sellers",
@@ -1608,7 +1778,12 @@
       "balance": "Balance",
       "note": "Note",
       "status": "Status",
-      "date": "Date"
+      "date": "Date",
+      "store": "Store",
+      "panelAmount": "Panel Amount",
+      "margin": "Margin",
+      "customer": "Sold To",
+      "invoice": "Invoice PDF"
     },
     "summary": {
       "total": "Total",
@@ -1741,7 +1916,8 @@
       "processing": "Processing...",
       "confirm": "Add Fund",
       "deposit": "Deposit (+)",
-      "withdraw": "Withdraw (-)"
+      "withdraw": "Withdraw (-)",
+      "transactionType": "Transaction Type"
     },
     "messages": {
       "deleteConfirm": "Are you sure you want to delete this user?",
@@ -1753,9 +1929,15 @@
       "loadFailed": "Failed to load user data",
       "selectSellerRequired": "Please select a seller",
       "invalidAmount": "Please enter a valid amount",
-      "fundSuccess": "Successfully {{action}} ${{amount}} {{direction}} {{user}}'s wallet!\nNew Balance: ${{balance}}",
+      "fundSuccess": "Successfully {{action}} {{amount}} ₫ {{direction}} {{user}}'s wallet!\nNew Balance: {{balance}} ₫",
       "fundFailed": "Failed to add fund",
       "error": "An error occurred"
+    },
+    "tiers": {
+      "silver": "Silver",
+      "gold": "Gold",
+      "platinum": "Platinum",
+      "diamond": "Diamond"
     }
   },
   "tiers": {
@@ -1778,7 +1960,9 @@
         "selectPlaceholder": "-- Select a tier --",
         "tierFormat": "Tier {{id}} - {{name}}",
         "submit": "Create Tier",
-        "submitting": "Creating..."
+        "submitting": "Creating...",
+        "nameLabel": "Tier Name",
+        "namePlaceholder": "Enter tier name"
       },
       "edit": {
         "title": "Edit Tier",
@@ -1792,7 +1976,7 @@
         "editTitle": "Edit Extra Fee",
         "minStitch": "Min Stitch",
         "maxStitch": "Max Stitch",
-        "amount": "Amount ($)",
+        "amount": "Amount (₫)",
         "submit": "Add",
         "update": "Update",
         "submitting": "Saving..."
@@ -1801,7 +1985,7 @@
         "addTitle": "Add Refund Fee",
         "editTitle": "Edit Refund Fee",
         "stitchCount": "Stitch Count",
-        "refundAmount": "Refund Amount ($)",
+        "refundAmount": "Refund Amount (₫)",
         "submit": "Add",
         "update": "Update",
         "submitting": "Saving..."
@@ -1818,7 +2002,10 @@
         "noColorMatch": "No color matches",
         "minStitch": "Min Stitch",
         "maxStitch": "Max Stitch",
-        "amount": "Amount ($)"
+        "amount": "Amount (₫)",
+        "submitting": "Saving...",
+        "update": "Update",
+        "submit": "Add"
       },
       "priorityFee": {
         "addTitle": "Add Priority Fee",
@@ -1827,7 +2014,7 @@
         "selectPlaceholder": "-- Select priority --",
         "displayName": "Display Name",
         "description": "Description",
-        "price": "Price ($)",
+        "price": "Price (₫)",
         "normal": "Normal - Standard processing",
         "priority": "Priority - Expedited processing",
         "displayNormal": "Normal",
@@ -1839,13 +2026,29 @@
         "extraFeeMessage": "Are you sure you want to delete this extra fee ({{min}} - {{max}} stitch)?",
         "refundFeeMessage": "Are you sure you want to delete this refund fee ({{stitch}} stitch)?",
         "embroideryFeeMessage": "Are you sure you want to delete this embroidery fee ({{type}}: {{min}} - {{max}} stitch)?",
-        "priorityFeeMessage": "Are you sure you want to delete this priority fee (<1>{{name}}</1> - ${{price}})?",
+        "priorityFeeMessage": "Are you sure you want to delete this priority fee (<1>{{name}}</1> - {{price}} ₫)?",
         "submit": "Delete",
-        "submitting": "Deleting..."
+        "submitting": "Deleting...",
+        "printSizeMessage": "Are you sure you want to delete this print size?"
       },
       "common": {
         "cancel": "Cancel",
         "e_g": "e.g."
+      },
+      "printSize": {
+        "editTitle": "Edit Print Size",
+        "addTitle": "Add Print Size",
+        "product": "Product",
+        "allProducts": "All products",
+        "productHint": "Leave \"All products\" to apply to every product",
+        "size": "Size",
+        "sizeHint": "Print dimension label, e.g. \"7x7 in\" or \"8.66 × 2.56 in\"",
+        "sizeVariant": "Variant Size",
+        "allSizes": "All sizes",
+        "sizeVariantHint": "Leave \"All sizes\" to apply to every garment size",
+        "amount": "Amount (₫)",
+        "renameTitle": "Rename Print Size",
+        "renameHint": "Renames this print size for every product & variant size in this tier"
       }
     },
     "card": {
@@ -1854,7 +2057,8 @@
         "extra": "Extra",
         "refund": "Refund",
         "embroidery": "Embroidery",
-        "priority": "Priority"
+        "priority": "Priority",
+        "noDesign": "No Design"
       },
       "actions": {
         "edit": "Edit Tier",
@@ -1879,7 +2083,18 @@
         "priorityFees": {
           "title": "Fulfillment Priority Fees",
           "add": "+ Add Priority Fee",
-          "empty": "No priority fees configured. Add Normal ($0) and Priority fees."
+          "empty": "No priority fees configured. Add Normal (0 ₫) and Priority fees."
+        },
+        "noDesignFee": {
+          "title": "No Design Fee",
+          "amount": "Amount (₫) — per no-design side × quantity",
+          "save": "Save",
+          "hint": "Charged for each print file marked no-design, × item quantity. Set 0 to disable."
+        },
+        "printSizes": {
+          "title": "Print Sizes",
+          "add": "+ Add Print Size",
+          "empty": "No print sizes configured"
         }
       },
       "table": {
@@ -1896,7 +2111,13 @@
         "price": "Price",
         "actions": "Actions",
         "edit": "Edit",
-        "delete": "Delete"
+        "delete": "Delete",
+        "allProducts": "All products",
+        "product": "Product",
+        "size": "Size",
+        "sizeVariant": "Variant Size",
+        "renameKho": "Rename this print size",
+        "allSizes": "All"
       }
     },
     "messages": {
@@ -1909,9 +2130,32 @@
       "loadFailed": "Failed to load user information",
       "selectSellerRequired": "Please select a seller",
       "invalidAmount": "Please enter a valid amount",
-      "fundSuccess": "Successfully {{action}} ${{amount}} {{direction}} {{user}}'s wallet!\nNew balance: ${{balance}}",
+      "fundSuccess": "Successfully {{action}} {{amount}} ₫ {{direction}} {{user}}'s wallet!\nNew balance: {{balance}} ₫",
       "fundFailed": "Failed to add fund",
-      "error": "An error occurred"
+      "error": "An error occurred",
+      "loadingFailed": "Failed to load tiers",
+      "enterDetails": "Please enter tier name",
+      "createFailed": "Failed to create tier",
+      "updateFailed": "Failed to update tier",
+      "fillFields": "Please fill all fields",
+      "extraFeeSuccess": "Extra fee {{action}} successfully",
+      "updated": "updated",
+      "added": "added",
+      "extraFeeFailed": "Failed to save extra fee",
+      "refundFeeSuccess": "Refund fee {{action}} successfully",
+      "refundFeeFailed": "Failed to save refund fee",
+      "embroideryFeeSuccess": "Embroidery fee {{action}} successfully",
+      "embroideryFeeFailed": "Failed to save embroidery fee",
+      "printSizeSuccess": "Print size {{action}} successfully",
+      "printSizeFailed": "Failed to save print size",
+      "printSizeMerged": "Print sizes merged",
+      "printSizeRenamed": "Print size renamed",
+      "priorityFeeSuccess": "Priority fee {{action}} successfully",
+      "priorityFeeFailed": "Failed to save priority fee",
+      "noDesignFeeSuccess": "No Design fee saved",
+      "noDesignFeeFailed": "Failed to save no-design fee",
+      "priorityUpdateSuccess": "Fulfillment priorities updated successfully",
+      "priorityUpdateFailed": "Failed to update priorities"
     },
     "embroideryTypes": {
       "standard": "Standard",
@@ -1957,7 +2201,7 @@
           "editTitle": "Edit Extra Fee",
           "minStitch": "Min Stitch",
           "maxStitch": "Max Stitch",
-          "amount": "Amount ($)",
+          "amount": "Amount (₫)",
           "submit": "Add",
           "update": "Update",
           "submitting": "Saving..."
@@ -1966,7 +2210,7 @@
           "addTitle": "Add Refund Fee",
           "editTitle": "Edit Refund Fee",
           "stitchCount": "Stitch Count",
-          "refundAmount": "Refund Amount ($)",
+          "refundAmount": "Refund Amount (₫)",
           "submit": "Add",
           "update": "Update",
           "submitting": "Saving..."
@@ -1978,7 +2222,7 @@
           "typeHint": "Enter type name (e.g. metallic-gold)",
           "minStitch": "Min Stitch",
           "maxStitch": "Max Stitch",
-          "amount": "Amount ($)"
+          "amount": "Amount (₫)"
         },
         "priorityFee": {
           "addTitle": "Add Priority Fee",
@@ -1987,7 +2231,7 @@
           "selectPlaceholder": "-- Select priority --",
           "displayName": "Display Name",
           "description": "Description",
-          "price": "Price ($)",
+          "price": "Price (₫)",
           "normal": "Normal - Standard processing",
           "priority": "Priority - Expedited processing",
           "displayNormal": "Normal",
@@ -1999,7 +2243,7 @@
           "extraFeeMessage": "Are you sure you want to delete this extra fee ({{min}} - {{max}} stitch)?",
           "refundFeeMessage": "Are you sure you want to delete this refund fee ({{stitch}} stitch)?",
           "embroideryFeeMessage": "Are you sure you want to delete this embroidery fee ({{type}}: {{min}} - {{max}} stitch)?",
-          "priorityFeeMessage": "Are you sure you want to delete this priority fee (<1>{{name}}</1> - ${{price}})?",
+          "priorityFeeMessage": "Are you sure you want to delete this priority fee (<1>{{name}}</1> - {{price}} ₫)?",
           "submit": "Delete",
           "submitting": "Deleting..."
         },
@@ -2039,7 +2283,7 @@
           "priorityFees": {
             "title": "Fulfillment Priority Fees",
             "add": "+ Add Priority Fee",
-            "empty": "No priority fees configured. Add Normal ($0) and Priority fees."
+            "empty": "No priority fees configured. Add Normal (0 ₫) and Priority fees."
           }
         },
         "table": {
@@ -2150,7 +2394,7 @@
     "transactionType": "Transaction Type",
     "deposit": "Deposit (+)",
     "withdraw": "Withdraw (-)",
-    "amount": "Amount ($)",
+    "amount": "Amount (₫)",
     "transactionId": "Transaction ID",
     "generateId": "Generate new Transaction ID",
     "note": "Note",
@@ -2207,6 +2451,23 @@
     "cancelFailed": "Failed to cancel order",
     "changeSuccess": "Status changed successfully",
     "changeFailed": "Failed to change status"
+  },
+  "orderStatus": {
+    "new_order": "New Order",
+    "producing": "Producing",
+    "qc_pass": "QC Pass",
+    "packed": "Packed",
+    "confirm": "Confirm",
+    "pending_stock": "Pending Stock",
+    "in_stock": "In Stock",
+    "on_hold": "On Hold",
+    "awaiting_shipped": "Awaiting Shipped",
+    "shipped": "Shipped",
+    "return_to_support": "Return To Support",
+    "cancelled": "Cancelled",
+    "cancelled_refund_shipping": "Cancelled (Refund Shipping)",
+    "closed": "Closed",
+    "test_order": "Test Order"
   },
   "stock": {
     "summary": {
@@ -2323,14 +2584,14 @@
       "selected": "selected",
       "selectTier": "Select Tier",
       "or": "OR",
-      "customRate": "Custom Rate ($/hr)",
+      "customRate": "Custom Rate (₫/hr)",
       "effectiveFrom": "Effective From",
       "setting": "Setting...",
       "setRateBtn": "Set Rate"
     },
     "editRateModal": {
       "title": "Edit Rate",
-      "hourlyRate": "Hourly Rate ($/hr)",
+      "hourlyRate": "Hourly Rate (₫/hr)",
       "detachNote": "Note: Changing this value will detach user from Tier.",
       "note": "Note",
       "reasonPlaceholder": "Reason for change...",
@@ -2348,7 +2609,7 @@
       "title": "Add Rewards/Penalties",
       "type": "Type",
       "typePlaceholder": "Bonus, Fine, KPI...",
-      "amount": "Amount ($)",
+      "amount": "Amount (₫)",
       "action": "Action",
       "addReward": "+ Add (Reward)",
       "deductPenalty": "− Deduct (Penalty)",
@@ -2418,14 +2679,23 @@
     "guide": {
       "title": "Payroll User Guide",
       "step1_title": "1. Salary Tiers (Setup first)",
-      "step1_desc": "Go to 'Salary Tiers' to define standard hourly rates (e.g., Level 1: $10/hr, Level 2: $15/hr). This makes it easier to assign rates to many employees.",
+      "step1_desc": "Go to 'Salary Tiers' to define standard hourly rates (e.g., Level 1: 10 ₫/hr, Level 2: 15 ₫/hr). This makes it easier to assign rates to many employees.",
       "step2_title": "2. Set Salary Rate",
       "step2_desc": "Use the 'Set Rate' button to assign a salary to employees. You can select multiple employees at once and assign them a Tier or a Custom Rate.",
       "step3_title": "3. Rewards & Penalties",
       "step3_desc": "Use 'Rewards/Penalties' to add bonuses (Type: Add) or deduct fines (Type: Deduct). This creates a one-time adjustment record.",
       "step4_title": "4. Monthly Report",
       "step4_desc": "The table shows total working hours (imported from Time Tracking) and calculates Final Salary = (Hours × Rate) + Adjustments."
-    }
+    },
+    "grossSalary": "Gross",
+    "netSalary": "Net",
+    "clickToEdit": "Click to edit",
+    "companyTax": "Co. Tax",
+    "totalSalaryCol": "Total",
+    "periodMonth": "Month",
+    "periodRange": "Date Range",
+    "netTotal": "Net Salary",
+    "companyTaxTotal": "Co. Tax"
   },
   "trackOrder": {
     "title": "Track Order",
@@ -2476,7 +2746,8 @@
       "staff": "Staff",
       "qc": "QC",
       "pack": "Pack",
-      "ship": "Ship"
+      "ship": "Ship",
+      "noImage": "No image"
     },
     "pes": {
       "stitches": "STITCHES",
@@ -2513,7 +2784,8 @@
       "save": "Save note",
       "saveSuccess": "Note saved",
       "saveFailed": "Failed to save note"
-    }
+    },
+    "failedLoad": "Failed to load order information"
   },
   "variantPicker": {
     "title": "Choose a product",
@@ -2560,5 +2832,112 @@
     "scopeHold": "On hold",
     "scopeStock": "Stock: in stock + pending",
     "pesLink": "Open PES file"
+  },
+  "upload": {
+    "uploading": "Uploading...",
+    "selectFile": "Select file to upload",
+    "upload": "Upload"
+  },
+  "designs": {
+    "viewFile": "View file",
+    "replace": "Replace",
+    "upload": "Upload",
+    "loadFailed": "Failed to load designs",
+    "uploaded": "Uploaded",
+    "uploadFailed": "Upload failed",
+    "confirmDelete": "Remove this design file?",
+    "removed": "Removed",
+    "removeFailed": "Remove failed",
+    "cols": {
+      "order": "Order",
+      "item": "Item",
+      "mockup": "Mockup"
+    },
+    "title": "Designs",
+    "subtitle": "Upload design files per order item (4 sides)",
+    "searchOrderId": "Order ID",
+    "searchRefId": "Ref ID",
+    "empty": "No items found"
+  },
+  "sellerPanels": {
+    "messages": {
+      "loadFailed": "Failed to load panels",
+      "missingTier": "Please choose a panel tier",
+      "updated": "Panel updated",
+      "created": "Panel created",
+      "saveFailed": "Failed to save panel",
+      "deleted": "Panel deleted",
+      "deleteFailed": "Failed to delete panel"
+    },
+    "confirmDelete": "Delete this panel? Existing orders keep their stored panel pricing.",
+    "title": "Panels",
+    "subtitle": "Group sellers under a shared pricing tier, with a partner leader",
+    "add": "New panel",
+    "empty": "No panels yet",
+    "cols": {
+      "name": "Panel",
+      "tier": "Tier",
+      "leader": "Leader",
+      "members": "Members",
+      "active": "Active",
+      "actions": "Actions",
+      "note": "Note"
+    },
+    "sellersWord": "sellers",
+    "on": "On",
+    "off": "Off",
+    "modal": {
+      "editTitle": "Edit panel",
+      "createTitle": "New panel"
+    },
+    "namePlaceholder": "e.g. LK 601 group",
+    "selectTier": "-- select tier --",
+    "noLeader": "-- none --",
+    "leaderHint": "The leader is auto-added as a member and can view the whole panel.",
+    "noSellers": "No sellers",
+    "activeLabel": "Active"
+  },
+  "shortageByVariant": {
+    "failedToLoad": "Failed to load shortage report",
+    "variantId": "Variant ID",
+    "style": "Style",
+    "color": "Color",
+    "size": "Size",
+    "stock": "Stock",
+    "demand": "Demand",
+    "shortage": "Shortage",
+    "orders": "Orders",
+    "ordersTable": {
+      "orderId": "Order ID",
+      "refId": "Ref ID",
+      "seller": "Seller",
+      "quantity": "Qty",
+      "shortage": "Shortage",
+      "daysPending": "Days",
+      "action": "Action",
+      "title": "Affected Orders",
+      "noOrders": "No affected orders"
+    },
+    "title": "Shortage by Variant",
+    "subtitleWithCount": "{{count}} variants have stock shortages",
+    "subtitleAllGood": "No shortage variants",
+    "viewByOrder": "View by Order",
+    "totalVariants": "Variants with Shortage",
+    "totalShortage": "Total Shortage",
+    "ordersAffected": "Orders Affected",
+    "searchVariant": "Search Variant",
+    "variantIdPlaceholder": "Variant ID...",
+    "stylePlaceholder": "Style...",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "sortBy": "Sort By",
+    "clearFilters": "Clear Filters",
+    "loading": "Loading shortage variants...",
+    "noShortage": "No shortage variants found",
+    "noShortageDesc": "All variants have sufficient stock."
+  },
+  "welcome": {
+    "title": "Welcome Back!",
+    "subtitle": "Choose a feature from the menu to get started."
   }
 }

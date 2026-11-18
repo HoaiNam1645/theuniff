@@ -181,7 +181,7 @@ const ShortageReport = () => {
                 <button
                     className="expand-btn"
                     onClick={(e) => { e.stopPropagation(); handleExpandOrder(order.id); }}
-                    title="View shortage details"
+                    title="Xem chi tiết thiếu hàng"
                 >
                     <ChevronRight
                         size={16}
@@ -271,9 +271,9 @@ const ShortageReport = () => {
                 <button
                     className="btn-view-order"
                     onClick={() => handleViewOrder(order.id)}
-                    title="View Order"
+                    title="Xem đơn hàng"
                 >
-                    View
+                    Xem
                 </button>
             )
         }
@@ -530,9 +530,9 @@ const ShortageReport = () => {
                         onChange={(e) => handleFilterChange('sort_by', e.target.value)}
                         className="filter-select"
                     >
-                        <option value="days_pending">Days Pending</option>
-                        <option value="shortage">Shortage Amount</option>
-                        <option value="created_at">Created Date</option>
+                        <option value="days_pending">Số ngày chờ</option>
+                        <option value="shortage">Số lượng thiếu</option>
+                        <option value="created_at">Ngày tạo</option>
                     </select>
                 </div>
                 {(filters.pending_reason || filters.date_from || filters.date_to) && (

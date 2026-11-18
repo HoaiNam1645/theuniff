@@ -154,7 +154,7 @@ class AutoPayOrdersCommand extends Command
 
         if (!$canPay) {
             $shortage = abs($newBalance + $maxDebit);
-            $this->line("  Order #{$order->id} - Skipped (insufficient credit, shortage: $" . number_format($shortage, 2) . ")");
+            $this->line("  Order #{$order->id} - Skipped (insufficient credit, shortage: " . number_format($shortage, 2) . " VND)");
             return 'skipped';
         }
 
@@ -163,7 +163,7 @@ class AutoPayOrdersCommand extends Command
             PayOrderJob::dispatch($order->id);
         }
 
-        $this->line("  Order #{$order->id} - " . ($dryRun ? 'Would dispatch' : 'Dispatched') . " (cost: $" . number_format($totalCost, 2) . ")");
+        $this->line("  Order #{$order->id} - " . ($dryRun ? 'Would dispatch' : 'Dispatched') . " (cost: " . number_format($totalCost, 2) . " VND)");
         return 'dispatched';
     }
 

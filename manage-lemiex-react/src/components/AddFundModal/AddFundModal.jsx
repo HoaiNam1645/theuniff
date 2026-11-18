@@ -120,7 +120,7 @@ const AddFundModal = ({ isOpen, onClose, onSuccess }) => {
             <h2>{t('addFundModal.title', 'Add Transaction')}</h2>
             <p className="add-fund-subtitle">{t('addFundModal.subtitle', 'Create a new wallet transaction')}</p>
           </div>
-          <button className="add-fund-modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="add-fund-modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -147,7 +147,7 @@ const AddFundModal = ({ isOpen, onClose, onSuccess }) => {
             {/* Amount */}
             <div className="form-group">
               <label htmlFor="amount" className="form-label">
-                {t('addFundModal.amount', 'Amount ($)')} <span className="required">*</span>
+                {t('addFundModal.amount', 'Amount (₫)')} <span className="required">*</span>
               </label>
               <input
                 type="number"

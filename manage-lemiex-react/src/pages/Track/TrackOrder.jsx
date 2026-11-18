@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import { Html5Qrcode } from 'html5-qrcode';
 import { AlertTriangle, Camera, Package, Palette, Check, Circle, Hourglass, ChevronDown, ChevronRight, ChevronLeft, ImageOff } from 'lucide-react';
 import FallbackImage from '../../components/FallbackImage/FallbackImage';
@@ -628,20 +629,7 @@ const TrackOrder = () => {
     return colors[status] || '#6b7280';
   };
 
-  const getStatusText = (status) => {
-    const keys = {
-      'new_order': 'newOrder',
-      'producing': 'inProduction',
-      'shipped': 'shipped',
-      'delivered': 'delivered',
-      'cancelled': 'cancelled',
-      'closed': 'closed',
-      'return_to_support': 'returnToSupport',
-    };
-    const key = keys[status];
-    return key ? t(`trackOrder.status.${key}`) : status || 'Unknown';
-    // Fallback logic was 'New Order', 'In Production' etc. replaced by translations
-  };
+  const getStatusText = (status) => getOrderStatusLabel(status, t);
 
   const isPrintOrder = orderData?.order?.order_type === 'Tumbler';
 
@@ -731,7 +719,7 @@ const TrackOrder = () => {
             className="search-input"
             readOnly
           />
-          <span className="qr-scan-btn" title="Scan QR Code">
+          <span className="qr-scan-btn" title="Quét mã QR">
             <Camera size={18} />
           </span>
         </div>

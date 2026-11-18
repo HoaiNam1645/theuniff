@@ -190,7 +190,7 @@ const TierPricingModal = ({ isOpen, onClose, variant, onSave, readOnly = false, 
               <p className="tier-pricing-subtitle">{variant.variant_id}</p>
             </div>
           </div>
-          <button className="tier-pricing-close" onClick={handleClose} aria-label="Close"><X size={20} /></button>
+          <button className="tier-pricing-close" onClick={handleClose} aria-label="Đóng"><X size={20} /></button>
         </div>
 
         {/* Content */}
@@ -242,7 +242,7 @@ const TierPricingModal = ({ isOpen, onClose, variant, onSave, readOnly = false, 
                   {tierEntries.map(([tierId, config]) => (
                     <div key={tierId} className="tier-pricing-cell">
                       <div className="tier-pricing-input-wrapper">
-                        <span className="tier-pricing-currency">$</span>
+                        <span className="tier-pricing-currency">₫</span>
                         <input
                           type="number"
                           className="tier-pricing-input"
@@ -288,7 +288,7 @@ const TierPricingModal = ({ isOpen, onClose, variant, onSave, readOnly = false, 
                   {tierEntries.map(([tierId, config]) => (
                     <div key={tierId} className="tier-pricing-cell">
                       <div className="tier-pricing-input-wrapper">
-                        <span className="tier-pricing-currency">$</span>
+                        <span className="tier-pricing-currency">₫</span>
                         <input
                           type="number"
                           className="tier-pricing-input"

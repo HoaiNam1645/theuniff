@@ -44,7 +44,7 @@ const CreateTierModal = memo(({ show, onClose, onSubmit, submitting }) => {
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{t('tiers.modals.create.title', 'Create New Tier')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="tier-modal-body">
@@ -85,7 +85,7 @@ const EditTierModal = memo(({ show, onClose, initialName, onSubmit, submitting }
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{t('tiers.modals.edit.title', 'Edit Tier')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(name); }}>
           <div className="tier-modal-body">
@@ -126,7 +126,7 @@ const ExtraFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, subm
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{isEdit ? t('tiers.modals.extraFee.editTitle', 'Edit Extra Fee') : t('tiers.modals.extraFee.addTitle', 'Add Extra Fee')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}>
           <div className="tier-modal-body">
@@ -141,7 +141,7 @@ const ExtraFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, subm
               </div>
             </div>
             <div className="form-group">
-              <label>{t('tiers.modals.extraFee.amount', 'Amount ($)')}</label>
+              <label>{t('tiers.modals.extraFee.amount', 'Amount (₫)')}</label>
               <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm(f => ({ ...f, amount: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} 2.50`} min="0" required />
             </div>
           </div>
@@ -177,7 +177,7 @@ const RefundFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, sub
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{isEdit ? t('tiers.modals.refundFee.editTitle', 'Edit Refund Fee') : t('tiers.modals.refundFee.addTitle', 'Add Refund Fee')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}>
           <div className="tier-modal-body">
@@ -186,7 +186,7 @@ const RefundFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, sub
               <input type="number" value={form.stitch} onChange={(e) => setForm(f => ({ ...f, stitch: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} 5000`} min="0" required />
             </div>
             <div className="form-group">
-              <label>{t('tiers.modals.refundFee.refundAmount', 'Refund Amount ($)')}</label>
+              <label>{t('tiers.modals.refundFee.refundAmount', 'Refund Amount (₫)')}</label>
               <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm(f => ({ ...f, amount: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} 1.00`} min="0" required />
             </div>
           </div>
@@ -227,7 +227,7 @@ const EmbroideryFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit,
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{isEdit ? t('tiers.modals.embroideryFee.editTitle', 'Edit Embroidery Fee') : t('tiers.modals.embroideryFee.addTitle', 'Add Embroidery Fee')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}>
           <div className="tier-modal-body">
@@ -263,7 +263,7 @@ const EmbroideryFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit,
               </div>
             </div>
             <div className="form-group">
-              <label>{t('tiers.modals.embroideryFee.amount', 'Amount ($)')}</label>
+              <label>{t('tiers.modals.embroideryFee.amount', 'Amount (₫)')}</label>
               <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm(f => ({ ...f, amount: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} 1.50`} min="0" required />
             </div>
           </div>
@@ -309,7 +309,7 @@ const PriorityFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, s
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{isEdit ? t('tiers.modals.priorityFee.editTitle', 'Edit Priority Fee') : t('tiers.modals.priorityFee.addTitle', 'Add Priority Fee')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}>
           <div className="tier-modal-body">
@@ -338,7 +338,7 @@ const PriorityFeeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, s
               <input type="text" value={form.description} onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} Standard processing 3-5 days`} />
             </div>
             <div className="form-group">
-              <label>{t('tiers.modals.priorityFee.price', 'Price ($)')}</label>
+              <label>{t('tiers.modals.priorityFee.price', 'Price (₫)')}</label>
               <input type="number" step="0.01" value={form.price} onChange={(e) => setForm(f => ({ ...f, price: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} 2.50`} min="0" required />
             </div>
           </div>
@@ -382,7 +382,7 @@ const PrintSizeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, sub
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{isEdit ? t('tiers.modals.printSize.editTitle', 'Edit Print Size') : t('tiers.modals.printSize.addTitle', 'Add Print Size')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(form); }}>
           <div className="tier-modal-body">
@@ -424,7 +424,7 @@ const PrintSizeModal = memo(({ show, onClose, initialData, isEdit, onSubmit, sub
               <small className="form-hint">{t('tiers.modals.printSize.sizeVariantHint', 'Leave "All sizes" to apply to every garment size')}</small>
             </div>
             <div className="form-group">
-              <label>{t('tiers.modals.printSize.amount', 'Amount ($)')}</label>
+              <label>{t('tiers.modals.printSize.amount', 'Amount (₫)')}</label>
               <input type="number" step="0.01" value={form.amount} onChange={(e) => setForm(f => ({ ...f, amount: e.target.value }))} placeholder={`${t('tiers.modals.common.e_g', 'e.g.')} 1.50`} min="0" required />
             </div>
           </div>
@@ -455,7 +455,7 @@ const RenamePrintSizeModal = memo(({ show, onClose, initialSize, onSubmit, submi
       <div className="tier-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{t('tiers.modals.printSize.renameTitle', 'Rename Print Size')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); onSubmit(size); }}>
           <div className="tier-modal-body">
@@ -494,13 +494,13 @@ const DeleteConfirmModal = memo(({ show, onClose, deleteType, tier, fee, onConfi
       <div className="tier-modal tier-modal-sm" onClick={(e) => e.stopPropagation()}>
         <div className="tier-modal-header">
           <h3>{t('tiers.modals.delete.title', 'Confirm Delete')}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+          <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
         </div>
         <div className="tier-modal-body">
           <p className="delete-warning">
             {deleteType === 'tier' && (
               <Trans i18nKey="tiers.modals.delete.tierMessage" values={{ name: tier?.name }}>
-                Are you sure you want to delete <strong>{tier?.name}</strong>? This will also delete all associated fees.
+                Bạn có chắc muốn xóa <strong>{tier?.name}</strong>? This will also delete all associated fees.
               </Trans>
             )}
             {deleteType === 'extraFee' && t('tiers.modals.delete.extraFeeMessage', { min: formatNumber(fee?.min_stitch), max: formatNumber(fee?.max_stitch), defaultValue: `Are you sure you want to delete this extra fee (${formatNumber(fee?.min_stitch)} - ${formatNumber(fee?.max_stitch)} stitch)?` })}
@@ -513,7 +513,7 @@ const DeleteConfirmModal = memo(({ show, onClose, deleteType, tier, fee, onConfi
             })}
             {deleteType === 'priorityFee' && (
               <Trans i18nKey="tiers.modals.delete.priorityFeeMessage" values={{ name: fee?.display_name, price: fee?.price }}>
-                Are you sure you want to delete this priority fee (<strong>{fee?.display_name}</strong> - ${fee?.price})?
+                Bạn có chắc muốn xóa phí ưu tiên này (<strong>{fee?.display_name}</strong> - {formatCurrency(fee?.price)})?
               </Trans>
             )}
             {deleteType === 'printSize' && t('tiers.modals.delete.printSizeMessage', { size: fee?.size, defaultValue: `Are you sure you want to delete this print size (${fee?.size})?` })}
@@ -544,7 +544,7 @@ const NoDesignFeeSection = memo(({ tier, onSave, saving }) => {
         <h4>{t('tiers.card.sections.noDesignFee.title', 'No Design Fee')}</h4>
       </div>
       <div className="no-design-fee-editor">
-        <label>{t('tiers.card.sections.noDesignFee.amount', 'Amount ($) — per no-design side × quantity')}</label>
+        <label>{t('tiers.card.sections.noDesignFee.amount', 'Amount (₫) — per no-design side × quantity')}</label>
         <div className="no-design-fee-input-row">
           <input
             type="number"
@@ -603,7 +603,7 @@ const TierCard = memo(({ tier, expanded, onToggle, onEdit, onDelete, onAddExtraF
     return out;
   })();
   const printSizeProductLabel = (row) => row.product?.name || (row.product_id == null ? t('tiers.card.table.allProducts', 'All products') : `#${row.product_id}`);
-  const formatCurrency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
+  const formatCurrency = (amount) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
   const formatNumber = (num) => new Intl.NumberFormat('en-US').format(num || 0);
   const getEmbroideryTypeLabel = (type) => {
     const found = EMBROIDERY_TYPES.find(t => t.value === type);
@@ -743,7 +743,7 @@ const TierCard = memo(({ tier, expanded, onToggle, onEdit, onDelete, onAddExtraF
                   ))}
                 </tbody>
               </table>
-            ) : <p className="no-data">{t('tiers.card.sections.priorityFees.empty', 'No priority fees configured. Add Normal ($0) and Priority fees.')}</p>}
+            ) : <p className="no-data">{t('tiers.card.sections.priorityFees.empty', 'No priority fees configured. Add Normal (0 ₫) and Priority fees.')}</p>}
           </div>
 
           {/* No Design Fee (single amount per tier) */}
@@ -1213,7 +1213,7 @@ const Tiers = () => {
     }
   }, [priorityEditing, toast, fetchFulfillmentPriorities, t]);
 
-  const formatCurrency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
+  const formatCurrency = (amount) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
 
   return (
     <div className="tiers-container">
@@ -1227,7 +1227,7 @@ const Tiers = () => {
         </button>
       </PageHeader>
 
-      {error && <div className="alert alert-error"><strong>Error:</strong> {error}</div>}
+      {error && <div className="alert alert-error"><strong>Lỗi:</strong> {error}</div>}
 
       {loading ? (
         <div className="loading-container"><LoadingSpinner /><p>{t('tiers.loading', 'Loading tiers...')}</p></div>

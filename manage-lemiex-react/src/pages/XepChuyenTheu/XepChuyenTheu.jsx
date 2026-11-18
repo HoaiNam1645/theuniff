@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import api from '../../config/api';
+import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './XepChuyenTheu.css';
 
 /**
@@ -150,7 +151,7 @@ const XepChuyenTheu = () => {
                         </td>
                         <td>
                           {[tv.style, tv.color, tv.size].filter(Boolean).join(' · ') || '—'}
-                          <div className="xct-item-id">{tv.fulfill_status}</div>
+                          <div className="xct-item-id">{getOrderStatusLabel(tv.fulfill_status, t)}</div>
                         </td>
                         <td><ViTri tv={tv} /></td>
                         <td className="xct-so">{tv.trung_voi_seed}/{tv.so_mau}</td>

@@ -42,7 +42,7 @@ namespace App\Swagger\Schemas;
  *     @OA\Property(property="tier_id", type="integer", example=0),
  *     @OA\Property(property="min_stitch", type="integer", example=10000, description="Số stitch tối thiểu"),
  *     @OA\Property(property="max_stitch", type="integer", example=20000, description="Số stitch tối đa"),
- *     @OA\Property(property="amount", type="number", format="float", example=2.50, description="Số tiền phụ phí ($)")
+ *     @OA\Property(property="amount", type="number", format="float", example=2.50, description="Số tiền phụ phí (VND)")
  * )
  *
  * @OA\Schema(
@@ -52,7 +52,7 @@ namespace App\Swagger\Schemas;
  *     @OA\Property(property="id", type="integer", example=1),
  *     @OA\Property(property="tier_id", type="integer", example=0),
  *     @OA\Property(property="stitch", type="integer", example=5000, description="Số stitch"),
- *     @OA\Property(property="amount", type="number", format="float", example=1.00, description="Số tiền hoàn trả ($)")
+ *     @OA\Property(property="amount", type="number", format="float", example=1.00, description="Số tiền hoàn trả (VND)")
  * )
  *
  * @OA\Schema(
@@ -64,7 +64,7 @@ namespace App\Swagger\Schemas;
  *     @OA\Property(property="embroidery_type", type="string", enum={"metallic", "glow", "puff"}, example="metallic", description="Loại thêu (standard không tính phí)"),
  *     @OA\Property(property="min_stitch", type="integer", example=0, description="Số stitch tối thiểu"),
  *     @OA\Property(property="max_stitch", type="integer", example=10000, description="Số stitch tối đa"),
- *     @OA\Property(property="amount", type="number", format="float", example=1.50, description="Số tiền phí thêu ($)")
+ *     @OA\Property(property="amount", type="number", format="float", example=1.50, description="Số tiền phí thêu (VND)")
  * )
  *
  * @OA\Schema(
@@ -112,7 +112,7 @@ namespace App\Swagger\Schemas;
  *     required={"min_stitch", "max_stitch", "amount"},
  *     @OA\Property(property="min_stitch", type="integer", example=10000, description="Số stitch tối thiểu"),
  *     @OA\Property(property="max_stitch", type="integer", example=20000, description="Số stitch tối đa"),
- *     @OA\Property(property="amount", type="number", format="float", example=2.50, description="Số tiền phụ phí ($)")
+ *     @OA\Property(property="amount", type="number", format="float", example=2.50, description="Số tiền phụ phí (VND)")
  * )
  *
  * @OA\Schema(
@@ -120,7 +120,7 @@ namespace App\Swagger\Schemas;
  *     type="object",
  *     required={"stitch", "amount"},
  *     @OA\Property(property="stitch", type="integer", example=5000, description="Số stitch"),
- *     @OA\Property(property="amount", type="number", format="float", example=1.00, description="Số tiền hoàn trả ($)")
+ *     @OA\Property(property="amount", type="number", format="float", example=1.00, description="Số tiền hoàn trả (VND)")
  * )
  *
  * @OA\Schema(
@@ -130,7 +130,7 @@ namespace App\Swagger\Schemas;
  *     @OA\Property(property="embroidery_type", type="string", enum={"metallic", "glow", "puff"}, example="metallic", description="Loại thêu"),
  *     @OA\Property(property="min_stitch", type="integer", example=0, description="Số stitch tối thiểu"),
  *     @OA\Property(property="max_stitch", type="integer", example=10000, description="Số stitch tối đa"),
- *     @OA\Property(property="amount", type="number", format="float", example=1.50, description="Số tiền phí thêu ($)")
+ *     @OA\Property(property="amount", type="number", format="float", example=1.50, description="Số tiền phí thêu (VND)")
  * )
  */
 class TierSchemas

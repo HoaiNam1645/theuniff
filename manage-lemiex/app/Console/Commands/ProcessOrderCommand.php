@@ -152,7 +152,7 @@ class ProcessOrderCommand extends Command
                 $order->ref_id ?? '-',
                 $order->fulfill_status,
                 $order->payment_status,
-                '$' . number_format($order->total_cost, 2),
+                number_format($order->total_cost, 2) . ' VND',
                 $order->items->count()
             ];
         })->toArray();
@@ -324,7 +324,7 @@ class ProcessOrderCommand extends Command
             $this->line("🔍 Đơn hàng #{$order->id} ({$order->ref_id})");
             $this->line("   Trạng thái hiện tại: {$order->fulfill_status}");
             $this->line("   Thanh toán: {$order->payment_status}");
-            $this->line("   Tổng tiền: $" . number_format($order->total_cost, 2));
+            $this->line("   Tổng tiền: " . number_format($order->total_cost, 2) . " VND");
 
             // Check eligibility
             $isEligible = $order->payment_status === OrderStatus::PAYMENT_PENDING
@@ -356,14 +356,14 @@ class ProcessOrderCommand extends Command
             $newBalance = $walletBalance - $totalCost;
             $canPay = $newBalance >= -$maxDebit;
 
-            $this->line("   💰 Số dư ví: $" . number_format($walletBalance, 2));
-            $this->line("   📊 Hạn mức nợ: $" . number_format($maxDebit, 2));
-            $this->line("   💵 Chi phí: $" . number_format($totalCost, 2));
-            $this->line("   📈 Số dư sau: $" . number_format($newBalance, 2));
+            $this->line("   💰 Số dư ví: " . number_format($walletBalance, 2) . " VND");
+            $this->line("   📊 Hạn mức nợ: " . number_format($maxDebit, 2) . " VND");
+            $this->line("   💵 Chi phí: " . number_format($totalCost, 2) . " VND");
+            $this->line("   📈 Số dư sau: " . number_format($newBalance, 2) . " VND");
 
             if (!$canPay && !$force) {
                 $shortage = abs($newBalance + $maxDebit);
-                $this->error("   ❌ Không đủ số dư (thiếu: $" . number_format($shortage, 2) . ")");
+                $this->error("   ❌ Không đủ số dư (thiếu: " . number_format($shortage, 2) . " VND)");
                 continue;
             }
 

@@ -89,7 +89,7 @@ const Profile = () => {
     return (
       <div className="profile-page">
         <div className="page-container">
-          <p>Loading...</p>
+          <p>Đang tải...</p>
         </div>
       </div>
     );
@@ -108,7 +108,7 @@ const Profile = () => {
                 <User size={20} />
               )}
             </div>
-            <button className="avatar-upload-btn" title="Change avatar">
+            <button className="avatar-upload-btn" title="Đổi ảnh đại diện">
               <Camera size={18} />
             </button>
           </div>
@@ -126,7 +126,7 @@ const Profile = () => {
                 <div className="profile-stat-value" style={{ fontSize: '16px' }}>{user?.email}</div>
               </div>
               <div className="profile-stat">
-                <div className="profile-stat-label">Member Since</div>
+                <div className="profile-stat-label">Thành viên từ</div>
                 <div className="profile-stat-value" style={{ fontSize: '16px' }}>
                   {formatDate(user?.created_at)}
                 </div>
@@ -142,20 +142,20 @@ const Profile = () => {
         <div className="profile-section">
           <h2 className="profile-section-title">
             <User size={20} />
-            Personal Information
+            Thông tin cá nhân
           </h2>
 
           {success && (
             <div className="success-message">
               <CheckCircle2 size={20} />
-              <span>Profile updated successfully!</span>
+              <span>Cập nhật hồ sơ thành công!</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="profile-form">
             <div className="form-row">
               <div className="form-field">
-                <label htmlFor="first_name">First Name</label>
+                <label htmlFor="first_name">Tên</label>
                 <input
                   type="text"
                   id="first_name"
@@ -167,7 +167,7 @@ const Profile = () => {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="last_name">Last Name</label>
+                <label htmlFor="last_name">Họ</label>
                 <input
                   type="text"
                   id="last_name"
@@ -191,7 +191,7 @@ const Profile = () => {
                 />
               </div>
               <div className="form-field">
-                <label htmlFor="phone">Phone</label>
+                <label htmlFor="phone">Số điện thoại</label>
                 <input
                   type="tel"
                   id="phone"
@@ -204,7 +204,7 @@ const Profile = () => {
             </div>
 
             <div className="form-field">
-              <label htmlFor="birthday">Birthday</label>
+              <label htmlFor="birthday">Ngày sinh</label>
               <input
                 type="date"
                 id="birthday"
@@ -216,7 +216,7 @@ const Profile = () => {
             </div>
 
             <div className="form-field full-width">
-              <label htmlFor="address">Address</label>
+              <label htmlFor="address">Địa chỉ</label>
               <textarea
                 id="address"
                 name="address"
@@ -232,17 +232,17 @@ const Profile = () => {
                 {saving ? (
                   <>
                     <span className="spinner"></span>
-                    <span>Saving...</span>
+                    <span>Đang lưu...</span>
                   </>
                 ) : (
                   <>
                     <Check size={16} />
-                    <span>Save Changes</span>
+                    <span>Lưu thay đổi</span>
                   </>
                 )}
               </button>
               <button type="button" className="btn btn-secondary" onClick={handleCancel} disabled={saving}>
-                Cancel
+                Hủy
               </button>
             </div>
           </form>
@@ -252,23 +252,23 @@ const Profile = () => {
         <div>
           {/* Wallet Card */}
           <div className="info-card">
-            <div className="info-card-title">Wallet Balance</div>
+            <div className="info-card-title">Số dư ví</div>
             <div className="info-card-value">
-              ${parseFloat(user?.profile?.wallet_balance || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {parseFloat(user?.profile?.wallet_balance || 0).toLocaleString('vi-VN')} ₫
             </div>
-            <button className="info-card-action">Add Funds</button>
+            <button className="info-card-action">Nạp tiền</button>
           </div>
 
           {/* Account Settings */}
           <div className="profile-section">
             <h2 className="profile-section-title">
               <Settings size={20} />
-              Account Settings
+              Cài đặt tài khoản
             </h2>
 
             <div className="settings-list">
               <div className="setting-item">
-                <div className="setting-label">Account Status</div>
+                <div className="setting-label">Trạng thái tài khoản</div>
                 <div className={`setting-value status-badge ${user?.status?.toLowerCase()}`}>
                   {user?.status || 'Active'}
                 </div>
@@ -280,7 +280,7 @@ const Profile = () => {
                   {user?.api_key && user.api_key !== 'N/A' ? (
                     <>
                       <code>{user.api_key}</code>
-                      <button className="copy-btn" title="Copy API Key" onClick={() => navigator.clipboard.writeText(user.api_key)}>
+                      <button className="copy-btn" title="Sao chép API Key" onClick={() => navigator.clipboard.writeText(user.api_key)}>
                         <Copy size={16} />
                       </button>
                     </>
@@ -291,7 +291,7 @@ const Profile = () => {
               </div>
 
               <div className="setting-item">
-                <div className="setting-label">Debit Status</div>
+                <div className="setting-label">Trạng thái công nợ</div>
                 <div className="setting-value">
                   <span className={`status-indicator ${user?.profile?.debit_status ? 'active' : 'inactive'}`}>
                     {user?.profile?.debit_status ? 'Enabled' : 'Disabled'}
@@ -305,7 +305,7 @@ const Profile = () => {
           <div className="profile-section">
             <h2 className="profile-section-title">
               <Clock size={20} />
-              Recent Activity
+              Hoạt động gần đây
             </h2>
             <div className="activity-list">
               <div className="activity-item">
@@ -313,7 +313,7 @@ const Profile = () => {
                   <LogIn size={18} />
                 </div>
                 <div className="activity-content">
-                  <div className="activity-title">Logged in</div>
+                  <div className="activity-title">Đã đăng nhập</div>
                   <div className="activity-time">
                     {user?.last_login ? formatDateTime(user.last_login) : 'Just now'}
                   </div>
@@ -328,7 +328,7 @@ const Profile = () => {
       <div className="profile-section" style={{ marginTop: '24px' }}>
         <h2 className="profile-section-title">
           <SlidersVertical size={20} />
-          Advanced Settings
+          Cài đặt nâng cao
         </h2>
 
         <form onSubmit={handleSubmit} className="profile-form">
@@ -342,11 +342,11 @@ const Profile = () => {
                 value={formData.telegram_id}
                 onChange={handleChange}
                 disabled={saving}
-                placeholder="Enter your Telegram ID"
+                placeholder="Nhập Telegram ID"
               />
             </div>
             <div className="form-field">
-              <label htmlFor="max_debit">Max Debit ($)</label>
+              <label htmlFor="max_debit">Mức nợ tối đa (₫)</label>
               <input
                 type="number"
                 id="max_debit"
@@ -363,7 +363,7 @@ const Profile = () => {
 
           <div className="form-row">
             <div className="form-field">
-              <label htmlFor="min_date_debit">Min Date Debit (days)</label>
+              <label htmlFor="min_date_debit">Thời hạn nợ tối thiểu (ngày)</label>
               <input
                 type="number"
                 id="min_date_debit"
@@ -372,11 +372,11 @@ const Profile = () => {
                 onChange={handleChange}
                 disabled={saving}
                 min="0"
-                placeholder="Enter minimum days"
+                placeholder="Nhập số ngày tối thiểu"
               />
             </div>
             <div className="form-field">
-              <label htmlFor="max_date_debit">Max Date Debit (days)</label>
+              <label htmlFor="max_date_debit">Thời hạn nợ tối đa (ngày)</label>
               <input
                 type="number"
                 id="max_date_debit"
@@ -385,7 +385,7 @@ const Profile = () => {
                 onChange={handleChange}
                 disabled={saving}
                 min="0"
-                placeholder="Enter maximum days"
+                placeholder="Nhập số ngày tối đa"
               />
             </div>
           </div>
@@ -395,17 +395,17 @@ const Profile = () => {
               {saving ? (
                 <>
                   <span className="spinner"></span>
-                  <span>Saving...</span>
+                  <span>Đang lưu...</span>
                 </>
               ) : (
                 <>
                   <Check size={16} />
-                  <span>Save Advanced Settings</span>
+                  <span>Lưu cài đặt nâng cao</span>
                 </>
               )}
             </button>
             <button type="button" className="btn btn-secondary" onClick={handleCancel} disabled={saving}>
-              Cancel
+              Hủy
             </button>
           </div>
         </form>

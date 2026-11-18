@@ -1,9 +1,9 @@
 const ShortageMain = () => {
   return (
     <div className="page-container">
-      <h1 className="page-title">Shortage</h1>
+      <h1 className="page-title">Thiếu hàng</h1>
       <div className="page-content">
-        <p>Hello World - Shortage Page</p>
+        <p>Trang thiếu hàng</p>
       </div>
     </div>
   );

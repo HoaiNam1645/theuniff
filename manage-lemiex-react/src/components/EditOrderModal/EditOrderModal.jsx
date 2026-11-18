@@ -81,7 +81,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             checkCanUpdate(fullOrder);
         } catch (err) {
             console.error('Failed to fetch order details:', err);
-            toast.error('Failed to load order details');
+            toast.error('Không thể tải chi tiết đơn hàng');
             onClose();
         } finally {
             setLoading(false);
@@ -290,9 +290,9 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             if (response && (response.success || response.status)) {
                 // Distinguish between actual update and no-change
                 if (response.message === 'No changes detected') {
-                    toast.info('No changes detected.');
+                    toast.info('Không phát hiện thay đổi.');
                 } else {
-                    toast.success('Order updated successfully');
+                    toast.success('Cập nhật đơn hàng thành công');
                 }
                 onSuccess(response.data);
                 onClose();
@@ -323,7 +323,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                         <h2>{t('editOrder.title', 'Edit Order')} #{order ? order.order_stt : '...'}</h2>
                         <p className="eom-subtitle">{t('editOrder.reference', 'Reference')}: {order?.ref_id}</p>
                     </div>
-                    <button className="eom-close-btn" onClick={onClose} aria-label="Close"><X size={18} /></button>
+                    <button className="eom-close-btn" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
                 </div>
 
                 <div className="eom-body">
@@ -369,7 +369,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                     value={formData.shipping_method}
                                                     onChange={handleChange}
                                                 >
-                                                    <option value="">Select Method</option>
+                                                    <option value="">Chọn hình thức</option>
                                                     {SHIPPING_METHODS.map(method => (
                                                         <option key={method.value} value={method.value}>
                                                             {method.label}
@@ -455,7 +455,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label className="eom-required">Address Line 1</label>
+                                                <label className="eom-required">Địa chỉ dòng 1</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -465,7 +465,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label>Address Line 2</label>
+                                                <label>Địa chỉ dòng 2</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -475,7 +475,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label className="eom-required">City</label>
+                                                <label className="eom-required">Thành phố</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -486,7 +486,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label className="eom-required">State / Province</label>
+                                                <label className="eom-required">Tỉnh / Bang</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -497,7 +497,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label className="eom-required">Zip / Postal Code</label>
+                                                <label className="eom-required">Mã bưu chính</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -508,7 +508,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label className="eom-required">Country</label>
+                                                <label className="eom-required">Quốc gia</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -519,7 +519,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                 />
                                             </div>
                                             <div className="eom-form-group">
-                                                <label>Phone</label>
+                                                <label>Số điện thoại</label>
                                                 <input
                                                     type="text"
                                                     className="eom-input"
@@ -564,9 +564,9 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                     <div className="eom-item-body-grid">
                                                         {/* Left Col: Mockups */}
                                                         <div className="eom-col-mockups">
-                                                            <h5 className="eom-sub-title">Mockup Images</h5>
+                                                            <h5 className="eom-sub-title">Ảnh mẫu</h5>
                                                             <div className="eom-form-group">
-                                                                <label style={{ fontSize: '11px', textTransform: 'uppercase', marginBottom: '4px', display: 'block' }}>Front View URL</label>
+                                                                <label style={{ fontSize: '11px', textTransform: 'uppercase', marginBottom: '4px', display: 'block' }}>URL mặt trước</label>
                                                                 <FileUploadInput
                                                                     value={item.mockup || ''}
                                                                     onChange={(url) => handleItemChange(index, 'mockup', url)}
@@ -577,7 +577,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                 />
                                                             </div>
                                                             <div className="eom-form-group" style={{ marginTop: '8px' }}>
-                                                                <label style={{ fontSize: '11px', textTransform: 'uppercase', marginBottom: '4px', display: 'block' }}>Back View URL</label>
+                                                                <label style={{ fontSize: '11px', textTransform: 'uppercase', marginBottom: '4px', display: 'block' }}>URL mặt sau</label>
                                                                 <FileUploadInput
                                                                     value={item.mockup_back || ''}
                                                                     onChange={(url) => handleItemChange(index, 'mockup_back', url)}
@@ -592,7 +592,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                         {/* Right Col: Designs */}
                                                         <div className="eom-col-designs">
                                                             <div className="eom-designs-header-clean">
-                                                                <h5 className="eom-sub-title">Print Files / Designs</h5>
+                                                                <h5 className="eom-sub-title">Tệp in / Thiết kế</h5>
                                                                 <button
                                                                     className="eom-btn-add-mini"
                                                                     onClick={() => addDesign(index)}
@@ -612,7 +612,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                     value={design.position || ''}
                                                                                     onChange={(e) => handleDesignChange(index, dIndex, 'position', e.target.value)}
                                                                                 >
-                                                                                    <option value="">Position...</option>
+                                                                                    <option value="">Vị trí...</option>
                                                                                     {designPositions.map((position) => (
                                                                                         <option key={position.value} value={position.value}>
                                                                                             {position.label}
@@ -637,7 +637,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                             <button
                                                                                 className="eom-btn-remove-mini"
                                                                                 onClick={() => removeDesign(index, dIndex)}
-                                                                                title="Remove design"
+                                                                                title="Xóa thiết kế"
                                                                             >
                                                                                 ×
                                                                             </button>
@@ -679,7 +679,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             orderId={order.id}
                                                                                         />
                                                                                         {design.emb_url && (
-                                                                                            <a href={design.emb_url} target="_blank" rel="noopener noreferrer" className="eom-file-link" title="View EMB">
+                                                                                            <a href={design.emb_url} target="_blank" rel="noopener noreferrer" className="eom-file-link" title="Xem EMB">
                                                                                                 <ExternalLink size={16} />
                                                                                             </a>
                                                                                         )}
@@ -698,7 +698,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             orderId={order.id}
                                                                                         />
                                                                                         {(design.pes_input || design.pes_url) && (
-                                                                                            <a href={design.pes_input || design.pes_url} target="_blank" rel="noopener noreferrer" className="eom-file-link" title="View PES (link gốc)">
+                                                                                            <a href={design.pes_input || design.pes_url} target="_blank" rel="noopener noreferrer" className="eom-file-link" title="Xem PES (liên kết gốc)">
                                                                                                 <ExternalLink size={16} />
                                                                                             </a>
                                                                                         )}
@@ -710,7 +710,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                 ))}
                                                                 {(!item.designs || item.designs.length === 0) && (
                                                                     <div className="eom-no-designs">
-                                                                        No print files added.
+                                                                        Chưa thêm tệp in.
                                                                     </div>
                                                                 )}
                                                             </div>

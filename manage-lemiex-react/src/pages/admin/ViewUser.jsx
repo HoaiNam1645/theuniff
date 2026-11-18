@@ -45,7 +45,7 @@ const ViewUser = () => {
   };
 
   if (loading) {
-    return <div className="loading-container">Loading...</div>;
+    return <div className="loading-container">Đang tải...</div>;
   }
 
   if (!user) {
@@ -151,62 +151,19 @@ const ViewUser = () => {
             </div>
           </div>
 
-          {/* Integration Settings */}
+          {user.role?.name === 'Seller' && (
           <div className="info-section">
-            <h3 className="section-title">{t('users.form.integrationSettings', 'Integration Settings')}</h3>
+            <h3 className="section-title">{t('users.columns.tier', 'Tier')}</h3>
             <div className="info-rows">
               <div className="info-row">
-                <span className="info-label">{t('users.form.webhookUrl', 'Webhook URL')}:</span>
-                <span className="info-value">{user.profile?.webhook_url || 'N/A'}</span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">{t('users.form.telegramId', 'Telegram ID')}:</span>
-                <span className="info-value">{user.profile?.telegram_id || 'N/A'}</span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">{t('users.form.apiKey', 'API Key')}:</span>
-                <span className="info-value">{user.api_key || 'N/A'}</span>
+                <span className="info-label">{t('users.columns.tier', 'Tier')}:</span>
+                <span className="info-value">
+                  {user.profile?.tier?.name || user.tier?.name || user.profile?.private_seller || 'N/A'}
+                </span>
               </div>
             </div>
           </div>
-
-          {/* Debit Settings */}
-          <div className="info-section">
-            <h3 className="section-title">{t('users.form.debitSettings', 'Debit Settings')}</h3>
-            <div className="info-rows">
-              <div className="info-row">
-                <span className="info-label">{t('users.form.maxDebit', 'Max Debit')}:</span>
-                <span className="info-value">${user.profile?.max_debit || 0}</span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">{t('users.form.maxDateDebit', 'Max Date Debit')}:</span>
-                <span className="info-value">{user.profile?.max_date_debit || 0} {t('users.form.days', 'days')}</span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">{t('users.form.minDateDebit', 'Min Date Debit')}:</span>
-                <span className="info-value">{user.profile?.min_date_debit || 0} {t('users.form.days', 'days')}</span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">{t('users.columns.balance', 'Balance')}:</span>
-                <span className="info-value">${user.profile?.wallet_balance || 0}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Additional Options */}
-          <div className="info-section">
-            <h3 className="section-title">{t('users.form.additionalOptions', 'Additional Options')}</h3>
-            <div className="info-rows">
-              <div className="info-row">
-                <span className="info-label">{t('users.form.supportUs', 'Support Us')}:</span>
-                <span className="info-value">{user.profile?.is_support_us ? t('users.form.yes', 'Yes') : t('users.form.no', 'No')}</span>
-              </div>
-              <div className="info-row">
-                <span className="info-label">{t('users.form.privateSeller', 'Private Seller')}:</span>
-                <span className="info-value">{user.profile?.private_seller ? t('users.form.yes', 'Yes') : t('users.form.no', 'No')}</span>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

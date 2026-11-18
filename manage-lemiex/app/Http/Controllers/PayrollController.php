@@ -28,6 +28,7 @@ class PayrollController extends Controller
 
     public function createTier(Request $request)
     {
+        $request->merge(['currency' => 'VND']);
         $request->validate([
             'name' => 'required|string',
             'hourly_rate' => 'required|numeric|min:0',
@@ -40,6 +41,7 @@ class PayrollController extends Controller
 
     public function updateTier(Request $request, $id)
     {
+        $request->merge(['currency' => 'VND']);
         $request->validate([
             'name' => 'required|string',
             'hourly_rate' => 'required|numeric|min:0',

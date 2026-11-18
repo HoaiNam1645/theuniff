@@ -23,7 +23,9 @@ i18n
     // Init i18next
     .init({
         resources,
-        fallbackLng: 'en',
+        fallbackLng: 'vi',
+        supportedLngs: ['vi', 'en'],
+        nonExplicitSupportedLngs: true,
         debug: false, // Set to true for debugging
 
         interpolation: {
@@ -31,8 +33,8 @@ i18n
         },
 
         detection: {
-            // Order of language detection
-            order: ['localStorage', 'navigator', 'htmlTag'],
+            // Keep an explicit user choice; otherwise start in Vietnamese.
+            order: ['localStorage'],
             // Cache user language
             caches: ['localStorage'],
             // Key to use in localStorage

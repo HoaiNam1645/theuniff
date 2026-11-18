@@ -56,7 +56,9 @@ return [
     // lemiex.us tat. Xem SellerConstants::canHaveUnlimitedDebt().
     'seller_unlimited_debt_all' => env('SELLER_UNLIMITED_DEBT_ALL', false),
 
-    // Seller IDs whose stock is deducted as soon as order production records exist.
+    // Deduct stock as soon as order production records exist, either globally or
+    // for the legacy comma-separated seller allowlist.
+    'immediate_stock_deduction_all_sellers' => env('IMMEDIATE_STOCK_DEDUCTION_ALL_SELLERS', false),
     'immediate_stock_deduction_seller_ids' => env('IMMEDIATE_STOCK_DEDUCTION_SELLER_IDS', ''),
 
 // Danh sach product_id DUOC MIEN kiem tra "da set gia base_cost chua" khi

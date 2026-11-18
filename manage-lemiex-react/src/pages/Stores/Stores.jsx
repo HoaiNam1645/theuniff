@@ -229,7 +229,7 @@ const Stores = () => {
           borderRadius: '8px',
           marginBottom: '16px'
         }}>
-          <strong>Error:</strong> {error}
+          <strong>Lỗi:</strong> {error}
         </div>
       )}
 

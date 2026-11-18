@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, CalendarDays, ChevronDown, ChevronsLeft, ChevronsRight, CircleDollarSign, ClipboardList, ExternalLink, FileText, Home, Languages, Layers, LogOut, Moon, Package, Palette, Plus, QrCode, Settings, Store, Sun, Tag, Ticket, Truck, User, UserCircle, Users, Video, Wallet, X } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronsLeft, ChevronsRight, ExternalLink, FileText, Home, Languages, Layers, LogOut, Moon, Package, Palette, Plus, QrCode, Settings, Store, Sun, Tag, Ticket, User, UserCircle, Wallet, X } from 'lucide-react';
 import authService from '../../services/authService';
 import { getUserAvatar } from '../../utils/imageHelper';
 import { hasPermission, getUserRole } from '../../utils/permissions';
@@ -117,7 +117,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
         );
       } catch (err) {
         console.error('Failed to start scanner:', err);
-        setQrScannerError('Camera access denied or not available');
+        setQrScannerError(t('sidebar.cameraUnavailable'));
       }
     }, 100);
   };
@@ -157,7 +157,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
 
       navigate(`/track/${orderId}${queryParams}`);
     } else {
-      alert('Invalid QR code format');
+      alert(t('sidebar.invalidQrCode'));
     }
   };
 
@@ -281,87 +281,59 @@ const Sidebar = ({ collapsed, onToggle }) => {
   const menuItems = [
     {
       key: 'dashboard',
-      label: 'Dashboard',
+      label: t('sidebar.dashboard'),
       icon: <Home size={18} />,
       path: '/dashboard'
     },
     {
       key: 'orders',
-      label: 'Orders',
+      label: t('sidebar.orders'),
       icon: <FileText size={18} />,
       path: '/orders'
     },
     {
       key: 'designs',
-      label: 'Designs',
+      label: t('sidebar.designs'),
       icon: <Palette size={18} />,
       path: '/designs'
     },
     {
       key: 'products',
-      label: 'Products',
+      label: t('sidebar.products'),
       icon: <Tag size={18} />,
-      submenu: [{ label: 'Product Variants', path: '/products/variants' }]
+      submenu: [{ label: t('sidebar.productVariants'), path: '/products/variants' }]
     },
     {
       key: 'stock',
-      label: 'Stock Management',
+      label: t('sidebar.stockManagement'),
       icon: <Package size={18} />,
       submenu: [
-        { label: 'Dashboard', path: '/stock/dashboard' },
-        { label: 'Manage Stock', path: '/stock/manage' },
-        { label: 'Shortage Report', path: '/stock/shortage' },
-        { label: 'Shortage by Variant', path: '/stock/shortage-by-variant' },
-        { label: 'Audit Logs', path: '/stock/audit-logs' }
+        { label: t('sidebar.stockDashboard'), path: '/stock/dashboard' },
+        { label: t('sidebar.manageStock'), path: '/stock/manage' },
+        { label: t('sidebar.shortageReport'), path: '/stock/shortage' },
+        { label: t('sidebar.shortageByVariant'), path: '/stock/shortage-by-variant' },
+        { label: t('sidebar.auditLogs'), path: '/stock/audit-logs' }
       ]
     },
     {
       key: 'stores',
-      label: 'Stores',
+      label: t('sidebar.stores'),
       icon: <Store size={18} />,
       path: '/stores'
     },
     {
-      key: 'staff-report',
-      label: 'Staff Report',
-      icon: <ClipboardList size={18} />,
-      path: '/staff-report'
-    },
-    {
-      key: 'attendances',
-      label: 'HR & Payroll',
-      icon: <CalendarDays size={18} />,
-      submenu: [
-        { label: 'Attendances', path: '/attendances' },
-        { label: 'Payroll Report', path: '/payroll' },
-        { label: 'Salary Tiers', path: '/payroll/tiers' }
-      ]
-    },
-    {
-      key: 'trackings',
-      label: 'Trackings',
-      icon: <Truck size={18} />,
-      path: '/trackings'
-    },
-    {
-      key: 'videos',
-      label: 'Videos',
-      icon: <Video size={18} />,
-      path: '/videos'
-    },
-    {
       key: 'tickets',
-      label: 'Tickets',
+      label: t('sidebar.tickets'),
       icon: <Ticket size={18} />,
       path: '/tickets'
     },
     {
       key: 'wallets',
-      label: 'Wallets',
+      label: t('sidebar.wallets'),
       icon: <Wallet size={18} />,
       submenu: [
-        { label: 'Transactions', path: '/wallets/transactions' },
-        { label: 'Pending Fund', path: '/wallets/pending-fund' },
+        { label: t('sidebar.transactions'), path: '/wallets/transactions' },
+        { label: t('sidebar.pendingFund'), path: '/wallets/pending-fund' },
         // { label: 'Refunds', path: '/wallets/refunds' },
         // { label: 'Surcharge', path: '/wallets/surcharge' },
         // { label: 'Debits', path: '/wallets/debits' }
@@ -369,37 +341,25 @@ const Sidebar = ({ collapsed, onToggle }) => {
     },
     {
       key: 'systems',
-      label: 'Systems',
+      label: t('sidebar.systems'),
       icon: <Settings size={18} />,
       submenu: [
-        { label: 'Users', path: '/systems/users' },
-        { label: 'Roles', path: '/systems/roles' },
-        { label: 'Permissions', path: '/systems/permissions' }
+        { label: t('sidebar.users'), path: '/systems/users' },
+        { label: t('sidebar.roles'), path: '/systems/roles' },
+        { label: t('sidebar.permissions'), path: '/systems/permissions' }
       ]
     },
     {
       key: 'tiers',
-      label: 'Tiers',
+      label: t('sidebar.tiers'),
       icon: <Layers size={18} />,
       path: '/tiers'
     },
     {
-      key: 'seller-panels',
-      label: 'Seller Panels',
-      icon: <Users size={18} />,
-      path: '/seller-panels'
-    },
-    {
       key: 'embroidery-progress',
-      label: 'Embroidery Progress',
+      label: t('sidebar.embroideryProgress'),
       icon: <BarChart3 size={18} />,
       path: '/embroidery-progress'
-    },
-    {
-      key: 'xep-chuyen-theu',
-      label: t('sidebar.xepChuyenTheu', 'Xếp chuyến thêu'),
-      icon: <Layers size={18} />,
-      path: '/embroidery-batches'
     }
   ];
 
@@ -440,7 +400,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
         <button
           className="sidebar-toggle-btn"
           onClick={onToggle}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? t('sidebar.expandSidebar') : t('sidebar.collapseSidebar')}
         >
           {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
         </button>
@@ -473,7 +433,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
           </div>
           <div className="profile-info">
             <div className="profile-name">
-              {loading ? 'Loading...' : (user?.username || 'Admin User')}
+              {loading ? t('sidebar.loading') : (user?.username || t('sidebar.adminUser'))}
             </div>
             {/* Vai trò và số dư đứng chung một dòng: cả hai đều là thông tin
                 phụ, tách ra hai thẻ riêng thì tốn thêm ~70px chiều cao mà
@@ -485,8 +445,8 @@ const Sidebar = ({ collapsed, onToggle }) => {
               <span className="profile-balance" title={t('sidebar.balance', 'Balance')}>
                 {loading ? '...' : (
                   user?.profile?.wallet_balance
-                    ? `$${parseFloat(user.profile.wallet_balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                    : '$0.00'
+                    ? `${parseFloat(user.profile.wallet_balance).toLocaleString('vi-VN')} ₫`
+                    : '0 ₫'
                 )}
               </span>
             </div>
@@ -524,7 +484,7 @@ const Sidebar = ({ collapsed, onToggle }) => {
             </div>
             <div className="dropdown-info">
               <div className="dropdown-name">
-                {user?.profile ? `${user.profile.first_name} ${user.profile.last_name}` : user?.username || 'Admin User'}
+                {user?.profile ? `${user.profile.first_name} ${user.profile.last_name}` : user?.username || t('sidebar.adminUser')}
               </div>
               <div className="dropdown-role">
                 {user?.role?.display_name?.toUpperCase() || 'ADMIN'}
@@ -535,12 +495,12 @@ const Sidebar = ({ collapsed, onToggle }) => {
           <div className="profile-dropdown-menu">
             <button className="profile-dropdown-item" onClick={() => { setShowProfileMenu(false); navigate('/profile'); }}>
               <UserCircle className="dropdown-item-icon" size={16} />
-              <span>Profile Details</span>
+              <span>{t('sidebar.profileDetails')}</span>
             </button>
             <div className="profile-dropdown-divider"></div>
             <button className="profile-dropdown-item" onClick={handleLogout}>
               <LogOut className="dropdown-item-icon" size={16} />
-              <span>Logout</span>
+              <span>{t('sidebar.logout')}</span>
             </button>
           </div>
         </div>,
@@ -561,16 +521,16 @@ const Sidebar = ({ collapsed, onToggle }) => {
             <input
               type="text"
               className="order-id-input"
-              placeholder="Order ID"
+              placeholder={t('sidebar.orderCode')}
               value={orderIdInput}
               onChange={(e) => setOrderIdInput(e.target.value)}
-              title="Enter Order ID and press Enter to open in new tab"
+              title={t('sidebar.orderCodeHint')}
             />
-            <button type="submit" className="order-id-btn" title="Open Track Page">
+            <button type="submit" className="order-id-btn" title={t('sidebar.openTracking')}>
               <ExternalLink size={18} />
             </button>
           </form>
-          <button className="qr-scan-btn" onClick={startQrScanner} title="Scan QR Code">
+          <button className="qr-scan-btn" onClick={startQrScanner} title={t('sidebar.scanQr')}>
             <QrCode size={18} />
           </button>
         </div>
@@ -594,11 +554,11 @@ const Sidebar = ({ collapsed, onToggle }) => {
         <button
           className="side-toggle language-toggle-btn"
           onClick={() => i18n.changeLanguage(i18n.language?.startsWith('vi') ? 'en' : 'vi')}
-          title={i18n.language?.startsWith('vi') ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+          title={i18n.language?.startsWith('vi') ? t('sidebar.switchToEnglish') : t('sidebar.switchToVietnamese')}
         >
           <Languages size={16} />
           <span className="side-toggle-label">
-            {i18n.language?.substring(0, 2).toUpperCase() || 'EN'}
+            {i18n.language?.substring(0, 2).toUpperCase() || 'VI'}
           </span>
         </button>
       </div>
@@ -608,8 +568,8 @@ const Sidebar = ({ collapsed, onToggle }) => {
         <div className="qr-scanner-overlay" onClick={stopQrScanner}>
           <div className="qr-scanner-modal" onClick={(e) => e.stopPropagation()}>
             <div className="qr-scanner-header">
-              <span>Scan QR Code</span>
-              <button className="qr-close-btn" onClick={stopQrScanner} aria-label="Close"><X size={18} /></button>
+              <span>{t('sidebar.scanQr')}</span>
+              <button className="qr-close-btn" onClick={stopQrScanner} aria-label={t('sidebar.close')}><X size={18} /></button>
             </div>
             <div id="sidebar-qr-reader" ref={qrScannerRef}></div>
             {qrScannerError && (

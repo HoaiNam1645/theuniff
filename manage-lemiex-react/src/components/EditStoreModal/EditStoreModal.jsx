@@ -180,7 +180,7 @@ const EditStoreModal = ({ isOpen, onClose, onSuccess, store, currentUser }) => {
             <h2>{t('storeModals.editTitle', 'Edit Store')}</h2>
             <p className="edit-store-subtitle">{t('storeModals.editSubtitle', 'Update store information')}</p>
           </div>
-          <button className="edit-store-modal-close" onClick={handleClose} aria-label="Close"><X size={18} /></button>
+          <button className="edit-store-modal-close" onClick={handleClose} aria-label="Đóng"><X size={18} /></button>
         </div>
 
         <form onSubmit={handleSubmit}>

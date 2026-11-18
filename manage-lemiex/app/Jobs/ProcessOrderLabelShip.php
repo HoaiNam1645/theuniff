@@ -510,7 +510,9 @@ class ProcessOrderLabelShip implements ShouldQueue
             $itemOnePrice = [];
 
             // Step 14.1: Collect PES files and identify items with 1 side
-            $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+            $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
+                ->where('order_id', $order->id)
+                ->get();
 
             foreach ($items as $item) {
                 // Hang IN khong di qua day: file cua no la anh, khong phai file
@@ -637,7 +639,8 @@ class ProcessOrderLabelShip implements ShouldQueue
                 );
 
                 // Calculate extra fee
-                $extraFee += $feeService->calExtraFee($tierId, $stitchCount);
+                $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
+                $extraFee += $feeService->calExtraFee($tierId, $stitchCount, $productId);
 
                 // Calculate refund fee for items with 1 side only
                 if (in_array($itemId, $itemOnePrice)) {

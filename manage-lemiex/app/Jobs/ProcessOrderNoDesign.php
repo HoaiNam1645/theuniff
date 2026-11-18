@@ -71,6 +71,14 @@ class ProcessOrderNoDesign implements ShouldQueue
                 ]);
             }
 
+            $immediateStockResult = $orderService->deductStockImmediatelyForConfiguredSeller($order);
+            if ($immediateStockResult['applied'] && !$immediateStockResult['success']) {
+                Log::warning('Order created without immediate stock deduction', [
+                    'order_id' => $this->orderId,
+                    'error' => $immediateStockResult['message'] ?? 'Unknown',
+                ]);
+            }
+
             // Step 11: Calculate pricing
             $pricingResult = $pricingService->calculateOrderPricing($order, $this->tier);
             if (!$pricingResult['success']) {

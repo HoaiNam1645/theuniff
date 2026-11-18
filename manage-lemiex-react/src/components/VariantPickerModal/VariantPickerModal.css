@@ -398,3 +398,14 @@
     outline: none;
     box-shadow: none;
 }
+
+/* Bán lẻ dùng ngôn ngữ phẳng, gọn như phiếu bán hàng. */
+.variant-picker.retail-picker,
+.variant-picker.retail-picker .vp-select,
+.variant-picker.retail-picker .vp-size,
+.variant-picker.retail-picker .vp-qty,
+.variant-picker.retail-picker .vp-result,
+.variant-picker.retail-picker .modal-close,
+.variant-picker.retail-picker .btn {
+    border-radius: 0 !important;
+}

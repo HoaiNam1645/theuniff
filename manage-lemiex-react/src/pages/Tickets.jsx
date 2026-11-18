@@ -1,9 +1,9 @@
 const Tickets = () => {
   return (
     <div className="page-container">
-      <h1 className="page-title">Tickets</h1>
+      <h1 className="page-title">Yêu cầu hỗ trợ</h1>
       <div className="page-content">
-        <p>Hello World - Tickets Page</p>
+        <p>Trang yêu cầu hỗ trợ</p>
       </div>
     </div>
   );

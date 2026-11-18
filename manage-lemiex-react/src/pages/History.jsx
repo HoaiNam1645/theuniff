@@ -1,9 +1,9 @@
 const History = () => {
   return (
     <div className="page-container">
-      <h1 className="page-title">History</h1>
+      <h1 className="page-title">Lịch sử</h1>
       <div className="page-content">
-        <p>Hello World - History Page</p>
+        <p>Trang lịch sử</p>
       </div>
     </div>
   );
