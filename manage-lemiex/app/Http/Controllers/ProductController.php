@@ -212,65 +212,6 @@ class ProductController extends Controller
     }
 
     /**
-     * Add a variant to an existing product.
-     */
-    public function storeVariant(Request $request, $productId): JsonResponse
-    {
-        $product = Product::find($productId);
-
-        if (!$product) {
-            return response()->json([
-                'code' => HttpCode::NOT_FOUND,
-                'status' => false,
-                'message' => 'Product not found',
-            ], HttpCode::NOT_FOUND);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'variant_id' => 'required|string|max:255|unique:product_variants,variant_id',
-            'sku' => 'nullable|string|max:255',
-            'style' => 'nullable|string|max:255',
-            'color' => 'nullable|string|max:100',
-            'size' => 'nullable|string|max:50',
-            'stock' => 'nullable|integer|min:0',
-            'active' => 'nullable|boolean',
-            'weight' => 'nullable|integer|min:0',
-            'length' => 'nullable|integer|min:0',
-            'width' => 'nullable|integer|min:0',
-            'height' => 'nullable|integer|min:0',
-            'supplier_price' => 'nullable|numeric|min:0',
-            'url_mockup' => 'nullable|url|max:500',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'code' => HttpCode::BAD_REQUEST,
-                'status' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], HttpCode::BAD_REQUEST);
-        }
-
-        try {
-            $variant = $this->productService->createVariant($product, $validator->validated());
-
-            return response()->json([
-                'code' => HttpCode::SUCCESS,
-                'status' => true,
-                'message' => 'Variant added successfully',
-                'data' => $variant->load('priceVariants'),
-            ], HttpCode::SUCCESS);
-        } catch (\Exception $e) {
-            return response()->json([
-                'code' => HttpCode::SERVER_ERROR,
-                'status' => false,
-                'message' => 'Unable to add variant',
-                'error' => config('app.debug') ? $e->getMessage() : null,
-            ], HttpCode::SERVER_ERROR);
-        }
-    }
-
-    /**
      * Update variant information
      */
     public function updateVariant(Request $request, $id): JsonResponse
