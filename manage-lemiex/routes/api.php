@@ -11,7 +11,7 @@ use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\PartnerAppController;
 use App\Http\Controllers\PartnerStoreController;
 use App\Http\Controllers\ProductController;
-use AppHttpControllersProductFeeController;
+use App\Http\Controllers\ProductFeeController;
 use App\Http\Controllers\RetailSaleController;
 use App\Http\Controllers\StockAuditLogController;
 use App\Http\Controllers\StockController;
@@ -333,6 +333,11 @@ Route::group(['prefix' => 'buy-label', 'middleware' => 'jwt.auth'], function () 
     Route::post('/batch', [BuyLabelController::class, 'buyAllLabel']);
     Route::post('/check-eligible', [BuyLabelController::class, 'checkEligibleOrders']);
     Route::post('/refund', [BuyLabelController::class, 'refundLabel']);
+});
+
+Route::group(['prefix' => 'products', 'middleware' => ['jwt.auth', 'admin']], function () {
+    Route::get('/{id}/fees', [ProductFeeController::class, 'show'])->where('id', '[0-9]+');
+    Route::put('/{id}/fees', [ProductFeeController::class, 'update'])->where('id', '[0-9]+');
 });
 
 // Tiers API (requires authentication)
