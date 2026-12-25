@@ -1032,18 +1032,6 @@ const Orders = () => {
             >
               Bán lẻ
             </button>
-            {activeTab !== 'retail' && (
-              <button
-                className={`category-tab ${filters.exclude_status?.length > 0 ? 'active' : ''}`}
-                title="Ẩn đơn Shipped / Cancelled / Closed"
-                onClick={() => handleFilterChange({
-                  ...filters,
-                  exclude_status: filters.exclude_status?.length > 0 ? [] : [...DONE_STATUSES],
-                })}
-              >
-                {filters.exclude_status?.length > 0 ? '✓ Ẩn đơn đã xong' : 'Ẩn đơn đã xong'}
-              </button>
-            )}
           </div>
         }
       >
