@@ -41,6 +41,18 @@ class OrderFulfillStatusService
         $currentStatus = $order->fulfill_status;
         $userRole = $user->role->name ?? null;
 
+        // A shipped order may only be reopened by an administrator.
+        if (
+            $currentStatus === OrderFulfillStatus::SHIPPED
+            && $newStatus !== OrderFulfillStatus::SHIPPED
+            && $userRole !== 'Admin'
+        ) {
+            return [
+                'allowed' => false,
+                'message' => 'Order is shipped. Only Admin can change its status.'
+            ];
+        }
+
         // ABSOLUTE BLOCK: No one can transition TO new_order status
         // This rule applies to ALL roles including Admin
         if ($newStatus === OrderFulfillStatus::NEW_ORDER && $currentStatus !== OrderFulfillStatus::NEW_ORDER) {
@@ -247,7 +259,7 @@ class OrderFulfillStatusService
         if ($to === OrderFulfillStatus::SHIPPED) {
             return [
                 'allowed' => true,
-                'special_handling' => ['auto_complete_stage_shipout', 'calculate_process_time', 'create_timeline_complete']
+                'special_handling' => ['auto_complete_stage_shipout', 'map_stock', 'calculate_process_time', 'create_timeline_complete']
             ];
         }
 
@@ -603,7 +615,7 @@ class OrderFulfillStatusService
      * @param string $stage (qc, packing, shipout)
      * @return array
      */
-    public function autoCompleteAllItemsForStage(Order $order, string $stage): array
+    public function autoCompleteAllItemsForStage(Order $order, string $stage, bool $mapStock = true): array
     {
         // Meta keys that need to be tracked for item completion (positions)
         $trackableMetaKeys = ['front', 'back', 'sleeve_left', 'sleeve_right', 'neck'];
@@ -682,7 +694,7 @@ class OrderFulfillStatusService
             // Map stock for this item's production if staff stage is being completed
             if (!$orderItem->status) {
                 $production = $orderItem->productions()->first();
-                if ($production && $production->status === 'pending') {
+                if ($mapStock && $production && $production->status === 'pending') {
                     // Lock variant for update
                     $variant = ProductVariant::where('variant_id', $production->product_variant_id)
                         ->lockForUpdate()
@@ -778,7 +790,8 @@ class OrderFulfillStatusService
     /**
      * Map stock for order (deduct real stock)
      * 
-     * Stock is mapped when an order enters PRODUCING.
+     * ⚠️ IMPORTANT: This function is ONLY called when PRODUCING -> SHIPPED
+     * It's COMMENTED in all other transitions (NEW_ORDER -> PRODUCING, etc.)
      * 
      * Returns true if successful, false if insufficient stock
      */
@@ -864,7 +877,7 @@ class OrderFulfillStatusService
 
     /**
      * Unmap stock for order (restore stock back to inventory)
-     * Called when an order leaves the stock-consuming workflow.
+     * Called when Admin reverts from SHIPPED to another status
      * 
      * Returns true if successful
      */
@@ -1161,6 +1174,8 @@ class OrderFulfillStatusService
 
             $user = Auth::user();
             $currentStatus = $order->fulfill_status;
+            $skipsShippingStockMap = $newStatus === OrderFulfillStatus::SHIPPED
+                && $this->usesImmediateStockDeduction($order);
 
             // Step 2: Validate status transition
             $validation = $this->validateStatusTransition($order, $newStatus, $user);
@@ -1211,41 +1226,37 @@ class OrderFulfillStatusService
 
             // Auto-complete Shipout stage for all items when transitioning TO shipped
             if (in_array('auto_complete_stage_shipout', $specialHandling)) {
-                $autoCompleteResult = $this->autoCompleteAllItemsForStage($order, 'shipout');
+                $autoCompleteResult = $this->autoCompleteAllItemsForStage(
+                    $order,
+                    'shipout',
+                    !$skipsShippingStockMap
+                );
                 if (!$autoCompleteResult['success']) {
                     DB::rollBack();
                     return $autoCompleteResult;
                 }
             }
 
-            // Deduct stock when production starts. mapStock is idempotent for
-            // sellers whose stock was already deducted immediately at creation.
-            $shouldMapStock = $newStatus === OrderFulfillStatus::PRODUCING
-                && $currentStatus !== OrderFulfillStatus::PRODUCING;
+            // Map stock when transitioning to SHIPPED
+            // - Always map stock except when coming from new_order (new_order should go through confirm/in_stock first)
+            // - If already in special_handling, it will be handled; otherwise, add it for non-new_order transitions
+            $shouldMapStock = $newStatus === OrderFulfillStatus::SHIPPED
+                && $currentStatus !== OrderFulfillStatus::NEW_ORDER;
 
-            if (in_array('map_stock', $specialHandling) || $shouldMapStock) {
+            if (!$skipsShippingStockMap && (in_array('map_stock', $specialHandling) || $shouldMapStock)) {
                 $mapResult = $this->mapStock($order->id);
                 if (!$mapResult) {
                     DB::rollBack();
                     return [
                         'success' => false,
-                        'message' => 'Cannot start production - insufficient stock or production not ready',
+                        'message' => 'Cannot ship - insufficient stock or production not ready',
                         'code' => 400
                     ];
                 }
             }
 
-            // Keep stock deducted for PRODUCING -> SHIPPED. Restore it only when
-            // leaving producing for another non-shipped state, or reverting a
-            // shipped order back into the workflow.
-            $leavesProducing = $currentStatus === OrderFulfillStatus::PRODUCING
-                && !in_array($newStatus, [OrderFulfillStatus::PRODUCING, OrderFulfillStatus::SHIPPED], true);
-            $revertsShipped = $currentStatus === OrderFulfillStatus::SHIPPED
-                && $newStatus !== OrderFulfillStatus::SHIPPED;
-
-            if ($leavesProducing || $revertsShipped) {
-                $this->unmapStock($order->id);
-            }
+            // A shipped order has already consumed the physical garment. Reverting its
+            // workflow must not put that garment back into available inventory.
 
             // Release immediately deducted stock when an order is cancelled before production.
             if ($newStatus === OrderFulfillStatus::CANCELLED
@@ -1366,5 +1377,19 @@ class OrderFulfillStatusService
                 'code' => 500
             ];
         }
+    }
+
+    private function usesImmediateStockDeduction(Order $order): bool
+    {
+        if ((bool) config('services.immediate_stock_deduction_all_sellers', false)) {
+            return true;
+        }
+
+        $sellerIds = array_values(array_filter(array_map(
+            'intval',
+            explode(',', (string) config('services.immediate_stock_deduction_seller_ids', ''))
+        )));
+
+        return in_array((int) $order->seller_id, $sellerIds, true);
     }
 }

@@ -586,7 +586,8 @@ class OrderItemService
                     default => $order->fulfill_status
                 };
 
-                if ($order->fulfill_status !== $newFulfillStatus) {
+                // Completing an old QC/packing workflow must not reopen a shipped order.
+                if ($order->fulfill_status !== $newFulfillStatus && $order->fulfill_status !== 'shipped') {
                     $order->update(['fulfill_status' => $newFulfillStatus]);
                     $orderStatusChanged = true;
 

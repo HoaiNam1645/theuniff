@@ -1,0 +1,102 @@
+.product-fees-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  padding: 20px;
+}
+
+.product-fees-modal {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  border-radius: 10px;
+  width: 100%;
+  max-width: min(1400px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pf-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border-primary, #e5e7eb);
+}
+.pf-header h2 { margin: 0; font-size: 18px; }
+.pf-header p { margin: 4px 0 0; font-size: 13px; color: var(--color-text-secondary); }
+.pf-close { background: none; border: 0; cursor: pointer; color: var(--color-text-secondary); }
+
+.pf-body { padding: 16px 24px; overflow: auto; flex: 1; }
+.pf-loading { display: flex; gap: 8px; align-items: center; padding: 24px 0; }
+
+.pf-table-wrap { overflow-x: auto; border: 1px solid var(--color-border-primary, #e5e7eb); border-radius: 8px; }
+.pf-table { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+.pf-table th, .pf-table td { padding: 6px; border-bottom: 1px solid var(--color-border-primary, #e5e7eb); vertical-align: top; }
+.pf-table thead th { text-align: left; font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; background: var(--color-bg-tertiary); }
+.pf-table .pf-sticky { position: sticky; left: 0; z-index: 1; background: var(--color-bg-secondary); min-width: 150px; text-align: left; }
+.pf-table thead .pf-sticky { background: var(--color-bg-tertiary); }
+.pf-table tbody th span { display: block; font-weight: 600; }
+.pf-table tbody th small { color: var(--color-text-secondary); font-weight: 400; }
+
+.pf-cell {
+  width: 132px;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-secondary, #d1d5db);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.pf-cell:hover { border-color: var(--color-accent-primary); }
+.pf-cell.is-tier { color: var(--color-text-secondary); border-style: dashed; }
+.pf-cell.is-own { font-weight: 600; }
+.pf-cell.is-active { border-color: var(--color-accent-primary); box-shadow: 0 0 0 2px var(--color-accent-primary); }
+.pf-cell.is-dirty { background: var(--color-bg-tertiary); }
+.pf-cell em { font-style: normal; font-size: 11px; font-weight: 400; }
+
+.pf-editor { margin-top: 16px; padding: 16px; border: 1px solid var(--color-accent-primary); border-radius: 8px; }
+.pf-editor-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.pf-editor-head span { color: var(--color-text-secondary); font-size: 13px; }
+.pf-empty { color: var(--color-text-secondary); font-size: 13px; margin-bottom: 8px; }
+.pf-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.pf-row label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.pf-row input, .pf-row select {
+  height: 36px;
+  width: 110px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-secondary, #d1d5db);
+  border-radius: 6px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+.pf-row select { width: 120px; }
+.pf-unit { font-size: 13px; color: var(--color-text-secondary); }
+.pf-link { background: none; border: 0; cursor: pointer; font-size: 13px; }
+.pf-link.danger { color: #dc2626; }
+.pf-editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.pf-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--color-border-primary, #e5e7eb);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.pf-footer > div { display: flex; gap: 8px; }

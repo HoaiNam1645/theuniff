@@ -595,13 +595,18 @@ class OrderProcessingService
                     ]
                 );
 
-                // Calculate extra fee
+                // Product-specific stitch/color fees take precedence over tier defaults.
                 $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
-                $extraFee += $feeService->calExtraFee($tier, $stitchCount, $productId);
+                $stitchFee = $feeService->calExtraFee($tier, $stitchCount, $side, $productId);
+                $colorFee = $colorCount === null
+                    ? 0.00
+                    : $feeService->calColorFee($tier, (int) $colorCount, $side, $productId);
+                $extraFee += $stitchFee + $colorFee;
 
                 // Calculate embroidery fee based on embroidery type from the meta column
                 $embType = $embroideryTypes[$itemId][$side] ?? 'standard';
-                $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount);
+                $sideEmbroideryFee = $feeService->calEmbroideryFee($tier, $embType, $stitchCount, $productId);
+                $embroideryFee += $sideEmbroideryFee;
 
                 Log::info('Embroidery fee for side', [
                     'order_id' => $order->id,
@@ -609,7 +614,7 @@ class OrderProcessingService
                     'side' => $side,
                     'embroidery_type' => $embType,
                     'stitch_count' => $stitchCount,
-                    'fee' => $feeService->calEmbroideryFee($tier, $embType, $stitchCount)
+                    'fee' => $sideEmbroideryFee
                 ]);
             }
 
@@ -621,7 +626,8 @@ class OrderProcessingService
                     ->first();
 
                 $stitchCount = $itemMeta ? $itemMeta->switch : 0;
-                $refundFee += $feeService->calRefundFee($tier, $stitchCount);
+                $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
+                $refundFee += $feeService->calRefundFee($tier, $stitchCount, $productId);
             }
 
             // Update order with fees (including embroidery_fee)
@@ -721,14 +727,15 @@ class OrderProcessingService
                 $hasConversion = true;
                 $stitchCount = $meta->switch ?? 0;
                 $side = preg_replace('/_dst$/', '', $meta->meta_key);
+                $productId = $item->productVariant?->product_id;
 
-                $extraFee += $feeService->calExtraFee(
-                    $tier,
-                    $stitchCount,
-                    $item->productVariant?->product_id
-                );
+                $stitchFee = $feeService->calExtraFee($tier, $stitchCount, $side, $productId);
+                $colorFee = $meta->color_count === null
+                    ? 0.00
+                    : $feeService->calColorFee($tier, (int) $meta->color_count, $side, $productId);
+                $extraFee += $stitchFee + $colorFee;
                 $embType = $embroideryTypes[$item->id][$side] ?? 'standard';
-                $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount);
+                $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount, $productId);
             }
 
             // Refund fee for single-side items (mirror processConvert's $itemOnePrice).
@@ -739,7 +746,11 @@ class OrderProcessingService
             if ($sideCount == 1) {
                 $firstDst = $dstMetas->first();
                 $stitchCount = $firstDst ? ($firstDst->switch ?? 0) : 0;
-                $refundFee += $feeService->calRefundFee($tier, $stitchCount);
+                $refundFee += $feeService->calRefundFee(
+                    $tier,
+                    $stitchCount,
+                    $item->productVariant?->product_id
+                );
             }
         }
 
@@ -1048,20 +1059,20 @@ class OrderProcessingService
 
             foreach ($dstMetas as $meta) {
                 $stitchCount = $meta->switch ?? 0;
-                $extraFee += $feeService->calExtraFee(
-                    $tier,
-                    $stitchCount,
-                    $item->productVariant?->product_id
-                );
+                $side = str_replace('_dst', '', $meta->meta_key);
+                $productId = $item->productVariant?->product_id;
+                $stitchFee = $feeService->calExtraFee($tier, $stitchCount, $side, $productId);
+                $colorFee = $meta->color_count === null
+                    ? 0.00
+                    : $feeService->calColorFee($tier, (int) $meta->color_count, $side, $productId);
+                $extraFee += $stitchFee + $colorFee;
 
                 if ($sideCount == 1) {
-                    $refundFee += $feeService->calRefundFee($tier, $stitchCount);
+                    $refundFee += $feeService->calRefundFee($tier, $stitchCount, $productId);
                 }
 
-                // Calculate embroidery fee: extract side from meta_key (e.g. 'front_dst' -> 'front')
-                $side = str_replace('_dst', '', $meta->meta_key);
                 $embType = $embroideryTypes[$item->id][$side] ?? 'standard';
-                $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount);
+                $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount, $productId);
             }
         }
 

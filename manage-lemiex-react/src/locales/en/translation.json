@@ -1096,7 +1096,9 @@
     "createdSuccessfully": "Product created successfully",
     "failedToCreate": "Failed to create product",
     "decorationMethods": "Decoration Methods",
-    "decorationMethodsHint": "Select both if the product supports printing and embroidery; inventory still uses one shared quantity."
+    "decorationMethodsHint": "Select both if the product supports printing and embroidery; inventory still uses one shared quantity.",
+    "productFees": "Product fees",
+    "manageFees": "Configure stitch, color, embroidery, refund, and no-design fees by tier"
   },
   "editProduct": {
     "title": "Edit Product",

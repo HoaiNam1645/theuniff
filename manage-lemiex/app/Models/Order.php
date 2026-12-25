@@ -100,6 +100,7 @@ class Order extends Model
         'postcode',
         'country',
         'fulfillment_priority',
+        'qr_revoked_at',
     ];
 
     protected $casts = [
@@ -114,6 +115,7 @@ class Order extends Model
         'process_time' => 'integer',
         'complete_time' => 'datetime',
         'scan_early' => 'boolean',
+        'qr_revoked_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -124,6 +126,7 @@ class Order extends Model
                 $don->setAttribute($don->getKeyName(), self::sinhMaDon());
             }
         });
+
     }
 
     /**

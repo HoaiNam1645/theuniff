@@ -1,17 +1,22 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next'; // Added import
-import { X } from 'lucide-react';
+import { DollarSign, X } from 'lucide-react';
 import { useToast } from '../../contexts/ToastContext';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
 import FileUploadInput from '../FileUploadInput/FileUploadInput';
 import productService from '../../services/productService';
+import authService from '../../services/authService';
+import ProductFeesModal from '../ProductFeesModal/ProductFeesModal';
 import './EditProductModal.css';
 
 const EditProductModal = ({ isOpen, onClose, product, onSuccess }) => {
   const { t } = useTranslation(); // Added hook
   const toast = useToast();
   const [loading, setLoading] = useState(false);
+  const [feesOpen, setFeesOpen] = useState(false);
+  const currentUser = authService.getUser();
+  const isAdmin = (currentUser?.role?.name || currentUser?.role) === 'Admin';
   const [filterOptions, setFilterOptions] = useState({ brands: [], styles: [] });
 
   const [formData, setFormData] = useState({
@@ -226,6 +231,20 @@ const EditProductModal = ({ isOpen, onClose, product, onSuccess }) => {
                 <option value="false">{t('editProduct.inactive', 'Inactive')}</option>
               </select>
             </div>
+
+            {isAdmin && (
+              <div className="form-group form-group-full">
+                <label className="form-label">{t('editProduct.productFees', 'Phí theo sản phẩm')}</label>
+                <button
+                  type="button"
+                  className="product-fees-trigger"
+                  onClick={() => setFeesOpen(true)}
+                >
+                  <DollarSign size={18} />
+                  <span>{t('editProduct.manageFees', 'Cấu hình phí mũi, màu, thêu, refund và no design theo tier')}</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="modal-footer">
@@ -253,6 +272,12 @@ const EditProductModal = ({ isOpen, onClose, product, onSuccess }) => {
             </button>
           </div>
         </form>
+
+        <ProductFeesModal
+          isOpen={feesOpen}
+          onClose={() => setFeesOpen(false)}
+          product={product}
+        />
       </div>
     </div>,
     document.body

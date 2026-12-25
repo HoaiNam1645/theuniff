@@ -11,6 +11,7 @@ use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\PartnerAppController;
 use App\Http\Controllers\PartnerStoreController;
 use App\Http\Controllers\ProductController;
+use AppHttpControllersProductFeeController;
 use App\Http\Controllers\RetailSaleController;
 use App\Http\Controllers\StockAuditLogController;
 use App\Http\Controllers\StockController;

@@ -12,6 +12,7 @@ class ExtraFee extends Model
     protected $fillable = [
         'tier_id',
         'product_id',
+        'position',
         'min_stitch',
         'max_stitch',
         'amount',

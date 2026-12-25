@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\OrderPanel;
 use App\Models\Timeline;
 use App\Models\Transaction;
+use App\Services\OrderFulfillStatusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -99,6 +100,18 @@ class CancelRefundShippingController extends Controller
                     'message' => 'Staff cannot cancel order from this status',
                     'data' => null
                 ], HttpCode::FORBIDDEN);
+            }
+
+            // Orders cancelled before production return their immediately allocated stock.
+            if (in_array($currentStatus, [
+                OrderFulfillStatus::NEW_ORDER,
+                OrderFulfillStatus::CONFIRM,
+                OrderFulfillStatus::ON_HOLD,
+            ], true)) {
+                app(OrderFulfillStatusService::class)->unmapStock(
+                    $order->id,
+                    'order cancelled with shipping refund before production'
+                );
             }
 
             // Process refund shipping cost

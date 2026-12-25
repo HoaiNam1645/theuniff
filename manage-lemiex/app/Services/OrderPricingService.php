@@ -520,33 +520,26 @@ class OrderPricingService
     /**
      * Calculate the order-level no-design fee from the create payload's line items.
      *
-     * No-design is charged per no-design side per quantity unit: for each line item it counts how many
-     * print_files have is_no_design = true, then adds amount(tier) × quantity × noDesignSides. Depends
-     * ONLY on the payload (is_no_design flags) + tier, so it is fully known at stage-1 pricing and
-     * does not need PES conversion. Returns 0 when the tier has no no-design fee configured.
+     * No-design is charged once per item when any print file side has is_no_design = true.
+     * This depends only on the payload and tier, so it is known before PES conversion.
      *
      * @param array $lineItems The create payload line_items (carrying print_files + quantity).
      * @param int $tier The tier to price at (base tier or panel tier).
      */
     protected function calculateNoDesignFee(array $lineItems, int $tier): float
     {
-        $amount = app(FeeCalculationService::class)->calNoDesignFee($tier);
-        if ($amount <= 0) {
-            return 0.00;
-        }
+        $feeService = app(FeeCalculationService::class);
+        $productByVariant = $feeService->productIdTheoVariant(array_column($lineItems, 'variant_id'));
 
         $total = 0.0;
         foreach ($lineItems as $lineItem) {
-            $quantity = (int) ($lineItem['quantity'] ?? 0);
+            $hasNoDesign = collect($lineItem['print_files'] ?? [])
+                ->contains(fn ($file) => !empty($file['is_no_design']));
 
-            $noDesignSides = 0;
-            foreach (($lineItem['print_files'] ?? []) as $file) {
-                if (!empty($file['is_no_design'])) {
-                    $noDesignSides++;
-                }
+            if ($hasNoDesign) {
+                $productId = $productByVariant[$lineItem['variant_id'] ?? ''] ?? null;
+                $total += max(0, $feeService->calNoDesignFee($tier, $productId));
             }
-
-            $total += $amount * $quantity * $noDesignSides;
         }
 
         return round($total, 2);

@@ -136,9 +136,9 @@ const AppContent = () => {
           {/* Error pages - Accessible without full auth check */}
           <Route path="/forbidden" element={<Forbidden />} />
 
-          {/* QR Tracking Route - Requires Authentication */}
+          {/* QR tracking is public so scanning a production label opens immediately. */}
           {/* URL format: /track/{orderId}?stt=X&item_id=Y */}
-          <Route path="/track/:orderId" element={<ProtectedRoute><TrackOrder /></ProtectedRoute>} />
+          <Route path="/track/:orderId" element={<TrackOrder />} />
 
           {/* Protected routes - Requires authentication and authorization */}
           <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>

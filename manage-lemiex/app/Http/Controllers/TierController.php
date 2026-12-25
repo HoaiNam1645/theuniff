@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExtraFee;
+use App\Models\ColorFee;
+use App\Models\ProductFee;
 use App\Models\RefundFee;
 use App\Models\EmbroideryFee;
 use App\Models\NoDesignFee;
@@ -203,6 +205,8 @@ class TierController extends Controller
 
         // Delete related extra fees and refund fees
         ExtraFee::where('tier_id', $tier->tier_id)->delete();
+        ColorFee::where('tier_id', $tier->tier_id)->delete();
+        ProductFee::where('tier_id', $tier->tier_id)->delete();
         RefundFee::where('tier_id', $tier->tier_id)->delete();
 
         $tier->delete();

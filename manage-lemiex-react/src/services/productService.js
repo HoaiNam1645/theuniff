@@ -227,6 +227,16 @@ const productService = {
     }
   },
 
+  async getProductFees(productId) {
+    const response = await api.get(`/products/${productId}/fees`);
+    return response.data;
+  },
+
+  async updateProductFees(productId, cells) {
+    const response = await api.put(`/products/${productId}/fees`, { cells });
+    return response.data;
+  },
+
   /**
    * Update variant information
    */

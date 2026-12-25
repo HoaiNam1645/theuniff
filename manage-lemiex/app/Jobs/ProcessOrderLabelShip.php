@@ -609,6 +609,7 @@ class ProcessOrderLabelShip implements ShouldQueue
                 $itemId = $file->item_id;
                 $side = $file->side;
                 $stitchCount = $file->metadata->stitch_count ?? 0;
+                $colorCount = $file->metadata->color_count ?? null;
 
                 Log::channel('cal-stitch')->info(
                     "Order ID: {$order->id} - Item ID: {$itemId} - " .
@@ -623,7 +624,8 @@ class ProcessOrderLabelShip implements ShouldQueue
                     ],
                     [
                         'meta_value' => $file->dst_url,
-                        'switch' => $stitchCount
+                        'switch' => $stitchCount,
+                        'color_count' => $colorCount,
                     ]
                 );
 
@@ -640,16 +642,21 @@ class ProcessOrderLabelShip implements ShouldQueue
 
                 // Calculate extra fee
                 $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
-                $extraFee += $feeService->calExtraFee($tierId, $stitchCount, $productId);
+                $stitchFee = $feeService->calExtraFee($tierId, $stitchCount, $side, $productId);
+                $colorFee = $colorCount === null
+                    ? 0.00
+                    : $feeService->calColorFee($tierId, (int) $colorCount, $side, $productId);
+                $extraFee += $stitchFee + $colorFee;
 
                 // Calculate refund fee for items with 1 side only
                 if (in_array($itemId, $itemOnePrice)) {
-                    $refundFee += $feeService->calRefundFee($tierId, $stitchCount);
+                    $refundFee += $feeService->calRefundFee($tierId, $stitchCount, $productId);
                 }
 
                 // Calculate embroidery fee based on embroidery type from the meta column
                 $embType = $embroideryTypes[$itemId][$side] ?? 'standard';
-                $embroideryFee += $feeService->calEmbroideryFee($tierId, $embType, $stitchCount);
+                $sideEmbroideryFee = $feeService->calEmbroideryFee($tierId, $embType, $stitchCount, $productId);
+                $embroideryFee += $sideEmbroideryFee;
 
                 Log::info('Embroidery fee for side', [
                     'order_id' => $order->id,
@@ -657,7 +664,7 @@ class ProcessOrderLabelShip implements ShouldQueue
                     'side' => $side,
                     'embroidery_type' => $embType,
                     'stitch_count' => $stitchCount,
-                    'fee' => $feeService->calEmbroideryFee($tierId, $embType, $stitchCount)
+                    'fee' => $sideEmbroideryFee
                 ]);
             }
 
