@@ -6,6 +6,17 @@ import orderService from '../../services/orderService';
 import { formatDateTime } from '../../utils/datetime';
 import './TimelineModal.css';
 
+// Show URLs in a note (e.g. EMB "A => B") as clickable links.
+const renderNote = (note) => {
+  if (!note) return note;
+  return String(note).split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+    /^https?:\/\//.test(part)
+      ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a>
+      : part
+  );
+};
+
+
 const TimelineModal = ({ orderId, orderStt, onClose }) => {
   const { t } = useTranslation();
   const [timeline, setTimeline] = useState([]);
@@ -76,7 +87,7 @@ const TimelineModal = ({ orderId, orderStt, onClose }) => {
                   {timeline.map((event) => (
                     <tr key={event.id}>
                       <td className="timeline-action">{event.action}</td>
-                      <td className="timeline-note">{event.note}</td>
+                      <td className="timeline-note" style={{ wordBreak: 'break-all' }}>{renderNote(event.note)}</td>
                       <td className="timeline-date">{formatDate(event.created_at)}</td>
                       <td className="timeline-date">{formatDate(event.updated_at)}</td>
                     </tr>

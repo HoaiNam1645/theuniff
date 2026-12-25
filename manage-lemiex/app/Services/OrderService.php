@@ -1124,7 +1124,8 @@ class OrderService
         try {
             $variant = $variantId !== null ? ProductVariant::where('variant_id', $variantId)->first() : null;
             $sach = fn ($v) => preg_replace('/[^a-zA-Z0-9]/', '', (string) ($v ?: 'Unknown'));
-            $ten = "{$order->id}_{$orderItem->id}_{$key}_{$sach($variant?->style)}_{$sach($variant?->size)}_{$sach($variant?->color)}.emb";
+            // Hau to thoi gian: moi lan doi file la mot file moi, file cu van mo duoc tu timeline.
+            $ten = "{$order->id}_{$orderItem->id}_{$key}_{$sach($variant?->style)}_{$sach($variant?->size)}_{$sach($variant?->color)}_" . now()->format('YmdHis') . '.emb';
 
             $b2 = app(\App\Services\EmbConvService::class)->luuLenB2($urlEmb, $ten);
             Log::info('Uploaded EMB to B2', ['order_id' => $order->id, 'source' => $urlEmb, 'b2' => $b2]);
@@ -1999,27 +2000,9 @@ class OrderService
 
                 $currentEmbUrl = $existingEmbMeta?->meta_value;
 
-                // Delete old file if URL changed and is a B2 link
-                if ($currentEmbUrl && $currentEmbUrl !== $urlEmb && str_contains($currentEmbUrl, 'backblazeb2.com')) {
-                    try {
-                        if (str_contains($currentEmbUrl, $bucketName . '/')) {
-                            $parts = explode($bucketName . '/', $currentEmbUrl, 2);
-                            if (isset($parts[1])) {
-                                $relativePath = urldecode($parts[1]);
-                                \Illuminate\Support\Facades\Storage::disk('b2')->delete($relativePath);
-                                Log::info('Deleted old B2 EMB file', [
-                                    'path' => $relativePath,
-                                    'old_url' => $currentEmbUrl
-                                ]);
-                            }
-                        }
-                    } catch (\Exception $e) {
-                        Log::warning('Failed to delete old B2 EMB file', ['error' => $e->getMessage()]);
-                    }
-                }
+                // Khong xoa file EMB cu: timeline giu link cu (A -> B) de tra lai khi can.
 
-                // Luong EMB: moi link EMB -> dua len B2 ten chuan. Dat SAU buoc xoa file cu o tren: file
-                // moi co the trung duong dan voi file cu (cung item/mat) — xoa sau se mat file moi.
+                // Luong EMB: moi link EMB -> dua len B2 (ten co hau to thoi gian, khong de file cu).
                 $embLuu = $this->luuEmbLenB2($order, $orderItem, $key, $urlEmb, $orderItem->variant_id);
                 if ($embLuu !== $urlEmb) {
                     OrderItemMeta::updateOrCreate(
@@ -2049,6 +2032,23 @@ class OrderService
                     ],
                     $embMoi
                 );
+
+                if ($currentEmbUrl !== $embLuu) {
+                    $nguoiSua = Auth::user()?->username ?? 'System';
+                    $this->createTimeline(
+                        $order,
+                        'update emb',
+                        sprintf(
+                            '%s đổi file EMB - Item #%s (%s), mặt %s: %s => %s',
+                            $nguoiSua,
+                            $orderItem->id,
+                            $orderItem->product_name ?: $orderItem->variant_id,
+                            $key,
+                            $currentEmbUrl ?: '(trống)',
+                            $embLuu
+                        )
+                    );
+                }
             }
 
             // Persist the selected print size (khổ) onto every meta of this position, so both the
