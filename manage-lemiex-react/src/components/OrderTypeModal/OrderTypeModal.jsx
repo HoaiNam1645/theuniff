@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Tag, Palette, Check, ArrowLeft, X } from 'lucide-react';
 import './OrderTypeModal.css';
+import { useEmbFlow } from '../../utils/features';
 
 // Memoized card component to prevent re-renders
 const OrderTypeCard = memo(({ type, isSelected, onSelect, t }) => {
@@ -41,6 +42,7 @@ OrderTypeCard.displayName = 'OrderTypeCard';
 
 const OrderTypeModal = ({ isOpen, onClose, onSelectType, onBack }) => {
   const { t } = useTranslation();
+  const embFlow = useEmbFlow();
   const [selectedType, setSelectedType] = useState(null);
 
   const EMBROIDERY_ORDER_TYPES = [
@@ -53,7 +55,7 @@ const OrderTypeModal = ({ isOpen, onClose, onSelectType, onBack }) => {
         t('createOrder.hasDesignFiles', 'Has design files'),
         t('createOrder.tiktokLabelRequired', 'TikTok label required'),
         t('createOrder.lowShipping', 'Low shipping (0.50-0.75 ₫)'),
-        t('createOrder.pesConversion', 'PES conversion')
+        (embFlow ? t('createOrder.embStitchRead', 'Đọc số mũi từ EMB, tính tiền ngay') : t('createOrder.pesConversion', 'PES conversion'))
       ],
       available: true,
     },
@@ -66,7 +68,7 @@ const OrderTypeModal = ({ isOpen, onClose, onSelectType, onBack }) => {
         t('createOrder.hasDesignFiles', 'Has design files'),
         t('createOrder.shippingAddressRequired', 'Shipping address required'),
         t('createOrder.higherShipping', 'Higher shipping (4.50-8.00 ₫)'),
-        t('createOrder.pesConversion', 'PES conversion')
+        (embFlow ? t('createOrder.embStitchRead', 'Đọc số mũi từ EMB, tính tiền ngay') : t('createOrder.pesConversion', 'PES conversion'))
       ],
       available: true,
     },

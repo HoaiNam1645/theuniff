@@ -1,0 +1,25 @@
+.field-loi {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--error-border, #f5c2c0);
+  border-radius: 6px;
+  background: var(--error-bg, #fdecea);
+  color: var(--error-text, #b42318);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.field-loi-dong {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.field-loi-dong + .field-loi-dong {
+  margin-top: 3px;
+}
+
+.field-loi-dong svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}

@@ -100,7 +100,6 @@ class Order extends Model
         'postcode',
         'country',
         'fulfillment_priority',
-        'qr_revoked_at',
     ];
 
     protected $casts = [
@@ -115,7 +114,6 @@ class Order extends Model
         'process_time' => 'integer',
         'complete_time' => 'datetime',
         'scan_early' => 'boolean',
-        'qr_revoked_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -127,6 +125,36 @@ class Order extends Model
             }
         });
 
+        // Khoa don da SHIPPED: chi Admin duoc doi sang trang thai khac.
+        // Queue job / command khong co user dang nhap cung bi chan.
+        static::updating(function (self $don) {
+            if (
+                $don->isDirty('fulfill_status')
+                && $don->getOriginal('fulfill_status') === \App\Enums\OrderFulfillStatus::SHIPPED
+                && !self::nguoiThaoTacLaAdmin()
+            ) {
+                throw new \App\Exceptions\ShippedOrderLockedException($don->getKey(), (string) $don->fulfill_status);
+            }
+        });
+    }
+
+    /**
+     * Dung trong nhanh xu ly loi cua job: dua don ve on_hold nhung KHONG dung
+     * vao don da SHIPPED (cac truong khac van duoc cap nhat).
+     */
+    public function chuyenOnHoldNeuChuaShip(array $truongKhac = []): void
+    {
+        if ($this->fulfill_status !== \App\Enums\OrderFulfillStatus::SHIPPED) {
+            $truongKhac['fulfill_status'] = \App\Enums\OrderFulfillStatus::ON_HOLD;
+        }
+        if ($truongKhac) {
+            $this->update($truongKhac);
+        }
+    }
+
+    public static function nguoiThaoTacLaAdmin(): bool
+    {
+        return (\Illuminate\Support\Facades\Auth::user()?->role?->name) === 'Admin';
     }
 
     /**

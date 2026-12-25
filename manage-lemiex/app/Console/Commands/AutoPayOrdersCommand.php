@@ -35,6 +35,7 @@ class AutoPayOrdersCommand extends Command
         $dryRun = $this->option('dry-run');
 
         $this->info("Starting auto-payment process...");
+        $this->info('Sellers: ' . implode(', ', \App\Constants\SellerConstants::AUTO_PAY_SELLER_IDS));
         $this->info("Limit: {$limit} orders");
         $this->info("Mode: " . ($dryRun ? 'DRY RUN' : 'LIVE'));
 
@@ -103,6 +104,8 @@ class AutoPayOrdersCommand extends Command
     protected function findPendingOrders(int $limit)
     {
         return Order::query()
+            // Chi seller duoc bat auto pay (hien chi felineez) — seller khac bo qua ngay tu dau.
+            ->whereIn('seller_id', \App\Constants\SellerConstants::AUTO_PAY_SELLER_IDS)
             ->with(['seller.profile'])
             ->where('payment_status', OrderStatus::PAYMENT_PENDING)
             ->whereNotIn('fulfill_status', [
@@ -212,7 +215,14 @@ class AutoPayOrdersCommand extends Command
 
                 // KEY LOGIC: If has EMB but no PES/DST/JSON → block payment
                 if ($hasEmb && !$hasPes) {
-                    $missingFiles[] = "Item#{$item->id}:{$position}_pes (has emb, waiting for pes)";
+                    if (\App\Services\EmbConvService::enabled()) {
+                        // Luong EMB: khong cho PES — chi can doc duoc so mui tu EMB.
+                        if ((int) ($embEntry->switch ?? 0) <= 0) {
+                            $missingFiles[] = "Item#{$item->id}:{$position}_emb (EMB not read yet, no stitch count)";
+                        }
+                    } else {
+                        $missingFiles[] = "Item#{$item->id}:{$position}_pes (has emb, waiting for pes)";
+                    }
                 }
 
                 // If has PES, must have DST and JSON
@@ -225,8 +235,10 @@ class AutoPayOrdersCommand extends Command
                     }
                 }
 
-                // Edge case: has DST or JSON but no PES
-                if (!$hasPes && ($hasDst || $hasJson)) {
+                // Edge case: has DST or JSON but no PES.
+                // Luong EMB: JSON sinh tu EMB (embconv) nam o `{mat}_json` ma khong co PES — hop le.
+                $jsonTuEmb = $hasEmb && !$hasDst && \App\Services\EmbConvService::enabled();
+                if (!$hasPes && ($hasDst || $hasJson) && !$jsonTuEmb) {
                     $missingFiles[] = "Item#{$item->id}:{$position}_pes";
                 }
             }

@@ -10,6 +10,7 @@ use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderItemMeta;
+use App\Models\OrderMeta;
 use App\Models\Production;
 use App\Models\ProductDecorationMethod;
 use App\Models\ProductVariant;
@@ -24,6 +25,9 @@ use Illuminate\Support\Facades\Auth;
 
 class OrderService
 {
+    /** Meta danh dau MAT duoc chon No Design (`{mat}_no_design` = '1'): xuong phai lam thiet ke. */
+    public const META_NO_DESIGN = '_no_design';
+
     /**
      * Authenticate store by API key and check seller role
      */
@@ -80,6 +84,35 @@ class OrderService
         return $statusMap[$orderStatus] ?? 'new_order';
     }
 
+
+    /**
+     * Don cu tao loi (job tao item that bai) va KHONG co item nao thi khong sua
+     * duoc tren UI (form sua chi sua item co san), nen cho seller gui lai cung
+     * ref_id: doi ref_id cu (unique index tinh ca dong xoa mem) roi xoa mem.
+     * Tra ve null neu da thay, nguoc lai tra ve chinh don cu.
+     */
+    public function thayDonRongLoi(?Order $existingOrder): ?Order
+    {
+        if (
+            !$existingOrder
+            || $existingOrder->processing_status !== 'failed'
+            || $existingOrder->payment_status === OrderPaymentStatus::PAID
+            || $existingOrder->items()->exists()
+        ) {
+            return $existingOrder;
+        }
+
+        Log::info('Replacing empty failed order on resend', [
+            'old_order_id' => $existingOrder->id,
+            'ref_id' => $existingOrder->ref_id,
+        ]);
+        $existingOrder->ref_id = mb_substr($existingOrder->ref_id, 0, 200) . '_failed_' . $existingOrder->id;
+        $existingOrder->save();
+        $existingOrder->delete();
+
+        return null;
+    }
+
     /**
      * Create order with transaction
      */
@@ -90,6 +123,9 @@ class OrderService
 
             // Check idempotency
             $existingOrder = Order::where('ref_id', $orderData['ref_id'])->first();
+
+            $existingOrder = $this->thayDonRongLoi($existingOrder);
+
             if ($existingOrder) {
                 DB::rollBack();
 
@@ -162,114 +198,129 @@ class OrderService
     }
 
     /**
-     * Duplicate an existing order into a brand-new order.
+     * Duplicate an existing order through the normal order-build pipeline.
      *
-     * Deep-copies line items, item metas and designs (incl. design files and
-     * images) so the new order is identical to the source, but resets it to a
-     * fresh "new order, not paid" state and clears all shipping/tracking
-     * artifacts. Productions, workflows, transactions, panel charges, tickets
-     * and order metas are intentionally NOT copied (a new order has none).
+     * Only the new order header is created synchronously. Items are rebuilt by
+     * ProcessOrderSellerShip so PES files, QR codes, conversion data, pricing,
+     * production rows and timelines are generated with the new order/item IDs.
      */
-    public function duplicateOrder(int $orderId): array
+    public function duplicateOrder(int $orderId, ?array $address = null): array
     {
         try {
             $source = Order::with([
                 'items.metas',
-                'items.designs.items',
-                'items.designs.images',
+                'store.user.profile',
+                'seller.profile',
             ])->find($orderId);
 
             if (!$source) {
                 return ['success' => false, 'message' => 'Order not found', 'code' => 404];
             }
 
-            DB::beginTransaction();
-
-            // --- Clone the order header ---
-            $new = $source->replicate();
-            // Keep the original ref_id and append "_refund" so the user can tell this is a
-            // refund order. ref_id is UNIQUE, so add a numeric suffix if it already exists
-            // (e.g. duplicating the same order more than once).
-            $baseRef = ($source->ref_id ?: ('order_' . $source->id)) . '_refund';
-            $newRef = $baseRef;
-            $suffix = 2;
-            while (Order::where('ref_id', $newRef)->exists()) {
-                $newRef = $baseRef . '_' . $suffix;
-                $suffix++;
+            $store = $source->store;
+            if (!$store) {
+                return [
+                    'success' => false,
+                    'message' => 'Source order store not found',
+                    'code' => 422,
+                ];
             }
-            $new->ref_id = $newRef;
-            $new->order_stt = null;                              // regenerated after insert
-            $new->fulfill_status = OrderFulfillStatus::NEW_ORDER;
-            $new->payment_status = OrderPaymentStatus::PENDING;  // "not paid"
-            $new->processing_status = 'completed';               // data is ready; skip the build pipeline
-            $new->paid_cost = 0;
-            $new->refund_fee = 0;
-            // Clear shipping / tracking / label artifacts
-            $new->tracking_id = null;
-            $new->tracking_link = null;
-            $new->shipping_label = null;
-            $new->convert_label = null;
-            $new->override_label = null;
-            $new->merged_url = null;
-            $new->post_json = null;
-            $new->complete_time = null;
-            $new->scan_early = false;
-            $new->save();
 
-            // Sequential serial now that the new id exists
-            $new->order_stt = $this->generateOrderStt($new->id);
-            $new->save();
+            $lineItems = $this->buildDuplicateLineItems($source);
+            if (empty($lineItems)) {
+                return [
+                    'success' => false,
+                    'message' => 'Source order has no items to duplicate',
+                    'code' => 422,
+                ];
+            }
 
-            // --- Clone items, their metas and designs ---
-            foreach ($source->items as $item) {
-                $newItem = $item->replicate();
-                $newItem->order_id = $new->id;
-                $newItem->status = false; // fresh item, not yet processed
-                $newItem->save();
+            $newRef = $this->generateDuplicateRef($source);
+            $tier = (int) ($source->seller?->profile?->private_seller ?? 0);
+            $priority = $source->fulfillment_priority ?: 'normal';
+            $orderData = [
+                'ref_id' => $newRef,
+                'seller_id' => $source->seller_id,
+                'store_id' => $store->id,
+                'fulfill_status' => OrderFulfillStatus::NEW_ORDER,
+                'processing_status' => 'creating',
+                'payment_status' => OrderPaymentStatus::PENDING,
+                'shipping_flow' => $source->shipping_flow,
+                'shipping_service' => \App\Enums\ShippingService::USPS, // luôn USPS
+                'shipping_method' => $source->shipping_method,
+                'shipping_label' => null,
+                'fulfillment_priority' => $priority,
+                'priority_fee' => \App\Models\FulfillmentPriority::getPriceForTier($priority, $tier),
+                'note' => $source->note,
+                'order_type' => $source->order_type,
+                'paid_cost' => 0,
+                'print_cost' => 0,
+                'shipping_cost' => 0,
+                'total_cost' => 0,
+                'extra_fee' => 0,
+                'refund_fee' => 0,
+                'embroidery_fee' => 0,
+                'first_name' => $source->first_name,
+                'last_name' => $source->last_name,
+                'phone' => $source->phone,
+                'address_1' => $source->address_1,
+                'address_2' => $source->address_2,
+                'city' => $source->city,
+                'state' => $source->state,
+                'postcode' => $source->postcode,
+                'country' => $source->country,
+            ];
 
-                // Create a fresh production record for the cloned item so the clone follows the
-                // normal stock flow (map-for-production → stock deduction + audit log). The clone
-                // skips the build pipeline (processing_status = completed), so createProductionRecords()
-                // is never called for it — without this, a shipped clone would never deduct stock.
-                Production::create([
-                    'order_item_id' => $newItem->id,
-                    'product_variant_id' => $newItem->variant_id,
-                    'quantity' => $newItem->quantity,
-                    'status' => 'pending',
-                    'note' => "Auto-created from duplicated order #{$new->id} (Ref: {$new->ref_id})",
+            // Dia chi nguoi nhan da xac nhan (boc tu label cu) -> don moi mua label duoc.
+            if ($address !== null) {
+                $parts = preg_split('/\s+/', trim((string) $address['name'])) ?: [];
+                $last = count($parts) > 1 ? array_pop($parts) : null;
+                $orderData = array_merge($orderData, [
+                    'first_name' => implode(' ', $parts),
+                    'last_name' => $last,
+                    'phone' => $address['phone'] ?? $source->phone,
+                    'address_1' => trim((string) $address['street1']),
+                    'address_2' => trim((string) ($address['street2'] ?? '')) ?: null,
+                    'city' => trim((string) $address['city']),
+                    'state' => strtoupper(trim((string) $address['state'])),
+                    'postcode' => trim((string) $address['zip']),
+                    'country' => 'US',
                 ]);
-
-                foreach ($item->metas as $meta) {
-                    $newMeta = $meta->replicate();
-                    $newMeta->order_item_id = $newItem->id;
-                    $newMeta->save();
-                }
-
-                foreach ($item->designs as $design) {
-                    $newDesign = $design->replicate();
-                    $newDesign->order_id = $new->id;
-                    $newDesign->item_id = $newItem->id;
-                    $newDesign->save();
-
-                    // Design files reference the same stored assets (no re-upload).
-                    foreach ($design->items as $designItem) {
-                        $clone = $designItem->replicate();
-                        $clone->design_id = $newDesign->id;
-                        $clone->save();
-                    }
-                    foreach ($design->images as $designImage) {
-                        $clone = $designImage->replicate();
-                        $clone->design_id = $newDesign->id;
-                        $clone->save();
-                    }
-                }
             }
 
-            DB::commit();
+            $requestData = [
+                'order_type' => $source->shipping_flow === Order::FLOW_SELLER_PROVIDED
+                    ? 'label_ship'
+                    : 'seller_ship',
+                'ref_id' => $newRef,
+                'order_status' => 'new_order',
+                'shipping_method' => $source->shipping_method,
+                'shipping_service' => \App\Enums\ShippingService::USPS, // luôn USPS
+                'fulfillment_priority' => $priority,
+                'note' => $source->note,
+                'line_items' => $lineItems,
+                'duplicated_from_order_id' => $source->id,
+            ];
+
+            $createResult = $this->createOrder($orderData, $requestData);
+            if (!($createResult['success'] ?? false) || isset($createResult['idempotent'])) {
+                return [
+                    'success' => false,
+                    'message' => $createResult['message'] ?? 'Failed to create duplicated order',
+                    'error' => $createResult['error'] ?? null,
+                    'code' => $createResult['code'] ?? 500,
+                ];
+            }
+
+            $new = $createResult['order'];
+
+            // A duplicated order never reuses the old shipping label. This job runs the same
+            // item/PES/QR/pricing/production pipeline while intentionally skipping label steps.
+            \App\Jobs\ProcessOrderSellerShip::dispatch($new->id, $lineItems, $tier, $store);
+            \App\Jobs\NotifyNewOrderTelegram::dispatch($new->id);
 
             return ['success' => true, 'order' => $new->fresh(), 'source_id' => $source->id];
         } catch (Exception $e) {
-            DB::rollBack();
             Log::error('Failed to duplicate order', [
                 'order_id' => $orderId,
                 'error' => $e->getMessage(),
@@ -283,6 +334,104 @@ class OrderService
                 'code' => 500,
             ];
         }
+    }
+
+    private function generateDuplicateRef(Order $source): string
+    {
+        $baseRef = ($source->ref_id ?: ('order_' . $source->id)) . '_refund';
+        $newRef = $baseRef;
+        $suffix = 2;
+
+        while (Order::where('ref_id', $newRef)->exists()) {
+            $newRef = $baseRef . '_' . $suffix;
+            $suffix++;
+        }
+
+        return $newRef;
+    }
+
+    /** Rebuild creation payload from the latest persisted item state. */
+    protected function buildDuplicateLineItems(Order $source): array
+    {
+        $positions = ['front', 'back', 'sleeve_left', 'sleeve_right', 'neck', 'special_design'];
+
+        return $source->items->map(function (OrderItem $item) use ($positions) {
+            $files = [];
+
+            foreach ($item->metas as $meta) {
+                $key = (string) $meta->meta_key;
+                $side = null;
+                $urlField = null;
+
+                if (in_array($key, $positions, true)) {
+                    $side = $key;
+                    $urlField = 'url_pes';
+                } elseif (str_ends_with($key, '_emb')) {
+                    $side = substr($key, 0, -4);
+                    $urlField = 'url_emb';
+                } elseif (str_ends_with($key, '_print')) {
+                    $side = substr($key, 0, -6);
+                    $urlField = 'url';
+                }
+
+                if (!$side || !$urlField || !in_array($side, $positions, true)) {
+                    continue;
+                }
+
+                $files[$side] ??= [
+                    'key' => $side,
+                    'url' => null,
+                    'url_emb' => null,
+                    'url_pes' => null,
+                    'embroidery_type' => $meta->embroidery_type ?: 'standard',
+                    'embroidery_color' => $meta->embroidery_color,
+                    // Co theo mat neu co; don cu (chi co co cap item) thi lay co item.
+                    'is_no_design' => $item->metas->contains(fn ($m) => (string) $m->meta_key === $side . self::META_NO_DESIGN)
+                        || ($item->is_no_design && !$item->metas->contains(fn ($m) => str_ends_with((string) $m->meta_key, self::META_NO_DESIGN))),
+                    'size' => $meta->print_size,
+                ];
+                $files[$side][$urlField] = $meta->meta_value;
+
+                if (empty($files[$side]['size']) && !empty($meta->print_size)) {
+                    $files[$side]['size'] = $meta->print_size;
+                }
+                if (empty($files[$side]['embroidery_type']) && !empty($meta->embroidery_type)) {
+                    $files[$side]['embroidery_type'] = $meta->embroidery_type;
+                }
+                if (empty($files[$side]['embroidery_color']) && !empty($meta->embroidery_color)) {
+                    $files[$side]['embroidery_color'] = $meta->embroidery_color;
+                }
+            }
+
+            // A not-yet-designed item may legitimately have no persisted file URL yet.
+            // Keep the flag in the creation payload so the rebuilt item stays in the design queue.
+            if (empty($files) && $item->is_no_design) {
+                $files['front'] = [
+                    'key' => 'front',
+                    'url' => null,
+                    'url_emb' => null,
+                    'url_pes' => null,
+                    'embroidery_type' => 'standard',
+                    'embroidery_color' => null,
+                    'is_no_design' => true,
+                    'size' => null,
+                ];
+            }
+
+            return [
+                'variant_id' => $item->variant_id,
+                'method' => $item->method,
+                'external_item_id' => $item->external_item_id,
+                'product_name' => $item->product_name,
+                'quantity' => max(1, (int) $item->quantity),
+                'mockup' => $item->mockup,
+                'mockup_back' => $item->mockup_back,
+                'note' => $item->note,
+                'print_files' => array_values($files),
+                // The source files belong to the original order and must never be cleaned up.
+                '_skip_source_cleanup' => true,
+            ];
+        })->values()->all();
     }
 
     /**
@@ -534,8 +683,8 @@ class OrderService
     }
 
     /**
-     * Map stock immediately for sellers configured for immediate deduction.
-     * Production records make the operation idempotent when the order ships.
+     * Deduct stock immediately for sellers configured to consume inventory at order creation.
+     * Production mapping is idempotent, so later workflow transitions do not deduct twice.
      */
     public function deductStockImmediatelyForConfiguredSeller(Order $order): array
     {
@@ -556,11 +705,9 @@ class OrderService
 
                 foreach ($order->items as $item) {
                     $production = $item->productions->first();
-
                     if (!$production) {
                         throw new \RuntimeException("Missing production record for item #{$item->id}");
                     }
-
                     if ($production->status === 'mapped') {
                         continue;
                     }
@@ -578,7 +725,6 @@ class OrderService
 
             $order->refresh();
             $this->createTimeline($order, 'immediate_stock_deduction', 'Stock deducted immediately when order was created');
-
             Log::info('Immediate stock deduction completed', [
                 'order_id' => $order->id,
                 'seller_id' => $order->seller_id,
@@ -588,31 +734,39 @@ class OrderService
         } catch (\Throwable $e) {
             $order->update(['fulfill_status' => 'pending_stock']);
             $this->createTimeline($order, 'immediate_stock_deduction_failed', 'Immediate stock deduction failed: ' . $e->getMessage());
-
             Log::warning('Immediate stock deduction failed', [
                 'order_id' => $order->id,
                 'seller_id' => $order->seller_id,
                 'error' => $e->getMessage(),
             ]);
 
-            return [
-                'applied' => true,
-                'success' => false,
-                'message' => $e->getMessage(),
-            ];
+            return ['applied' => true, 'success' => false, 'message' => $e->getMessage()];
         }
     }
 
     /**
      * Create order items with design files (for LABEL SHIP)
      */
-    public function createOrderItemsWithDesign(Order $order, array $lineItems): array
+    public function createOrderItemsWithDesign(
+        Order $order,
+        array $lineItems,
+        bool $replaceExisting = true,
+        ?string $completionMetaKey = null
+    ): array
     {
         try {
             DB::beginTransaction();
 
-            // Delete old items if any
-            $this->deleteOldOrderItems($order->id);
+            if ($completionMetaKey && OrderMeta::where('object_id', $order->id)
+                ->where('meta_key', $completionMetaKey)
+                ->exists()) {
+                DB::commit();
+                return ['success' => true, 'items' => [], 'skipped' => true];
+            }
+
+            if ($replaceExisting) {
+                $this->deleteOldOrderItems($order->id);
+            }
 
             $createdItems = [];
 
@@ -675,6 +829,16 @@ class OrderService
                         $urlPes = $file['url_pes'] ?? null;
                         $url = $file['url'] ?? null;
 
+                        // Mat "No Design" (xuong lam thiet ke): luu co THEO MAT de chan thanh toan /
+                        // san xuat cho toi khi mat nay co file theu that (EMB doc duoc hoac PES).
+                        if ($itemMethod !== ProductCategoryType::PRINT && !empty($file['is_no_design'])) {
+                            OrderItemMeta::create([
+                                'order_item_id' => $orderItem->id,
+                                'meta_key' => $key . self::META_NO_DESIGN,
+                                'meta_value' => '1',
+                            ]);
+                        }
+
                         // Skip if no URLs provided
                         if (!$urlEmb && !$urlPes && !$url) {
                             continue;
@@ -702,14 +866,30 @@ class OrderService
 
                         // Save EMB file
                         if ($urlEmb) {
+                            // Luong EMB: moi link EMB -> dua len B2 ten chuan (nhu PES), giu link goc o `{mat}_emb_original`.
+                            $embLuu = $this->luuEmbLenB2($order, $orderItem, $key, $urlEmb, $item['variant_id'] ?? null);
+
                             OrderItemMeta::create([
                                 'order_item_id' => $orderItem->id,
                                 'meta_key' => $key . '_emb',
-                                'meta_value' => $urlEmb,
+                                'meta_value' => $embLuu,
                                 'embroidery_type' => $embroideryType,
                                 'embroidery_color' => $embroideryColor,
                                 'print_size' => $printSize
                             ]);
+
+                            if ($embLuu !== $urlEmb) {
+                                OrderItemMeta::create([
+                                    'order_item_id' => $orderItem->id,
+                                    'meta_key' => $key . '_emb_original',
+                                    'meta_value' => $urlEmb,
+                                    'embroidery_type' => $embroideryType,
+                                    'embroidery_color' => $embroideryColor,
+                                    'print_size' => $printSize
+                                ]);
+                            }
+
+                            $this->ensureNoDesignEmbPreview($orderItem, $isNoDesign, $embLuu, $key);
                         }
 
                         // Save PES file
@@ -754,7 +934,7 @@ class OrderService
                                         'file_name' => $fileName,
                                         'error' => $e->getMessage()
                                     ]);
-                                    // Fallback: keep original URL
+                                    throw $e;
                                 }
                             } elseif (!str_contains($urlPes, 'drive.google.com')) {
                                 // For non-Google Drive URLs (including B2 temp uploads)
@@ -798,7 +978,12 @@ class OrderService
 
                                     // Cleanup: Delete temp file if it's from our B2 bucket
                                     // Only delete if this is the last usage (last quantity item)
-                                    if (str_contains($urlPes, env('B2_BUCKET', 'Lemiex-Fulfillment')) && $urlPes !== $pesUrl && $i === $quantity - 1) {
+                                    if (
+                                        empty($item['_skip_source_cleanup'])
+                                        && str_contains($urlPes, env('B2_BUCKET', 'Lemiex-Fulfillment'))
+                                        && $urlPes !== $pesUrl
+                                        && $i === $quantity - 1
+                                    ) {
                                         try {
                                             $tempPath = parse_url($urlPes, PHP_URL_PATH);
                                             // Remove bucket name from path
@@ -829,7 +1014,7 @@ class OrderService
                                         'file_name' => $fileName,
                                         'error' => $e->getMessage()
                                     ]);
-                                    // Fallback: keep original URL
+                                    throw $e;
                                 }
                             }
 
@@ -867,6 +1052,8 @@ class OrderService
                                 'embroidery_color' => $embroideryColor,
                                 'print_size' => $printSize
                             ]);
+
+                            $this->ensureNoDesignEmbPreview($orderItem, $isNoDesign, $url, $key);
                         }
                     }
 
@@ -879,6 +1066,13 @@ class OrderService
                 'original_items' => count($lineItems),
                 'created_items' => count($createdItems)
             ]);
+
+            if ($completionMetaKey) {
+                OrderMeta::updateOrCreate(
+                    ['object_id' => $order->id, 'meta_key' => $completionMetaKey],
+                    ['meta_value' => now()->toISOString()]
+                );
+            }
 
             DB::commit();
 
@@ -898,6 +1092,71 @@ class OrderService
                 'message' => 'Failed to create order items with design',
                 'error' => $e->getMessage()
             ];
+        }
+    }
+
+    /** Link nguon -> link B2 da dua len trong request/job nay (don tach theo so luong dung chung 1 file). */
+    private array $embDaLuu = [];
+
+    /**
+     * Luong EMB — luu file EMB giong luong PES: MOI link EMB (Google Drive, CDN, link truc tiep, file
+     * tai len tam) duoc tai ve, kiem tra doc duoc nhu EMB, dua len B2 ten chuan
+     * `emb_files/{don}_{item}_{mat}_{style}_{size}_{mau}.emb`; tra ve link B2 de luu vao `{mat}_emb`
+     * (ban san xuat). Link goc seller gui duoc noi goi luu vao `{mat}_emb_original` (hien o Sua don).
+     * Bo qua: link khong phai EMB (anh / link khac -> danh dau + On Hold o processEmb), link da la
+     * ban chuan cua chinh item/mat nay. Dua len loi: giu link goc (processEmb van doc thang duoc).
+     */
+    public function luuEmbLenB2(Order $order, OrderItem $orderItem, string $key, string $urlEmb, $variantId): string
+    {
+        if (!\App\Services\EmbConvService::dungLuongEmb($order) || !\App\Services\EmbConvService::laNguonEmb($urlEmb)) {
+            return $urlEmb;
+        }
+        // Da la ban B2 chuan cua chinh item/mat nay (emb_files/; file Drive dua len truoc day nam o pes_files/).
+        foreach (['emb_files', 'pes_files'] as $thuMuc) {
+            if (str_contains($urlEmb, "/{$thuMuc}/{$order->id}_{$orderItem->id}_{$key}_")) {
+                return $urlEmb;
+            }
+        }
+        if (isset($this->embDaLuu[$urlEmb])) {
+            return $this->embDaLuu[$urlEmb];
+        }
+
+        try {
+            $variant = $variantId !== null ? ProductVariant::where('variant_id', $variantId)->first() : null;
+            $sach = fn ($v) => preg_replace('/[^a-zA-Z0-9]/', '', (string) ($v ?: 'Unknown'));
+            $ten = "{$order->id}_{$orderItem->id}_{$key}_{$sach($variant?->style)}_{$sach($variant?->size)}_{$sach($variant?->color)}.emb";
+
+            $b2 = app(\App\Services\EmbConvService::class)->luuLenB2($urlEmb, $ten);
+            Log::info('Uploaded EMB to B2', ['order_id' => $order->id, 'source' => $urlEmb, 'b2' => $b2]);
+
+            return $this->embDaLuu[$urlEmb] = $b2;
+        } catch (\Throwable $e) {
+            Log::warning('Khong dua duoc EMB len B2 — giu link goc', [
+                'order_id' => $order->id,
+                'item_id' => $orderItem->id,
+                'source' => $urlEmb,
+                'error' => $e->getMessage(),
+            ]);
+
+            return $urlEmb;
+        }
+    }
+
+    private function ensureNoDesignEmbPreview(OrderItem $item, bool $isNoDesign, string $url, string $side): void
+    {
+        if (!$isNoDesign || !in_array($side, ['front', 'back', 'sleeve_left', 'sleeve_right'], true)) {
+            return;
+        }
+
+        try {
+            app(EmbPreviewService::class)->ensurePreview($url, (int) $item->id, $side);
+        } catch (\Throwable $e) {
+            Log::warning('Failed to pre-generate EMB preview for no-design item', [
+                'order_item_id' => $item->id,
+                'side' => $side,
+                'url' => $url,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 
@@ -932,10 +1191,6 @@ class OrderService
                 $updateData['shipping_label'] = $changedFields['shipping_label'];
             }
 
-            if (isset($changedFields['tracking_id'])) {
-                $updateData['tracking_id'] = $changedFields['tracking_id'];
-            }
-
             // Handle address change (seller_ship only)
             if (isset($changedFields['address'])) {
                 $addressData = $this->buildAddressUpdateData($changedFields['address']);
@@ -953,10 +1208,15 @@ class OrderService
             if (isset($changedFields['line_items'])) {
                 $this->updateOrderItems($order, $changedFields['line_items']);
 
-                // Re-price from the stored design state and settle the price difference on paid
-                // orders (charge extra / refund). Throws to roll back the edit if the wallet is short.
+                // Don chua thanh toan: tinh lai gia nhu binh thuong.
+                // Don DA thanh toan: thay file PES/EMB/DST KHONG doi gia. Chi tinh lai (va bu chenh
+                // lech vao vi) khi doi kho theu hoac so mui nhap tay; neu cung luc thay PES thi giu
+                // phi mui cu, vi file moi chua do so mui.
                 if ($order->order_type !== OrderType::TUMBLER) {
-                    $this->settleEditPriceDifference($order);
+                    $cach = $this->cachTinhGiaKhiSua($order, $changedFields['line_items']);
+                    if ($cach !== self::GIA_KHONG_TINH) {
+                        $this->settleEditPriceDifference($order, $cach === self::GIA_GIU_PHI_MUI);
+                    }
                 }
             }
 
@@ -998,12 +1258,41 @@ class OrderService
             if (isset($changedFields['line_items'])) {
                 $hasPrintFilesChange = $this->hasPrintFilesChange($changedFields['line_items']);
                 $needsTumblerMergeRegeneration = $this->needsTumblerMergeRegeneration($changedFields['line_items']);
+                $updatedPesTargets = $this->collectUpdatedPesTargets($changedFields['line_items']);
+                $itemsWithNewPes = array_values(array_unique(array_column($updatedPesTargets, 'item_id')));
 
                 if ($hasPrintFilesChange || $needsTumblerMergeRegeneration) {
                     if ($order->order_type === OrderType::TUMBLER || $needsTumblerMergeRegeneration) {
                         $this->regenerateTumblerMergeImages($order, $changedFields['line_items']);
-                    } elseif ($hasPrintFilesChange) {
-                        $this->processPesConversion($order);
+                    } elseif (!empty($updatedPesTargets)) {
+                        $targetsByItem = collect($updatedPesTargets)->groupBy('item_id');
+                        if ($targetsByItem->count() > 4) {
+                            $chunks = $targetsByItem->chunk(4)->values();
+                            $jobs = $chunks->map(fn ($chunk, $index) => new \App\Jobs\ProcessUpdatedPesChunkJob(
+                                $order->id,
+                                $chunk->flatten(1)->values()->all(),
+                                $index + 1,
+                                $chunks->count(),
+                            ))->all();
+
+                            \Illuminate\Support\Facades\Bus::chain($jobs)->dispatch();
+                            Log::info('Updated PES conversion split into batches', [
+                                'order_id' => $order->id,
+                                'items' => $targetsByItem->count(),
+                                'batch_size' => 4,
+                                'batches' => $chunks->count(),
+                            ]);
+                        } else {
+                            $this->processPesConversion($order, $updatedPesTargets);
+                        }
+                    }
+                }
+
+                // Luong EMB: item doi file EMB -> doc lai so mui/mau, JSON, anh xem truoc, tem.
+                if (\App\Services\EmbConvService::dungLuongEmb($order) && $order->order_type !== OrderType::TUMBLER) {
+                    $itemDoiEmb = $this->collectUpdatedEmbItems($changedFields['line_items']);
+                    if (!empty($itemDoiEmb)) {
+                        $this->processEmbSauSua($order, $itemDoiEmb);
                     }
                 }
             }
@@ -1142,9 +1431,14 @@ class OrderService
             'country' => 'country',
         ];
 
+        // Truong khong bat buoc duoc phep xoa trang (gui null/rong = xoa)
+        $clearable = ['phone', 'street2'];
+
         foreach ($fieldMapping as $inputKey => $dbKey) {
             if (isset($addressChanges[$inputKey])) {
                 $updateData[$dbKey] = $addressChanges[$inputKey];
+            } elseif (in_array($inputKey, $clearable, true) && array_key_exists($inputKey, $addressChanges)) {
+                $updateData[$dbKey] = null;
             }
         }
 
@@ -1249,7 +1543,7 @@ class OrderService
      * rolling back the whole edit so the seller must top up first. Unpaid orders only get their total
      * updated (the full amount is charged at pay time).
      */
-    protected function settleEditPriceDifference(Order $order): void
+    protected function settleEditPriceDifference(Order $order, bool $giuPhiMui = false): void
     {
         $pricingService = app(\App\Services\OrderPricingService::class);
         $tier = (int) ($order->seller?->profile?->private_seller ?? 0);
@@ -1261,9 +1555,29 @@ class OrderService
         $oldPanelPaid = $panel ? (float) $panel->paid_cost : null;
 
         // Re-price authoritatively from stored design state, then keep panel + charge breakdown in sync.
+        $phiMuiCu = [
+            'extra_fee' => (float) $order->extra_fee,
+            'refund_fee' => (float) $order->refund_fee,
+            'embroidery_fee' => (float) $order->embroidery_fee,
+        ];
+
         $result = $pricingService->recalculatePricingWithDesignFromState($order, $tier);
         if (!($result['success'] ?? false)) {
             throw new \RuntimeException('Re-pricing failed after edit: ' . ($result['error'] ?? 'unknown'));
+        }
+
+        if ($giuPhiMui) {
+            // File PES moi chua do so mui: giu phi mui cu, chi ap phan gia khac (kho theu...).
+            $order->refresh();
+            $order->update($phiMuiCu + [
+                'total_cost' => round(
+                    (float) $order->print_cost + (float) $order->shipping_cost
+                    + $phiMuiCu['extra_fee'] + $phiMuiCu['embroidery_fee']
+                    + (float) $order->no_design_fee - $phiMuiCu['refund_fee']
+                    + (float) $order->priority_fee,
+                    2
+                ),
+            ]);
         }
         $pricingService->buildOrderPanel($order);
         app(\App\Services\PanelOrderChargeService::class)->buildForOrder($order);
@@ -1447,6 +1761,19 @@ class OrderService
             $key = $file['key'] ?? null;
             if (!$key) continue;
 
+            // Dong bo co No Design theo mat khi request co gui truong nay.
+            if ($order->order_type !== OrderType::TUMBLER && $orderItem->method !== ProductCategoryType::PRINT
+                && array_key_exists('is_no_design', $file)) {
+                if (!empty($file['is_no_design'])) {
+                    OrderItemMeta::updateOrCreate(
+                        ['order_item_id' => $orderItem->id, 'meta_key' => $key . self::META_NO_DESIGN],
+                        ['meta_value' => '1']
+                    );
+                } else {
+                    OrderItemMeta::where('order_item_id', $orderItem->id)->where('meta_key', $key . self::META_NO_DESIGN)->delete();
+                }
+            }
+
             if ($order->order_type === OrderType::TUMBLER) {
                 $url = $file['url'] ?? null;
 
@@ -1469,11 +1796,13 @@ class OrderService
                     );
                 }
 
+                $this->updatePositionMetaAttributes($orderItem, $key, $file);
                 continue;
             }
 
             $urlPes = $file['url_pes'] ?? null;
             $urlEmb = $file['url_emb'] ?? null;
+            $urlDst = $file['url_dst'] ?? null;
 
             Log::info('Processing print file update', [
                 'order_id' => $order->id,
@@ -1481,10 +1810,18 @@ class OrderService
                 'key' => $key,
                 'url_pes' => $urlPes,
                 'url_emb' => $urlEmb,
+                'url_dst' => $urlDst,
             ]);
 
             // Process url_pes
             if ($urlPes) {
+                // A direct PES upload replaces any previous DST-as-source marker.
+                if (!$urlDst) {
+                    OrderItemMeta::where('order_item_id', $orderItem->id)
+                        ->where('meta_key', $key . '_dst_source')
+                        ->delete();
+                }
+
                 // Get existing meta to check for old file
                 $existingPesMeta = OrderItemMeta::where('order_item_id', $orderItem->id)
                     ->where('meta_key', $key)
@@ -1568,7 +1905,9 @@ class OrderService
                             'url' => $urlPes,
                             'error' => $e->getMessage(),
                         ]);
-                        // Fallback to original URL
+                        // Never persist a temporary upload name: downstream JSON/DST/PDF
+                        // inherit the PES basename and would remain inconsistent.
+                        throw $e;
                     }
                 }
 
@@ -1611,6 +1950,46 @@ class OrderService
                 ]);
             }
 
+            // A DST input is converted to PES first, then the existing PES pipeline generates
+            // JSON, preview and the production DST. Keeping the source basename means every
+            // generated file remains easy to match with the DST selected by the operator.
+            if ($urlDst) {
+                $dstFilename = isset($file['dst_filename']) && is_string($file['dst_filename'])
+                    ? trim($file['dst_filename'])
+                    : null;
+                $convertedPesUrl = $this->convertDstInputToPes($urlDst, $order, $orderItem, $key, $dstFilename);
+
+                OrderItemMeta::updateOrCreate(
+                    ['order_item_id' => $orderItem->id, 'meta_key' => $key],
+                    ['meta_value' => $convertedPesUrl]
+                );
+                OrderItemMeta::updateOrCreate(
+                    ['order_item_id' => $orderItem->id, 'meta_key' => $key . '_dst_source'],
+                    ['meta_value' => $urlDst]
+                );
+                if ($dstFilename) {
+                    OrderItemMeta::updateOrCreate(
+                        ['order_item_id' => $orderItem->id, 'meta_key' => $key . '_dst_source_name'],
+                        ['meta_value' => basename($dstFilename)]
+                    );
+                } else {
+                    OrderItemMeta::where('order_item_id', $orderItem->id)
+                        ->where('meta_key', $key . '_dst_source_name')
+                        ->delete();
+                }
+            }
+
+            // Gui lai dung link goc dang luu (`{mat}_emb_original`, vd Sua don hien link goc) = khong doi
+            // file: khong xoa ban B2, khong tai lai, khong xoa so mui.
+            if ($urlEmb) {
+                $embGocCu = OrderItemMeta::where('order_item_id', $orderItem->id)
+                    ->where('meta_key', $key . '_emb_original')
+                    ->value('meta_value');
+                if ($embGocCu !== null && $urlEmb === $embGocCu) {
+                    $urlEmb = null;
+                }
+            }
+
             // Process url_emb
             if ($urlEmb) {
                 // Get existing meta to check for old file
@@ -1639,29 +2018,133 @@ class OrderService
                     }
                 }
 
+                // Luong EMB: moi link EMB -> dua len B2 ten chuan. Dat SAU buoc xoa file cu o tren: file
+                // moi co the trung duong dan voi file cu (cung item/mat) — xoa sau se mat file moi.
+                $embLuu = $this->luuEmbLenB2($order, $orderItem, $key, $urlEmb, $orderItem->variant_id);
+                if ($embLuu !== $urlEmb) {
+                    OrderItemMeta::updateOrCreate(
+                        ['order_item_id' => $orderItem->id, 'meta_key' => $key . '_emb_original'],
+                        ['meta_value' => $urlEmb]
+                    );
+                } else {
+                    OrderItemMeta::where('order_item_id', $orderItem->id)
+                        ->where('meta_key', $key . '_emb_original')
+                        ->delete();
+                }
+
+                $embMoi = ['meta_value' => $embLuu];
+                // Luong EMB: file moi -> so mui/mau cu khong con dung. Don chua thanh toan thi xoa
+                // ngay (processEmb doc lai sau commit); doc loi -> cong thanh toan chan, khong tinh
+                // tien theo so mui cua file cu. Don da thanh toan giu nguyen (doi file khong doi gia).
+                if (\App\Services\EmbConvService::dungLuongEmb($order)
+                    && $currentEmbUrl !== $urlEmb
+                    && $order->payment_status !== \App\Constants\OrderStatus::PAYMENT_PAID) {
+                    $embMoi += ['switch' => 0, 'color_count' => null, 'color_codes' => null, 'all_color_codes' => null, 'extra_fee' => null];
+                }
+
                 OrderItemMeta::updateOrCreate(
                     [
                         'order_item_id' => $orderItem->id,
                         'meta_key' => $key . '_emb',
                     ],
-                    [
-                        'meta_value' => $urlEmb,
-                    ]
+                    $embMoi
                 );
             }
 
             // Persist the selected print size (khổ) onto every meta of this position, so both the
             // surcharge lookup and the edit form read the updated value. Only when explicitly sent.
             if (array_key_exists('size', $file)) {
-                $printSize = ($file['size'] === '' ? null : $file['size']);
-                $posKeys = [$key];
-                foreach (['emb', 'pes', 'pes_original', 'dst', 'pdf', 'json', 'image'] as $suffix) {
-                    $posKeys[] = $key . '_' . $suffix;
-                }
-                OrderItemMeta::where('order_item_id', $orderItem->id)
-                    ->whereIn('meta_key', $posKeys)
-                    ->update(['print_size' => $printSize]);
+                $this->updatePositionMetaAttributes($orderItem, $key, $file);
+            } elseif (array_key_exists('manual_stitch_count', $file)) {
+                $this->updatePositionMetaAttributes($orderItem, $key, $file);
             }
+        }
+    }
+
+    private function convertDstInputToPes(
+        string $dstUrl,
+        Order $order,
+        OrderItem $orderItem,
+        string $key,
+        ?string $originalFilename = null
+    ): string
+    {
+        $endpoint = rtrim(env('PES_API_BASE_URL', 'https://manage.lemiex.us/pes-api'), '/') . '/convert-format';
+        $response = Http::timeout(180)
+            ->asMultipart()
+            ->post($endpoint, [
+                'url' => $dstUrl,
+                'output_format' => 'pes',
+            ]);
+
+        if ($response->failed()) {
+            throw new \RuntimeException(sprintf(
+                'DST to PES conversion failed (HTTP %d): %s',
+                $response->status(),
+                mb_substr($response->body(), 0, 500)
+            ));
+        }
+
+        $contents = $response->body();
+        if (!in_array(substr($contents, 0, 4), ['#PES', '#PEC'], true)) {
+            throw new \RuntimeException('DST converter returned an invalid PES file.');
+        }
+
+        $sourcePath = urldecode((string) parse_url($dstUrl, PHP_URL_PATH));
+        $sourceName = pathinfo($originalFilename ?: basename($sourcePath), PATHINFO_FILENAME);
+        $safeBase = preg_replace('/[^a-zA-Z0-9_-]/', '_', $sourceName) ?: "{$order->id}_{$orderItem->id}_{$key}";
+        $safeBase = mb_substr($safeBase, 0, 120);
+        $targetPath = "pes_files/direct_dst/{$order->id}/{$orderItem->id}/{$key}/{$safeBase}.pes";
+
+        Storage::disk('b2')->put($targetPath, $contents, 'public');
+        $url = Storage::disk('b2')->url($targetPath);
+
+        Log::info('Converted direct DST upload to PES', [
+            'order_id' => $order->id,
+            'item_id' => $orderItem->id,
+            'side' => $key,
+            'dst_url' => $dstUrl,
+            'pes_url' => $url,
+            'basename' => $safeBase,
+        ]);
+
+        return $url;
+    }
+
+    protected function updatePositionMetaAttributes(OrderItem $orderItem, string $key, array $file): void
+    {
+        $updates = [];
+
+        if (array_key_exists('size', $file)) {
+            $updates['print_size'] = ($file['size'] === '' ? null : $file['size']);
+        }
+
+        if (array_key_exists('manual_stitch_count', $file)) {
+            $value = $file['manual_stitch_count'];
+            $updates['manual_stitch_count'] = ($value === '' || $value === null) ? null : (int) $value;
+        }
+
+        if (empty($updates)) {
+            return;
+        }
+
+        $posKeys = [$key];
+        foreach (['emb', 'pes', 'pes_original', 'dst', 'pdf', 'json', 'image'] as $suffix) {
+            $posKeys[] = $key . '_' . $suffix;
+        }
+
+        $updated = OrderItemMeta::where('order_item_id', $orderItem->id)
+            ->whereIn('meta_key', $posKeys)
+            ->update($updates);
+
+        if ($updated === 0) {
+            OrderItemMeta::updateOrCreate(
+                [
+                    'order_item_id' => $orderItem->id,
+                    'meta_key' => $key,
+                ],
+                array_merge(['meta_value' => null], $updates)
+            );
         }
     }
 
@@ -1801,6 +2284,56 @@ class OrderService
     /**
      * Check if line_items changes contain print_files changes
      */
+    public const GIA_KHONG_TINH = 'khong_tinh';
+    public const GIA_BINH_THUONG = 'binh_thuong';
+    public const GIA_GIU_PHI_MUI = 'giu_phi_mui';
+
+    /** Cach tinh lai gia sau khi sua line_items (xem comment o updateOrder). */
+    protected function cachTinhGiaKhiSua(Order $order, array $changedItems): string
+    {
+        if ($order->payment_status !== \App\Constants\OrderStatus::PAYMENT_PAID) {
+            return self::GIA_BINH_THUONG;
+        }
+        if (!$this->coDoiTruongTinhGia($changedItems)) {
+            return self::GIA_KHONG_TINH;
+        }
+        // File moi (PES, hoac EMB o luong EMB) chua do so mui -> giu phi mui cu.
+        $coFileMoi = !empty($this->collectUpdatedPesTargets($changedItems))
+            || (\App\Services\EmbConvService::dungLuongEmb($order) && !empty($this->collectUpdatedEmbItems($changedItems)));
+        if ($coFileMoi && !$this->coNhapSoMuiTay($changedItems)) {
+            return self::GIA_GIU_PHI_MUI;
+        }
+
+        return self::GIA_BINH_THUONG;
+    }
+
+    /** Lan sua co doi truong lam thay doi gia (kho theu, so mui nhap tay) khong. */
+    protected function coDoiTruongTinhGia(array $changedItems): bool
+    {
+        foreach ($changedItems as $item) {
+            foreach ($item['print_files'] ?? [] as $file) {
+                if (is_array($file) && (array_key_exists('size', $file) || array_key_exists('manual_stitch_count', $file))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    protected function coNhapSoMuiTay(array $changedItems): bool
+    {
+        foreach ($changedItems as $item) {
+            foreach ($item['print_files'] ?? [] as $file) {
+                if (is_array($file) && array_key_exists('manual_stitch_count', $file)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     protected function hasPrintFilesChange(array $changedItems): bool
     {
         foreach ($changedItems as $item) {
@@ -1809,6 +2342,38 @@ class OrderService
             }
         }
         return false;
+    }
+
+    /**
+     * Return existing item IDs that received a different, non-empty PES URL in this update.
+     * UpdateOrderLabelShipRequest only includes url_pes when it differs from the stored URL.
+     */
+    protected function collectUpdatedPesTargets(array $changedItems): array
+    {
+        $targets = [];
+
+        foreach ($changedItems as $item) {
+            if (!empty($item['_is_new']) || !empty($item['_is_deleted']) || empty($item['item_id'])) {
+                continue;
+            }
+
+            foreach ($item['print_files'] ?? [] as $file) {
+                if (!array_key_exists('url_pes', $file) && !array_key_exists('url_dst', $file)) {
+                    continue;
+                }
+
+                $sourceKey = array_key_exists('url_dst', $file) ? 'url_dst' : 'url_pes';
+                $url = is_string($file[$sourceKey]) ? trim($file[$sourceKey]) : '';
+                if ($url !== '') {
+                    $targets[] = [
+                        'item_id' => (int) $item['item_id'],
+                        'key' => (string) ($file['key'] ?? ''),
+                    ];
+                }
+            }
+        }
+
+        return array_values(array_filter($targets, fn($target) => $target['key'] !== ''));
     }
 
     /**
@@ -1831,11 +2396,79 @@ class OrderService
      * - Convert PES to DST
      * - Calculate extra_fee, refund_fee
      */
-    protected function processPesConversion(Order $order): void
+    /**
+     * Item (da co, khong phai them/xoa) duoc gui url_emb moi khac rong trong lan sua.
+     * UpdateOrderLabelShipRequest chi gui url_emb khi khac file dang luu.
+     *
+     * @return int[]
+     */
+    protected function collectUpdatedEmbItems(array $changedItems): array
+    {
+        $ids = [];
+        foreach ($changedItems as $item) {
+            if (!empty($item['_is_new']) || !empty($item['_is_deleted']) || empty($item['item_id'])) {
+                continue;
+            }
+            foreach ($item['print_files'] ?? [] as $file) {
+                if (is_array($file) && array_key_exists('url_emb', $file)
+                    && is_string($file['url_emb']) && trim($file['url_emb']) !== '') {
+                    $ids[] = (int) $item['item_id'];
+                    break;
+                }
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Luong EMB sau khi sua don: doc lai EMB cua cac item vua doi file.
+     *   - Don chua thanh toan: tinh lai phi mui/mau + tong tien (nhu luc tao don), dong bo panel.
+     *   - Don DA thanh toan: cap nhat so mui/mau, JSON, anh, tem — KHONG doi gia (giong luat
+     *     "thay PES khong doi gia").
+     * Loi o day khong lam hong lan sua (giong processPesConversion).
+     */
+    protected function processEmbSauSua(Order $order, array $itemIds): void
+    {
+        try {
+            $processingService = app(\App\Services\OrderProcessingService::class);
+            $feeService = app(\App\Services\FeeCalculationService::class);
+            $tier = (int) ($order->seller?->profile?->private_seller ?? 0);
+            $tinhPhi = \App\Services\OrderProcessingService::tinhLaiPhiKhiDoiPes($order);
+
+            $soMat = $processingService->processEmb($order, $feeService, $tier, $itemIds, $tinhPhi);
+
+            if ($tinhPhi) {
+                $order->refresh();
+                $processingService->applyPanelConvertFees($order, $feeService);
+                app(\App\Services\PanelOrderChargeService::class)->buildForOrder($order);
+            }
+
+            // Tem QR in lai voi bang mau chi cua file moi.
+            $processingService->createQRCodesForItems($order, $itemIds);
+
+            Log::info('EMB re-read after order update', [
+                'order_id' => $order->id,
+                'item_ids' => $itemIds,
+                'sides_read' => $soMat,
+                'repriced' => $tinhPhi,
+                'total_cost' => $order->fresh()->total_cost,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Failed to re-read EMB after order update', [
+                'order_id' => $order->id,
+                'item_ids' => $itemIds,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    protected function processPesConversion(Order $order, array $updatedPesTargets = []): void
     {
         try {
             Log::info('Starting PES conversion for order update', [
                 'order_id' => $order->id,
+                'updated_pes_targets' => $updatedPesTargets,
             ]);
 
             // Get tier from order's seller
@@ -1845,9 +2478,36 @@ class OrderService
             $processingService = app(\App\Services\OrderProcessingService::class);
             $feeService = app(\App\Services\FeeCalculationService::class);
 
-            $result = $processingService->processConvert($order, $feeService, $tier);
+            $metas = collect($updatedPesTargets)->map(function ($target) use ($order) {
+                return OrderItemMeta::whereHas('orderItem', fn($query) => $query
+                        ->where('order_id', $order->id)
+                        ->where('id', $target['item_id']))
+                    ->where('order_item_id', $target['item_id'])
+                    ->where('meta_key', $target['key'])
+                    ->first();
+            })->filter()->unique('id')->values();
 
-            if ($result > 0) {
+            if ($metas->isEmpty()) {
+                Log::warning('No updated PES metas found for order update', ['order_id' => $order->id]);
+                return;
+            }
+
+            $result = $processingService->processConvertForMetas($metas, $order, $feeService, $tier, \App\Services\OrderProcessingService::tinhLaiPhiKhiDoiPes($order)); // Don da paid: thay PES khong doi gia
+
+            if ($result['success'] ?? false) {
+                $itemsWithNewPes = array_values(array_unique(array_column($updatedPesTargets, 'item_id')));
+                if (!empty($itemsWithNewPes)) {
+                    $qrResults = $processingService->createQRCodesForItems($order, $itemsWithNewPes);
+                    $failedQrCount = collect($qrResults)->where('status', false)->count();
+
+                    Log::info('Remade QR after new PES upload', [
+                        'order_id' => $order->id,
+                        'item_ids' => $itemsWithNewPes,
+                        'qr_count' => count($qrResults),
+                        'failed_qr_count' => $failedQrCount,
+                    ]);
+                }
+
                 Log::info('PES conversion completed for order update', [
                     'order_id' => $order->id,
                     'extra_fee' => $order->extra_fee,

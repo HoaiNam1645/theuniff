@@ -173,6 +173,12 @@ class StockAllocationCommand extends Command
             })
             ->get();
 
+        // Luong EMB: don chua doc duoc so mui / mau chi tu EMB -> ON HOLD, khong dua vao san xuat.
+        // (Binh thuong cong thanh toan da chan; ke ho la admin "Pay now" bo qua moi cong.)
+        if (\App\Services\EmbConvService::enabled()) {
+            $orders = $orders->filter(fn ($order) => !$this->chuyenOnHoldNeuThieuEmb($order))->values();
+        }
+
         // Filter out orders with missing files
         $eligibleOrders = $orders->filter(function ($order) {
             $missingFiles = $this->checkMissingFiles($order);
@@ -200,6 +206,45 @@ class StockAllocationCommand extends Command
         }
 
         return $eligibleOrders;
+    }
+
+    /**
+     * Luong EMB: item theu co file EMB chua doc duoc so mui / mau -> chuyen don sang ON HOLD
+     * (don da SHIPPED thi giu nguyen), ghi timeline + log. Tra true neu don bi chuyen / can bo qua.
+     */
+    protected function chuyenOnHoldNeuThieuEmb(Order $order): bool
+    {
+        $thieu = [];
+        foreach ($order->items as $item) {
+            if ($item->method === \App\Enums\ProductCategoryType::PRINT || !$item->metas) {
+                continue;
+            }
+            array_push($thieu, ...\App\Services\EmbConvService::matThieuSoMui($item->id, $item->metas));
+        }
+
+        if (empty($thieu)) {
+            return false;
+        }
+
+        $tomTat = implode(', ', array_slice($thieu, 0, 5)) . (count($thieu) > 5 ? ', ...' : '');
+        $this->line("Order #{$order->id} - ON HOLD (EMB chua doc duoc: {$tomTat})");
+        Log::warning('StockAllocation: EMB chua doc duoc so mui/mau -> on hold', [
+            'order_id' => $order->id,
+            'ref_id' => $order->ref_id,
+            'missing' => $thieu,
+            'dry_run' => (bool) $this->option('dry-run'),
+        ]);
+
+        if (!$this->option('dry-run') && $order->fulfill_status !== OrderStatus::ON_HOLD) {
+            $order->chuyenOnHoldNeuChuaShip();
+            $this->orderService->createTimeline(
+                $order,
+                'stock_allocation',
+                "System moved order to ON HOLD: EMB file could not be read (stitches/colors missing) - {$tomTat}"
+            );
+        }
+
+        return true;
     }
 
     /**
@@ -265,8 +310,9 @@ class StockAllocationCommand extends Command
     {
         $snapshot = [];
 
+        // Inactive only stops new orders from using a variant; orders already placed
+        // must still be allocated from its real stock, so the snapshot includes inactive variants.
         $variants = ProductVariant::select('variant_id', 'stock')
-            ->where('active', true)
             ->get();
 
         foreach ($variants as $variant) {

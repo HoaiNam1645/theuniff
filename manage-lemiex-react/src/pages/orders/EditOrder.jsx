@@ -8,15 +8,18 @@ import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import { SHIPPING_METHODS, SHIPPING_SERVICES } from '../../constants/orderConstants';
 import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './CreateOrderNoDesign.css';
+import { useEmbFlow } from '../../utils/features';
 
 const EditOrder = () => {
   const { t } = useTranslation();
+  const systemEmbFlow = useEmbFlow();
   const { orderId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
   const [loading, setLoading] = useState(false);
   const [loadingOrder, setLoadingOrder] = useState(true);
   const [originalOrder, setOriginalOrder] = useState(null);
+  const embFlow = systemEmbFlow && originalOrder?.emb_flow !== false;
   const [canUpdate, setCanUpdate] = useState(true);
   const [blockReason, setBlockReason] = useState('');
 
@@ -266,7 +269,13 @@ const EditOrder = () => {
         shipping_service: formData.shipping_service,
         tracking_id: formData.tracking_id,
         note: formData.note,
-        line_items: formData.line_items,
+        // Luồng EMB: API không còn trả link PES/DST — không gửi url_pes/url_dst để khỏi xoá file cũ.
+        line_items: embFlow
+          ? formData.line_items.map((li) => ({
+              ...li,
+              print_files: (li.print_files || []).map(({ url_pes, url_dst, ...f }) => f), // eslint-disable-line no-unused-vars
+            }))
+          : formData.line_items,
       };
 
       // Add shipping_label for label_ship
@@ -778,6 +787,8 @@ const EditOrder = () => {
                             )}
                           </div>
 
+                          {/* Luồng EMB: không dùng file PES nữa */}
+                          {!embFlow && (
                           <div className="form-group">
                             <label>URL tệp PES</label>
                             <input
@@ -793,6 +804,7 @@ const EditOrder = () => {
                               </a>
                             )}
                           </div>
+                          )}
                         </>
                       )}
                     </div>

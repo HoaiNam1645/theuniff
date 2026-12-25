@@ -20,12 +20,16 @@ use App\Jobs\NotifyNewOrderTelegram;
 use App\Jobs\ProcessOrderLabelShip;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderItemRemake;
 use App\Models\OrderItemMeta;
 use App\Models\ProductDecorationMethod;
+use App\Models\ProductSellerAccess;
 use App\Models\Store;
+use App\Models\Support;
 use App\Models\Timeline;
 use App\Models\User;
 use App\Services\OrderService;
+use App\Services\EmbroideryTimeEstimator;
 use App\Services\SupportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,7 +52,60 @@ class OrderController extends Controller
      * Duplicate an order: create a brand-new order from an existing one's data,
      * reset to new_order / pending payment. Source order id comes from the route.
      */
-    public function duplicateOrder($id): JsonResponse
+    /**
+     * Xem truoc khi Duplicate. Don Label Ship khong co dia chi: OCR label cu de lay
+     * dia chi nguoi nhan + anh label, cho nguoi dung so sanh/sua roi xac nhan.
+     */
+    public function duplicatePreview($id): JsonResponse
+    {
+        $user = Auth::user();
+        if (!$user || !$this->canDuplicateOrder($user)) {
+            return response()->json([
+                'code' => HttpCode::FORBIDDEN,
+                'status' => false,
+                'message' => ResponseMessage::ORDER_PERMISSION_DENIED,
+            ], HttpCode::FORBIDDEN);
+        }
+
+        $source = Order::find($id);
+        if (!$source) {
+            return response()->json([
+                'code' => HttpCode::NOT_FOUND,
+                'status' => false,
+                'message' => ResponseMessage::ORDER_NOT_FOUND,
+            ], HttpCode::NOT_FOUND);
+        }
+
+        $base = [
+            'order_id' => $source->id,
+            'ref_id' => $source->ref_id,
+            'label_url' => $source->shipping_label,
+        ];
+
+        // Don da co dia chi (system ship): nhan ban nhu cu, khong can so sanh.
+        if (!empty($source->address_1)) {
+            return response()->json(['code' => HttpCode::SUCCESS, 'status' => true, 'data' => $base + ['needs_address' => false]]);
+        }
+
+        $boc = empty($source->shipping_label)
+            ? ['ok' => false, 'address' => null, 'raw_text' => '', 'image' => null, 'error' => 'Đơn không có label để đọc địa chỉ']
+            : app(\App\Services\LabelAddressService::class)->boc((string) $source->shipping_label);
+
+        return response()->json([
+            'code' => HttpCode::SUCCESS,
+            'status' => true,
+            'data' => $base + [
+                'needs_address' => true,
+                'ocr_ok' => $boc['ok'],
+                'ocr_error' => $boc['error'],
+                'address' => $boc['address'] ?? ['name' => '', 'street1' => '', 'street2' => '', 'city' => '', 'state' => '', 'zip' => '', 'country' => 'US', 'found' => false],
+                'raw_text' => $boc['raw_text'],
+                'image' => $boc['image'],
+            ],
+        ]);
+    }
+
+    public function duplicateOrder(Request $request, $id): JsonResponse
     {
         try {
             $user = Auth::user();
@@ -62,10 +119,7 @@ class OrderController extends Controller
                 ], HttpCode::NOT_FOUND);
             }
 
-            // Permission: duplicating an order is restricted to Admin only.
-            $isAdmin = ($user->role_id == UserRole::ADMIN)
-                || (($user->role->name ?? null) === 'Admin');
-            if (!$isAdmin) {
+            if (!$this->canDuplicateOrder($user)) {
                 return response()->json([
                     'code' => HttpCode::FORBIDDEN,
                     'status' => false,
@@ -73,7 +127,39 @@ class OrderController extends Controller
                 ], HttpCode::FORBIDDEN);
             }
 
-            $result = $this->orderService->duplicateOrder((int) $id);
+            // Dia chi da xac nhan tu man so sanh (don Label Ship). Khong gui = nhan ban nhu cu.
+            $address = null;
+            if ($request->filled('address')) {
+                $v = \Illuminate\Support\Facades\Validator::make($request->all(), [
+                    'address' => 'array',
+                    'address.name' => 'required|string|max:255',
+                    'address.street1' => 'required|string|max:255',
+                    'address.street2' => 'nullable|string|max:255',
+                    'address.city' => 'required|string|max:100',
+                    'address.state' => ['required', 'string', 'regex:/^[A-Za-z]{2}$/'],
+                    'address.zip' => ['required', 'string', 'regex:/^\d{5}(-\d{4})?$/'],
+                    'address.phone' => 'nullable|string|max:50',
+                ], [
+                    'address.name.required' => 'Thiếu tên người nhận',
+                    'address.street1.required' => 'Thiếu địa chỉ 1',
+                    'address.city.required' => 'Thiếu thành phố',
+                    'address.state.required' => 'Thiếu bang',
+                    'address.zip.required' => 'Thiếu ZIP',
+                    'address.state.regex' => 'Bang phải là 2 chữ cái (vd NY)',
+                    'address.zip.regex' => 'ZIP phải dạng 12345 hoặc 12345-6789',
+                ]);
+                if ($v->fails()) {
+                    return response()->json([
+                        'code' => HttpCode::VALIDATION_ERROR,
+                        'status' => false,
+                        'message' => $v->errors()->first(),
+                        'errors' => $v->errors(),
+                    ], HttpCode::VALIDATION_ERROR);
+                }
+                $address = $v->validated()['address'];
+            }
+
+            $result = $this->orderService->duplicateOrder((int) $id, $address);
 
             if (!($result['success'] ?? false)) {
                 $code = $result['code'] ?? HttpCode::SERVER_ERROR;
@@ -108,6 +194,16 @@ class OrderController extends Controller
                 'error' => config('app.debug') ? $e->getMessage() : null,
             ], HttpCode::SERVER_ERROR);
         }
+    }
+
+    /** Admin and HR managers may clone an order into a new unpaid order. */
+    protected function canDuplicateOrder(object $user): bool
+    {
+        $roleId = (int) ($user->role_id ?? 0);
+        $roleName = $user->role->name ?? null;
+
+        return in_array($roleId, [UserRole::ADMIN, UserRole::HR], true)
+            || in_array($roleName, ['Admin', 'HR', 'HR Manager'], true);
     }
 
     /**
@@ -150,13 +246,7 @@ class OrderController extends Controller
         return $response;
     }
 
-    /**
-     * Create an order from the admin UI for a specific seller.
-     *
-     * The regular create endpoint remains available for store integrations. This
-     * authenticated endpoint prevents an admin from accidentally assigning an
-     * order to a seller whose store/API key was not selected.
-     */
+    /** Create an order from the admin UI and bind it to the selected seller's store. */
     public function createAdminOrder(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -331,6 +421,51 @@ class OrderController extends Controller
         return $out;
     }
 
+    private function assertSellerCanAccessVariants(array $lineItems, int $sellerId): void
+    {
+        $variantIds = collect($lineItems)
+            ->pluck('variant_id')
+            ->filter(fn($v) => $v !== null && $v !== '')
+            ->map(fn($v) => (string) $v)
+            ->unique()
+            ->values();
+
+        if ($variantIds->isEmpty()) {
+            return;
+        }
+
+        $allowedVariantIds = ProductSellerAccess::query()
+            ->join('product_variants as pv', 'pv.product_id', '=', 'product_seller_access.product_id')
+            ->where('product_seller_access.seller_id', $sellerId)
+            ->whereIn('pv.variant_id', $variantIds->all())
+            ->pluck('pv.variant_id')
+            ->map(fn($v) => (string) $v)
+            ->all();
+
+        $blockedIds = $variantIds->reject(fn($id) => in_array($id, $allowedVariantIds, true))->values();
+
+        if ($blockedIds->isEmpty()) {
+            return;
+        }
+
+        Log::warning('Order rejected: seller cannot access product variants', [
+            'seller_id' => $sellerId,
+            'variant_ids' => $blockedIds->all(),
+        ]);
+
+        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+            response()->json([
+                'code' => HttpCode::VALIDATION_ERROR,
+                'status' => false,
+                'message' => 'Seller chưa được gán quyền xem sản phẩm: ' . implode(', ', $blockedIds->all()),
+                'errors' => $blockedIds->map(fn($id) => [
+                    'variant_id' => $id,
+                    'reason' => 'seller_product_access_denied',
+                ])->all(),
+            ], HttpCode::VALIDATION_ERROR)
+        );
+    }
+
     /**
      * Guard: moi item phai duoc dat dung hinh thuc ma san pham lam duoc.
      *
@@ -429,10 +564,6 @@ class OrderController extends Controller
         int $tier,
         $method = ProductCategoryType::EMBROIDERY
     ): void {
-        // Temporarily allow every seller to create orders even when the variant has
-        // no base_cost row for their tier/channel.
-        return;
-
         // Method theo tung item: gom item theo kenh roi kiem tra tung nhom,
         // vi bang gia khoa theo (variant, tier, type, method).
         if (is_array($method)) {
@@ -629,6 +760,9 @@ class OrderController extends Controller
             // Hinh thuc trang tri cho TUNG item: payload > nhan san pham > kenh don.
             $itemMethods = $this->resolveItemMethods($validated['line_items'], $orderMethod);
 
+            // Seller can only order products explicitly assigned to them.
+            $this->assertSellerCanAccessVariants($validated['line_items'], (int) $user->id);
+
             // Reject up-front if a product cannot be decorated the way it was ordered.
             $this->assertVariantsSupportMethod($validated['line_items'], $itemMethods);
 
@@ -646,13 +780,12 @@ class OrderController extends Controller
             $orderData = [
                 'ref_id' => $validated['ref_id'],
                 'seller_id' => $user->id,
-                'seller_ref' => $validated['seller_ref'] ?? null,
                 'store_id' => $store->id,
                 'fulfill_status' => $this->orderService->convertOrderStatus($validated['order_status']),
                 'fulfillment_priority' => $fulfillmentPriority,
                 'priority_fee' => $priorityFee,
                 'shipping_method' => $validated['shipping_method'],
-                'shipping_service' => $validated['shipping_service'] ?? ShippingService::USPS,
+                'shipping_service' => ShippingService::USPS, // Luôn USPS — giá trị client/API gửi lên bị bỏ qua
                 'shipping_label' => $validated['shipping_label'], // Required for LABEL SHIP
                 'shipping_flow' => Order::FLOW_SELLER_PROVIDED,
                 'note' => $validated['note'] ?? null,
@@ -787,6 +920,9 @@ class OrderController extends Controller
             // Hinh thuc trang tri cho TUNG item: payload > nhan san pham > kenh don.
             $itemMethods = $this->resolveItemMethods($validated['line_items'], $orderMethod);
 
+            // Seller can only order products explicitly assigned to them.
+            $this->assertSellerCanAccessVariants($validated['line_items'], (int) $user->id);
+
             // Reject up-front if a product cannot be decorated the way it was ordered.
             $this->assertVariantsSupportMethod($validated['line_items'], $itemMethods);
 
@@ -796,12 +932,12 @@ class OrderController extends Controller
             // Reject if this seller must pick a print size (khổ) on every design side.
             $this->assertPrintSizeSelectedForSeller($validated['line_items'], (int) $user->id, $itemMethods);
 
-            // Step 3: Prepare optional address data. It may be completed later.
-            $address = $validated['address'] ?? [];
+            // Step 3: Prepare order data with address
+            $address = $validated['address'];
 
             // Parse name into first_name and last_name
-            $nameParts = explode(' ', $address['name'] ?? '', 2);
-            $firstName = ($nameParts[0] ?? '') !== '' ? $nameParts[0] : null;
+            $nameParts = explode(' ', $address['name'], 2);
+            $firstName = $nameParts[0] ?? null;
             $lastName = $nameParts[1] ?? null;
 
             // Check for placeholder character
@@ -834,12 +970,12 @@ class OrderController extends Controller
                 $country = null;
             } else {
                 $phone = $address['phone'] ?? null;
-                $street1 = $address['street1'] ?? null;
+                $street1 = $address['street1'];
                 $street2 = $address['street2'] ?? null;
-                $city = $address['city'] ?? null;
-                $state = $address['state'] ?? null;
-                $zip = $address['zip'] ?? null;
-                $country = $address['country'] ?? null;
+                $city = $address['city'];
+                $state = $address['state'];
+                $zip = $address['zip'];
+                $country = $address['country'];
             }
 
             // Calculate priority fee based on tier
@@ -849,13 +985,12 @@ class OrderController extends Controller
             $orderData = [
                 'ref_id' => $validated['ref_id'],
                 'seller_id' => $user->id,
-                'seller_ref' => $validated['seller_ref'] ?? null,
                 'store_id' => $store->id,
                 'fulfill_status' => $this->orderService->convertOrderStatus($validated['order_status']),
                 'fulfillment_priority' => $fulfillmentPriority,
                 'priority_fee' => $priorityFee,
                 'shipping_method' => $validated['shipping_method'],
-                'shipping_service' => $validated['shipping_service'] ?? ShippingService::USPS,
+                'shipping_service' => ShippingService::USPS, // Luôn USPS — giá trị client/API gửi lên bị bỏ qua
                 'shipping_label' => null, // No shipping label for SELLER SHOP
                 'shipping_flow' => Order::FLOW_SYSTEM_SHIP,
                 'note' => $validated['note'] ?? null,
@@ -1008,22 +1143,23 @@ class OrderController extends Controller
                     // Khong nap thi $item->productVariant tra tung item mot (N+1) —
                     // mot trang 50 don la hang tram truy van thua.
                     'items.productVariant:id,variant_id,style,color,size,sku',
-                    'items.metas:id,order_item_id,meta_key,meta_value,switch,embroidery_type,embroidery_color,print_size',
+                    'items.metas:id,order_item_id,meta_key,meta_value,switch,color_count,manual_stitch_count,embroidery_type,embroidery_color,print_size',
+                    'items.workflows:id,order_item_id,position,stage,completed',
                     'items.productions:id,order_item_id,status,quantity',
                     'tracking:id,order_id,tracking_id,status,service,method,total_day,update_time',
                     'tickets:id,order_id',
-                    'orderPanel:id,order_id,print_cost,shipping_cost,priority_fee,extra_fee,refund_fee,embroidery_fee,total_cost',
+                    'orderPanel:id,order_id,print_cost,shipping_cost,priority_fee,extra_fee,refund_fee,embroidery_fee,no_design_fee,total_cost',
                 ])
                 ->select([
                     'id',
                     'ref_id',
                     'seller_id',
-                    'seller_ref',
                     'store_id',
                     'order_stt',
                     'fulfill_status',
                     'processing_status',
                     'payment_status',
+                    'fulfillment_priority',
                     'shipping_method',
                     'shipping_service',
                     'shipping_label',
@@ -1034,7 +1170,9 @@ class OrderController extends Controller
                     'paid_cost',
                     'print_cost',
                     'shipping_cost',
+                    'priority_fee',
                     'extra_fee',
+                    'no_design_fee',
                     'refund_fee',
                     'note',
                     'order_type',
@@ -1104,12 +1242,13 @@ class OrderController extends Controller
                     : explode(',', $request->input('payment_status'));
                 $summaryQuery->whereIn('payment_status', $statuses);
             }
-            if ($request->filled('date_from')) {
-                $summaryQuery->whereDate('created_at', '>=', $request->input('date_from'));
+            if ($request->filled('fulfillment_priority')) {
+                $priorities = is_array($request->input('fulfillment_priority'))
+                    ? $request->input('fulfillment_priority')
+                    : explode(',', $request->input('fulfillment_priority'));
+                $summaryQuery->whereIn('fulfillment_priority', array_values(array_filter(array_map('trim', $priorities))));
             }
-            if ($request->filled('date_to')) {
-                $summaryQuery->whereDate('created_at', '<=', $request->input('date_to'));
-            }
+            $this->applyCreatedAtRange($summaryQuery, $request);
 
             // Only a panel leader (SellerPartner) sees the PANEL total per row, so only their
             // summary sums the panel total where a panel row exists (COALESCE), base otherwise.
@@ -1176,12 +1315,16 @@ class OrderController extends Controller
     /**
      * Get distinct embroidery types from embroidery_fee (for filter dropdown)
      */
-    public function getEmbroideryTypes(): JsonResponse
+    public function getEmbroideryTypes(Request $request): JsonResponse
     {
         try {
+            // Seller chi thay loai theu cua HANG minh — xem TierResolver.
+            $hang = \App\Services\TierResolver::hangCuaNguoiGoi($request);
+
             $configuredTypes = DB::table('embroidery_fee')
                 ->whereNotNull('embroidery_type')
                 ->where('embroidery_type', '!=', '')
+                ->when($hang !== null, fn ($q) => $q->where('tier_id', $hang))
                 ->distinct()
                 ->pluck('embroidery_type')
                 ->toArray();
@@ -1253,185 +1396,121 @@ class OrderController extends Controller
     }
 
     /**
-     * Export orders matching the current filters as CSV.
+     * Export all orders matching the current Orders-screen filters.
+     * Visibility is applied before request filters so a seller cannot export
+     * another seller's data by changing seller_id in the request.
      */
     public function exportOrdersCsv(Request $request)
     {
-        try {
-            $user = Auth::user();
-            $filename = 'orders_export_' . now()->format('Ymd_His') . '.csv';
+        $user = Auth::user();
+        $query = Order::query()->with([
+            'seller:id,username',
+            'items:id,order_id,variant_id,product_name,quantity',
+            'items.productVariant:id,variant_id,style,color,size,sku',
+        ]);
 
-            $query = Order::query()
-                ->with([
-                    'seller:id,username,email',
-                    'store:id,name',
-                    'tickets:id,order_id',
-                    'orderPanel:id,order_id,total_cost,print_cost,shipping_cost,priority_fee,extra_fee,refund_fee,embroidery_fee',
-                    'items:id,order_id,variant_id,method,external_item_id,product_name,quantity,price,note,sides',
-                    'items.metas:id,order_item_id,meta_key,switch',
-                    'items.productVariant:id,variant_id,style,color,size,sku',
-                ]);
-
-            $visibleSellerIds = \App\Models\Panel::visibleSellerIdsFor($user);
-            if ($visibleSellerIds !== null) {
-                $query->whereIn('seller_id', $visibleSellerIds);
-            }
-
-            $this->applyOrderFilters($query, $request);
-
-            $sortBy = $request->input('sort_by', OrderConstants::DEFAULT_SORT_BY);
-            $sortOrder = strtolower($request->input('sort_order', OrderConstants::DEFAULT_SORT_ORDER)) === 'desc' ? 'desc' : 'asc';
-            $allowedSorts = ['id', 'created_at', 'updated_at', 'total_cost', 'order_stt', 'fulfill_status', 'payment_status'];
-            if (!in_array($sortBy, $allowedSorts, true)) {
-                $sortBy = OrderConstants::DEFAULT_SORT_BY;
-            }
-
-            $query->orderByRaw("CASE WHEN fulfillment_priority = 'priority' THEN 0 ELSE 1 END ASC")
-                ->orderBy($sortBy, $sortOrder)
-                ->orderBy('id');
-
-            $isPanelLeader = (($user->role->name ?? null) === \App\Models\Panel::partnerRoleName());
-
-            return response()->streamDownload(function () use ($query, $isPanelLeader) {
-                $out = fopen('php://output', 'w');
-                fwrite($out, "\xEF\xBB\xBF");
-
-                fputcsv($out, [
-                    'Order ID',
-                    'Order STT',
-                    'Ref ID',
-                    'Seller Ref',
-                    'Seller',
-                    'Store',
-                    'Order Type',
-                    'Fulfill Status',
-                    'Payment Status',
-                    'Created At',
-                    'Updated At',
-                    'Total Cost',
-                    'Paid Cost',
-                    'Print Cost',
-                    'Shipping Cost',
-                    'Extra Fee',
-                    'Refund Fee',
-                    'Tracking ID',
-                    'Shipping Method',
-                    'Shipping Service',
-                    'Customer Name',
-                    'Phone',
-                    'Address 1',
-                    'Address 2',
-                    'City',
-                    'State',
-                    'Postcode',
-                    'Country',
-                    'Order Note',
-                    'Ticket IDs',
-                    'Item ID',
-                    'External Item ID',
-                    'Variant ID',
-                    'SKU',
-                    'Product Name',
-                    'Quantity',
-                    'Item Price',
-                    'Method',
-                    'Style',
-                    'Color',
-                    'Size',
-                    'Item Note',
-                    'Sides',
-                    'Stitch Count',
-                ]);
-
-                $query->chunk(500, function ($orders) use ($out, $isPanelLeader) {
-                    foreach ($orders as $order) {
-                        $panel = $order->orderPanel;
-                        $totalCost = $isPanelLeader && $panel ? $panel->total_cost : $order->total_cost;
-                        $printCost = $isPanelLeader && $panel ? $panel->print_cost : $order->print_cost;
-                        $shippingCost = $isPanelLeader && $panel ? $panel->shipping_cost : $order->shipping_cost;
-                        $extraFee = $isPanelLeader && $panel ? $panel->extra_fee : $order->extra_fee;
-                        $refundFee = $isPanelLeader && $panel ? $panel->refund_fee : $order->refund_fee;
-
-                        $base = [
-                            $order->id,
-                            $order->order_stt,
-                            $order->ref_id,
-                            $order->seller_ref,
-                            $order->seller?->username,
-                            $order->store?->name,
-                            $order->order_type,
-                            $order->fulfill_status,
-                            $order->payment_status,
-                            optional($order->created_at)->format('Y-m-d H:i:s'),
-                            optional($order->updated_at)->format('Y-m-d H:i:s'),
-                            $totalCost,
-                            $order->paid_cost,
-                            $printCost,
-                            $shippingCost,
-                            $extraFee,
-                            $refundFee,
-                            $order->tracking_id,
-                            $order->shipping_method,
-                            $order->shipping_service,
-                            trim(($order->first_name ?? '') . ' ' . ($order->last_name ?? '')),
-                            $order->phone,
-                            $order->address_1,
-                            $order->address_2,
-                            $order->city,
-                            $order->state,
-                            $order->postcode,
-                            $order->country,
-                            $order->note,
-                            $order->tickets->pluck('id')->join(', '),
-                        ];
-
-                        if ($order->items->isEmpty()) {
-                            fputcsv($out, array_merge($base, array_fill(0, 14, '')));
-                            continue;
-                        }
-
-                        foreach ($order->items as $item) {
-                            $stitchCount = (int) $item->metas
-                                ->filter(fn ($meta) => str_ends_with($meta->meta_key, '_dst'))
-                                ->sum(fn ($meta) => (int) ($meta->switch ?? 0));
-
-                            fputcsv($out, array_merge($base, [
-                                $item->id,
-                                $item->external_item_id,
-                                $item->variant_id,
-                                $item->productVariant?->sku,
-                                $item->product_name,
-                                $item->quantity,
-                                $item->price,
-                                $item->method,
-                                $item->productVariant?->style,
-                                $item->productVariant?->color,
-                                $item->productVariant?->size,
-                                $item->note,
-                                is_array($item->sides) ? implode(', ', $item->sides) : $item->sides,
-                                $stitchCount,
-                            ]));
-                        }
-                    }
-                });
-
-                fclose($out);
-            }, $filename, [
-                'Content-Type' => 'text/csv; charset=UTF-8',
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Failed to export orders CSV', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return response()->json([
-                'code' => HttpCode::SERVER_ERROR,
-                'status' => false,
-                'message' => 'Failed to export orders',
-                'error' => config('app.debug') ? $e->getMessage() : null,
-            ], HttpCode::SERVER_ERROR);
+        $visibleSellerIds = \App\Models\Panel::visibleSellerIdsFor($user);
+        if ($visibleSellerIds !== null) {
+            $query->whereIn('seller_id', $visibleSellerIds);
         }
+
+        $this->applyOrderFilters($query, $request);
+
+        $allowedSorts = ['id', 'created_at', 'updated_at', 'ref_id', 'fulfill_status', 'payment_status', 'total_cost'];
+        $sortBy = in_array($request->input('sort_by'), $allowedSorts, true)
+            ? $request->input('sort_by')
+            : OrderConstants::DEFAULT_SORT_BY;
+        $sortOrder = strtolower((string) $request->input('sort_order')) === 'desc' ? 'desc' : 'asc';
+
+        $query->orderByRaw("CASE WHEN fulfillment_priority = 'priority' THEN 0 ELSE 1 END ASC")
+            ->orderBy($sortBy, $sortOrder)
+            ->orderBy('id', 'asc');
+
+        $isSellerView = in_array(
+            $user->role->name ?? null,
+            [UserRole::all()[UserRole::SELLER], UserRole::all()[UserRole::SELLER_PARTNER]],
+            true
+        );
+        $isPanelLeader = ($user->role->name ?? null) === \App\Models\Panel::partnerRoleName();
+        if ($isPanelLeader) {
+            $query->with('orderPanel:id,order_id,total_cost');
+        }
+
+        $filename = 'orders-export-' . now()->format('Y-m-d-His') . '.csv';
+
+        return response()->streamDownload(function () use ($query, $isSellerView, $isPanelLeader) {
+            $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, [
+                'Mã đơn',
+                'Mã Ref',
+                'Seller',
+                'Ngày tạo',
+                'Trạng thái',
+                'Thanh toán',
+                'Ưu tiên',
+                'Vận chuyển',
+                'Tracking',
+                'Số item',
+                'Tổng số lượng',
+                'Sản phẩm',
+                'SKU / Variant',
+                'Style / Color / Size',
+                'Tổng tiền',
+            ]);
+
+            $query->chunk(500, function ($orders) use ($output, $isSellerView, $isPanelLeader) {
+                foreach ($orders as $order) {
+                    $status = $order->fulfill_status;
+                    if ($isSellerView) {
+                        $status = match ($status) {
+                            'pending_stock' => 'confirm',
+                            'in_stock', 'qc_pass' => 'producing',
+                            'packed' => 'shipped',
+                            default => $status,
+                        };
+                    }
+
+                    $items = $order->items;
+                    $products = $items->pluck('product_name')->filter()->unique()->implode(' | ');
+                    $variants = $items->map(function ($item) {
+                        return $item->productVariant?->sku ?: $item->variant_id;
+                    })->filter()->unique()->implode(' | ');
+                    $attributes = $items->map(function ($item) {
+                        $variant = $item->productVariant;
+                        return $variant
+                            ? implode(' / ', array_filter([$variant->style, $variant->color, $variant->size]))
+                            : null;
+                    })->filter()->unique()->implode(' | ');
+                    $totalCost = $isPanelLeader && $order->orderPanel
+                        ? $order->orderPanel->total_cost
+                        : $order->total_cost;
+
+                    fputcsv($output, [
+                        $order->id,
+                        $order->ref_id,
+                        $order->seller?->username,
+                        $order->created_at?->format('Y-m-d H:i:s'),
+                        $status,
+                        $order->payment_status,
+                        $order->fulfillment_priority ?? 'normal',
+                        $order->shipping_method,
+                        $order->tracking_id,
+                        $items->count(),
+                        $items->sum(fn ($item) => (float) $item->quantity),
+                        $products,
+                        $variants,
+                        $attributes,
+                        number_format((float) ($totalCost ?? 0), 2, '.', ''),
+                    ]);
+                }
+            });
+
+            fclose($output);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
     }
 
     /**
@@ -1462,11 +1541,11 @@ class OrderController extends Controller
                 $itemsData = $order->items->map(function ($item) {
                     $metas = $item->metas;
 
-                    // Group urls
+                    // Group urls. PES chi con tra cho don cu co san PES (luong EMB khong tao PES).
                     $pesUrls = $metas->filter(function ($m) {
                         return !str_ends_with($m->meta_key, '_emb')
                             && $m->meta_key !== 'special_design_qr'
-                            && str_ends_with(strtolower($m->meta_value), '.pes');
+                            && str_ends_with(strtolower((string) $m->meta_value), '.pes');
                     })->pluck('meta_value')->values()->all();
 
                     $embUrls = $metas->filter(function ($m) {
@@ -1476,11 +1555,10 @@ class OrderController extends Controller
                     $qrUrls = $metas->where('meta_key', 'special_design_qr')
                         ->pluck('meta_value')->values()->all();
 
-                    return [
-                        'pes_urls' => $pesUrls,
-                        'qr_urls' => $qrUrls,
-                        'emb_urls' => $embUrls
-                    ];
+                    return $pesUrls
+                        // has_pes_dst: AnFilePesDst giu nguyen pes_urls cua item nay
+                        ? ['pes_urls' => $pesUrls, 'qr_urls' => $qrUrls, 'emb_urls' => $embUrls, 'has_pes_dst' => true]
+                        : ['qr_urls' => $qrUrls, 'emb_urls' => $embUrls];
                 });
 
                 return [
@@ -1512,16 +1590,60 @@ class OrderController extends Controller
     /**
      * Apply filters to order query
      */
+    /**
+     * Loc created_at theo ngay + gio (time_from / time_to dang HH:MM) nhap theo
+     * gio America/Chicago — cung mui gio man hinh hien thi (DISPLAY_TZ o frontend).
+     * Khong nhap gio: time_from = 00:00, time_to = het ngay (23:59:59).
+     * created_at luu UTC nen doi moc sang UTC truoc khi so sanh.
+     */
+    protected function applyCreatedAtRange($query, Request $request): void
+    {
+        $tz = 'America/Chicago';
+        $gio = fn (string $key) => preg_match('/^([01]\\d|2[0-3]):[0-5]\\d$/', (string) $request->input($key))
+            ? $request->input($key)
+            : null;
+        $moc = function (string $dateKey, ?string $time, string $macDinh) use ($request, $tz) {
+            try {
+                return \Carbon\Carbon::createFromFormat(
+                    'Y-m-d H:i:s',
+                    $request->input($dateKey) . ' ' . ($time ? "{$time}:" . ($macDinh === '23:59:59' ? '59' : '00') : $macDinh),
+                    $tz
+                )->utc()->format('Y-m-d H:i:s');
+            } catch (\Throwable) {
+                return null; // ngay sai dinh dang -> bo qua
+            }
+        };
+
+        if ($request->filled('date_from') && ($tu = $moc('date_from', $gio('time_from'), '00:00:00'))) {
+            $query->where('created_at', '>=', $tu);
+        }
+
+        if ($request->filled('date_to') && ($den = $moc('date_to', $gio('time_to'), '23:59:59'))) {
+            $query->where('created_at', '<=', $den);
+        }
+    }
+
     protected function applyOrderFilters($query, Request $request): void
     {
         // Filter by ref_id (search)
         if ($request->filled('ref_id')) {
-            $query->where('ref_id', 'like', '%' . $request->input('ref_id') . '%');
-        }
+            // Nhan NHIEU ma ref, ngan bang dau phay hoac khoang trang — dan ca
+            // danh sach tu file/chat vao la tim duoc mot luot. Mot ma thi van
+            // tim gan dung nhu truoc (go mot doan cung ra).
+            $dsRef = array_values(array_filter(array_map(
+                'trim',
+                preg_split('/[\s,]+/', (string) $request->input('ref_id'))
+            ), fn ($v) => $v !== ''));
 
-        // Filter by seller_ref (search)
-        if ($request->filled('seller_ref')) {
-            $query->where('seller_ref', 'like', '%' . $request->input('seller_ref') . '%');
+            if (count($dsRef) > 1) {
+                $query->where(function ($q) use ($dsRef) {
+                    foreach ($dsRef as $ref) {
+                        $q->orWhere('ref_id', 'like', '%' . $ref . '%');
+                    }
+                });
+            } elseif (count($dsRef) === 1) {
+                $query->where('ref_id', 'like', '%' . $dsRef[0] . '%');
+            }
         }
 
         // Filter by tracking_number
@@ -1629,6 +1751,28 @@ class OrderController extends Controller
             $query->where('processing_status', $request->input('processing_status'));
         }
 
+        // Filter by production/fulfillment priority (normal / priority).
+        if ($request->filled('fulfillment_priority')) {
+            $priorities = is_array($request->input('fulfillment_priority'))
+                ? $request->input('fulfillment_priority')
+                : explode(',', $request->input('fulfillment_priority'));
+            $priorities = array_values(array_filter(array_map('trim', $priorities)));
+            if (!empty($priorities)) {
+                $query->whereIn('fulfillment_priority', $priorities);
+            }
+        }
+
+        // Filter by shipping method (standard / express / priority)
+        if ($request->filled('shipping_method')) {
+            $methods = is_array($request->input('shipping_method'))
+                ? $request->input('shipping_method')
+                : explode(',', $request->input('shipping_method'));
+            $methods = array_values(array_filter(array_map('trim', $methods)));
+            if (!empty($methods)) {
+                $query->whereIn('shipping_method', $methods);
+            }
+        }
+
         // Filter by seller_id
         if ($request->filled('seller_id')) {
             $query->where('seller_id', $request->input('seller_id'));
@@ -1639,14 +1783,8 @@ class OrderController extends Controller
             $query->where('store_id', $request->input('store_id'));
         }
 
-        // Filter by date range
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->input('date_from'));
-        }
-
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->input('date_to'));
-        }
+        // Filter by date range (+ optional time)
+        $this->applyCreatedAtRange($query, $request);
 
         // Filter by total cost range
         if ($request->filled('cost_min')) {
@@ -1662,7 +1800,6 @@ class OrderController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('ref_id', 'like', "%{$search}%")
-                    ->orWhere('seller_ref', 'like', "%{$search}%")
                     ->orWhere('order_stt', 'like', "%{$search}%")
                     ->orWhere('tracking_id', 'like', "%{$search}%");
             });
@@ -1774,7 +1911,6 @@ class OrderController extends Controller
         $baseData = [
             'id' => $order->id,
             'ref_id' => $order->ref_id,
-            'seller_ref' => $order->seller_ref,
             'order_stt' => $order->order_stt,
             'order_type' => $order->order_type,
             'status' => $order->fulfill_status, // For compatibility
@@ -1790,6 +1926,7 @@ class OrderController extends Controller
         $roleMap = UserRole::all();
         switch ($userRole) {
             case $roleMap[UserRole::ADMIN]:
+            case $roleMap[UserRole::HR]:
                 return $this->transformForAdmin($order, $baseData, $productionStatuses);
 
             case $roleMap[UserRole::STAFF]:
@@ -1816,18 +1953,88 @@ class OrderController extends Controller
     protected function attachPesOriginal(array $designsByPosition, $item): array
     {
         $originals = [];
+        $dstSources = [];
+        $dstSourceNames = [];
+        $soMui = [];
+        $soMau = [];
+        $embGoc = [];
+        $embLoi = [];
+        $matNoDesign = [];
+        $staffWorkflows = $item->workflows
+            ->where('stage', 'staff')
+            ->keyBy('position');
+
         foreach ($item->metas as $meta) {
             if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_pes_original$/', $meta->meta_key, $m)) {
                 $originals[$m[1]] = $meta->meta_value;
+            } elseif (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_dst_source$/', $meta->meta_key, $m)) {
+                $dstSources[$m[1]] = $meta->meta_value;
+            } elseif (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_dst_source_name$/', $meta->meta_key, $m)) {
+                $dstSourceNames[$m[1]] = $meta->meta_value;
+            } elseif (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_emb_original$/', $meta->meta_key, $m)) {
+                $embGoc[$m[1]] = $meta->meta_value; // link Google Drive goc (file da dua len B2)
+            } elseif (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_emb_loi$/', $meta->meta_key, $m)) {
+                $embLoi[$m[1]] = $meta->meta_value; // vi tri chua co file EMB doc duoc (don On Hold)
+            } elseif (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_no_design$/', $meta->meta_key, $m)) {
+                if (!empty($meta->meta_value)) {
+                    $matNoDesign[$m[1]] = true; // mat seller chon No Design (xuong lam thiet ke)
+                }
+            } elseif (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_(dst|emb)$/', $meta->meta_key, $m)) {
+                // So mui / so mau: DST (luong PES) hoac doc thang tu EMB (luong embconv).
+                if ((int) $meta->switch > 0) {
+                    $soMui[$m[1]][$m[2]] = (int) $meta->switch;
+                }
+                if ($meta->color_count !== null) {
+                    $soMau[$m[1]][$m[2]] = (int) $meta->color_count;
+                }
+            }
+        }
+        foreach (array_keys($embLoi + $matNoDesign) as $pos) {
+            if (!isset($designsByPosition[$pos])) {
+                $designsByPosition[$pos] = ['position' => $pos, 'emb_url' => null];
             }
         }
         foreach ($designsByPosition as $pos => $d) {
+            // DST uu tien; mat chua co DST thi lay so doc tu EMB.
+            if (empty($d['stitch_count']) && isset($soMui[$pos]['emb'])) {
+                $designsByPosition[$pos]['stitch_count'] = $soMui[$pos]['emb'];
+            }
+            $designsByPosition[$pos]['stitch_source'] = isset($soMui[$pos]['dst']) ? 'dst'
+                : (isset($soMui[$pos]['emb']) ? 'emb' : null);
+            $designsByPosition[$pos]['color_count'] = $soMau[$pos]['dst'] ?? $soMau[$pos]['emb'] ?? null;
+            $designsByPosition[$pos]['emb_original_url'] = $embGoc[$pos] ?? ($d['emb_url'] ?? null);
+            // Ly do vi tri nay chua co file EMB doc duoc (null = binh thuong). Xem processEmb.
+            $designsByPosition[$pos]['emb_error'] = $embLoi[$pos] ?? null;
+            // Mat No Design: file (neu co) la anh mau, xuong lam thiet ke; chua co file theu thi chua san xuat.
+            $designsByPosition[$pos]['no_design'] = isset($matNoDesign[$pos]);
+
             // Fall back to the production pes_url whenever the original is missing OR empty,
             // so the field is never blank in the view.
             $original = $originals[$pos] ?? null;
             $designsByPosition[$pos]['pes_original_url'] = ($original !== null && $original !== '')
                 ? $original
                 : ($d['pes_url'] ?? null);
+            $designsByPosition[$pos]['dst_source_url'] = $dstSources[$pos] ?? null;
+            $designsByPosition[$pos]['dst_source_name'] = $dstSourceNames[$pos] ?? null;
+            $designsByPosition[$pos]['production_completed'] = (bool) (
+                $staffWorkflows->get($pos)?->completed ?? $item->status
+            );
+        }
+
+        // Luong EMB: API don hang (danh sach / chi tiet / Edit Order) khong tra anh xem truoc
+        // (`pdf_url` tu dong `{mat}_pdf`) va so mau cho item THEU. Hang IN giu `pdf_url` — do la
+        // anh thiet ke in (dong `_image`). Man Track (xuong) va bao cao nhan vien van co du lieu nay.
+        if (\App\Services\EmbConvService::dungLuongEmb($item->order_id) && $item->method !== \App\Enums\ProductCategoryType::PRINT) {
+            foreach ($designsByPosition as $pos => $d) {
+                // Anh xem truoc EMB (embconv ve, `{mat}_pdf`) tra rieng cho man Edit Order — khong
+                // hien thanh nut PDF. `?v=` theo file EMB: doi file thi anh moi cung duong dan,
+                // trinh duyet khong duoc dung anh cu trong cache.
+                $anh = $d['pdf_url'] ?? null;
+                $designsByPosition[$pos]['emb_preview_url'] = $anh
+                    ? $anh . (str_contains($anh, '?') ? '&' : '?') . 'v=' . substr(md5((string) ($d['emb_url'] ?? '')), 0, 8)
+                    : null;
+                unset($designsByPosition[$pos]['pdf_url'], $designsByPosition[$pos]['color_count']);
+            }
         }
 
         return $designsByPosition;
@@ -1901,23 +2108,6 @@ class OrderController extends Controller
                 foreach ($item->metas as $meta) {
                     $metaKey = $meta->meta_key;
 
-                    if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_print$/', $metaKey, $matches)) {
-                        $position = $matches[1];
-                        $designsByPosition[$position] ??= [
-                            'position' => $position,
-                            'meta_id' => null,
-                            'pdf_url' => null,
-                            'dst_url' => null,
-                            'emb_url' => null,
-                            'pes_url' => null,
-                            'print_url' => null,
-                            'stitch_count' => 0,
-                        ];
-                        $designsByPosition[$position]['print_url'] = $meta->meta_value;
-                        $designsByPosition[$position]['meta_id'] = $meta->id;
-                        continue;
-                    }
-
                     if (in_array($metaKey, ['front_image', 'wrap_image'])) {
                         $position = str_replace('_image', '', $metaKey);
                         if (!isset($designsByPosition[$position])) {
@@ -1928,12 +2118,16 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                             ];
                         }
 
                         $designsByPosition[$position]['pdf_url'] = $meta->meta_value;
                         $designsByPosition[$position]['meta_id'] = $meta->id;
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
+                        }
                         continue;
                     }
 
@@ -1948,12 +2142,16 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                                 'embroidery_type' => 'standard',
                             ];
                         }
                         $designsByPosition[$position]['pes_url'] = $meta->meta_value;
                         $designsByPosition[$position]['meta_id'] = $meta->id;
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
+                        }
                         $designsByPosition[$position]['embroidery_type'] = $meta->embroidery_type ?? 'standard';
                         continue;
                     }
@@ -1971,14 +2169,22 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                             ];
                         }
 
                         $designsByPosition[$position]["{$type}_url"] = $meta->meta_value;
 
+                        if ($type === 'emb') {
+                            $designsByPosition[$position]['emb_meta_id'] = $meta->id; // Remake Des theo mat (luong EMB)
+                        }
+
                         if ($type === 'dst' && $meta->switch > 0) {
                             $designsByPosition[$position]['stitch_count'] = (int) $meta->switch;
+                        }
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
                         }
                     }
                 }
@@ -2021,6 +2227,7 @@ class OrderController extends Controller
                     'product_name' => $item->product_name,
                     'quantity' => (int) $item->quantity,
                     'status' => (bool) $item->status,
+                    'is_no_design' => (bool) $item->is_no_design,
                     'mockup' => $item->mockup,
                     'mockup_back' => $item->mockup_back,
                     'designs' => array_values($this->attachPesOriginal($designsByPosition, $item)),
@@ -2040,6 +2247,11 @@ class OrderController extends Controller
                 'print_cost' => (float) ($order->print_cost ?? 0),
                 'shipping_cost' => (float) ($order->shipping_cost ?? 0),
                 'extra_fee' => (float) ($order->extra_fee ?? 0),
+                'no_design_fee' => (float) ($order->no_design_fee ?? 0),
+                // Phi theo loai theu (3D/Glitter...). Truoc day khong tra ve nen
+                // man chi tiet don khong hien dong nay, tong tien lai da cong —
+                // nhin vao thay tong lech ma khong biet lech o dau.
+                'embroidery_fee' => (float) ($order->embroidery_fee ?? 0),
                 'refund_fee' => (float) ($order->refund_fee ?? 0),
                 'priority_fee' => 0.00, // Not available in current schema
                 'total_cost' => (float) ($order->total_cost ?? 0),
@@ -2056,6 +2268,7 @@ class OrderController extends Controller
                     'print_cost' => (float) ($order->orderPanel->print_cost ?? 0),
                     'shipping_cost' => (float) ($order->orderPanel->shipping_cost ?? 0),
                     'extra_fee' => (float) ($order->orderPanel->extra_fee ?? 0),
+                    'no_design_fee' => (float) ($order->orderPanel->no_design_fee ?? 0),
                     'refund_fee' => (float) ($order->orderPanel->refund_fee ?? 0),
                     'priority_fee' => (float) ($order->orderPanel->priority_fee ?? 0),
                     'total_cost' => (float) ($order->orderPanel->total_cost ?? 0),
@@ -2072,6 +2285,9 @@ class OrderController extends Controller
             ],
 
             // Timestamps - No calculated deadlines
+            // Don nay theo luong nao: false = don cu (truoc moc EMBCONV_SINCE) hoac co san PES/DST ->
+            // giao dien hien + sua PES/DST nhu luong PES; AnFilePesDst giu nguyen file PES/DST.
+            'emb_flow' => \App\Services\EmbConvService::dungLuongEmb($order) && !\App\Services\EmbConvService::donCoPesDst($order),
             'timestamps' => [
                 'created_at' => $order->created_at?->toIso8601String(),
                 'updated_at' => $order->updated_at?->toIso8601String(),
@@ -2140,23 +2356,6 @@ class OrderController extends Controller
                 foreach ($item->metas as $meta) {
                     $metaKey = $meta->meta_key;
 
-                    if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_print$/', $metaKey, $matches)) {
-                        $position = $matches[1];
-                        $designsByPosition[$position] ??= [
-                            'position' => $position,
-                            'meta_id' => null,
-                            'pdf_url' => null,
-                            'dst_url' => null,
-                            'emb_url' => null,
-                            'pes_url' => null,
-                            'print_url' => null,
-                            'stitch_count' => 0,
-                        ];
-                        $designsByPosition[$position]['print_url'] = $meta->meta_value;
-                        $designsByPosition[$position]['meta_id'] = $meta->id;
-                        continue;
-                    }
-
                     if (in_array($metaKey, ['front_image', 'wrap_image'])) {
                         $position = str_replace('_image', '', $metaKey);
                         if (!isset($designsByPosition[$position])) {
@@ -2167,12 +2366,16 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                             ];
                         }
 
                         $designsByPosition[$position]['pdf_url'] = $meta->meta_value;
                         $designsByPosition[$position]['meta_id'] = $meta->id;
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
+                        }
                         continue;
                     }
 
@@ -2187,12 +2390,16 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                                 'embroidery_type' => 'standard',
                             ];
                         }
                         $designsByPosition[$position]['pes_url'] = $meta->meta_value;
                         $designsByPosition[$position]['meta_id'] = $meta->id;
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
+                        }
                         $designsByPosition[$position]['embroidery_type'] = $meta->embroidery_type ?? 'standard';
                         continue;
                     }
@@ -2210,14 +2417,22 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                             ];
                         }
 
                         $designsByPosition[$position]["{$type}_url"] = $meta->meta_value;
 
+                        if ($type === 'emb') {
+                            $designsByPosition[$position]['emb_meta_id'] = $meta->id; // Remake Des theo mat (luong EMB)
+                        }
+
                         if ($type === 'dst' && $meta->switch > 0) {
                             $designsByPosition[$position]['stitch_count'] = (int) $meta->switch;
+                        }
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
                         }
                     }
                 }
@@ -2260,6 +2475,7 @@ class OrderController extends Controller
                     'product_name' => $item->product_name,
                     'quantity' => (int) $item->quantity,
                     'status' => (bool) $item->status,
+                    'is_no_design' => (bool) $item->is_no_design,
                     'mockup' => $item->mockup,
                     'mockup_back' => $item->mockup_back,
                     'designs' => array_values($this->attachPesOriginal($designsByPosition, $item)),
@@ -2279,6 +2495,8 @@ class OrderController extends Controller
                 'print_cost' => (float) ($order->print_cost ?? 0),
                 'shipping_cost' => (float) ($order->shipping_cost ?? 0),
                 'extra_fee' => (float) ($order->extra_fee ?? 0),
+                'no_design_fee' => (float) ($order->no_design_fee ?? 0),
+                'embroidery_fee' => (float) ($order->embroidery_fee ?? 0),
                 'refund_fee' => (float) ($order->refund_fee ?? 0),
                 'total_cost' => (float) ($order->total_cost ?? 0),
             ],
@@ -2295,6 +2513,9 @@ class OrderController extends Controller
             ],
 
             // Timestamps
+            // Don nay theo luong nao: false = don cu (truoc moc EMBCONV_SINCE) hoac co san PES/DST ->
+            // giao dien hien + sua PES/DST nhu luong PES; AnFilePesDst giu nguyen file PES/DST.
+            'emb_flow' => \App\Services\EmbConvService::dungLuongEmb($order) && !\App\Services\EmbConvService::donCoPesDst($order),
             'timestamps' => [
                 'created_at' => $order->created_at?->toIso8601String(),
                 'updated_at' => $order->updated_at?->toIso8601String(),
@@ -2373,23 +2594,6 @@ class OrderController extends Controller
                 foreach ($item->metas as $meta) {
                     $metaKey = $meta->meta_key;
 
-                    if (preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_print$/', $metaKey, $matches)) {
-                        $position = $matches[1];
-                        $designsByPosition[$position] ??= [
-                            'position' => $position,
-                            'meta_id' => null,
-                            'pdf_url' => null,
-                            'dst_url' => null,
-                            'emb_url' => null,
-                            'pes_url' => null,
-                            'print_url' => null,
-                            'stitch_count' => 0,
-                        ];
-                        $designsByPosition[$position]['print_url'] = $meta->meta_value;
-                        $designsByPosition[$position]['meta_id'] = $meta->id;
-                        continue;
-                    }
-
                     if (in_array($metaKey, ['front_image', 'wrap_image'])) {
                         $position = str_replace('_image', '', $metaKey);
                         if (!isset($designsByPosition[$position])) {
@@ -2400,12 +2604,16 @@ class OrderController extends Controller
                                 'dst_url' => null,
                                 'emb_url' => null,
                                 'pes_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                             ];
                         }
 
                         $designsByPosition[$position]['pdf_url'] = $meta->meta_value;
                         $designsByPosition[$position]['meta_id'] = $meta->id;
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
+                        }
                         continue;
                     }
 
@@ -2421,12 +2629,16 @@ class OrderController extends Controller
                                 'emb_url' => null,
                                 'pes_url' => null,
                                 'json_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                                 'embroidery_type' => 'standard',
                             ];
                         }
                         $designsByPosition[$position]['pes_url'] = $meta->meta_value;
                         $designsByPosition[$position]['meta_id'] = $meta->id;
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
+                        }
                         $designsByPosition[$position]['embroidery_type'] = $meta->embroidery_type ?? 'standard';
                         continue;
                     }
@@ -2445,14 +2657,22 @@ class OrderController extends Controller
                                 'emb_url' => null,
                                 'pes_url' => null,
                                 'json_url' => null,
-                                'stitch_count' => 0,
+                                'stitch_count' => null,
+                                'manual_stitch_count' => null,
                             ];
                         }
 
                         $designsByPosition[$position]["{$type}_url"] = $meta->meta_value;
 
+                        if ($type === 'emb') {
+                            $designsByPosition[$position]['emb_meta_id'] = $meta->id; // Remake Des theo mat (luong EMB)
+                        }
+
                         if ($type === 'dst' && $meta->switch > 0) {
                             $designsByPosition[$position]['stitch_count'] = (int) $meta->switch;
+                        }
+                        if ($meta->manual_stitch_count !== null) {
+                            $designsByPosition[$position]['manual_stitch_count'] = (int) $meta->manual_stitch_count;
                         }
                     }
                 }
@@ -2495,6 +2715,7 @@ class OrderController extends Controller
                     'product_name' => $item->product_name,
                     'quantity' => (int) $item->quantity,
                     'status' => (bool) $item->status,
+                    'is_no_design' => (bool) $item->is_no_design,
                     'mockup' => $item->mockup,
                     'mockup_back' => $item->mockup_back,
                     'designs' => array_values($this->attachPesOriginal($designsByPosition, $item)),
@@ -2520,6 +2741,7 @@ class OrderController extends Controller
                     'print_cost' => (float) ($src->print_cost ?? 0),
                     'shipping_cost' => (float) ($src->shipping_cost ?? 0),
                     'extra_fee' => (float) ($src->extra_fee ?? 0),
+                    'no_design_fee' => (float) ($src->no_design_fee ?? 0),
                     'refund_fee' => (float) ($src->refund_fee ?? 0),
                     'priority_fee' => (float) ($src->priority_fee ?? 0),
                     'total_cost' => (float) ($src->total_cost ?? 0),
@@ -2533,6 +2755,9 @@ class OrderController extends Controller
             'financial' => null,
 
             // Timestamps - same structure
+            // Don nay theo luong nao: false = don cu (truoc moc EMBCONV_SINCE) hoac co san PES/DST ->
+            // giao dien hien + sua PES/DST nhu luong PES; AnFilePesDst giu nguyen file PES/DST.
+            'emb_flow' => \App\Services\EmbConvService::dungLuongEmb($order) && !\App\Services\EmbConvService::donCoPesDst($order),
             'timestamps' => [
                 'created_at' => $order->created_at?->toIso8601String(),
                 'updated_at' => $order->updated_at?->toIso8601String(),
@@ -2799,37 +3024,62 @@ class OrderController extends Controller
             $itemId = $request->query('item_id') ? (int) $request->query('item_id') : null;
             $itemStt = $request->query('item_stt') ? (int) $request->query('item_stt') : null;
 
-            // Cache key matches URL format: track_v2_{order_id}?stt={stt}&item_id={item_id}&item_stt={item_stt}
-            $cacheParams = [];
-            if ($stt) $cacheParams[] = "stt={$stt}";
-            if ($itemId) $cacheParams[] = "item_id={$itemId}";
-            if ($itemStt) $cacheParams[] = "item_stt={$itemStt}";
-            $cacheKey = "track_v2_{$orderId}" . (count($cacheParams) > 0 ? '?' . implode('&', $cacheParams) : '');
+            // Resolve the requested item using a lightweight list first. The expensive
+            // product, workflow and PES JSON data is then built for one item only.
+            $itemIndex = OrderItem::where('order_id', $orderId)
+                ->orderBy('id')
+                ->get(['id', 'quantity']);
+            $totalItems = $itemIndex->count();
 
-            $data = Cache::remember($cacheKey, 600, function () use ($orderId, $stt, $itemId) {
-                $order = Order::with([
-                    'seller:id,username,email',
-                    'supports:id,order_id,subject',
-                    'items:id,order_id,variant_id,method,product_name,quantity,status,mockup,mockup_back,note',
-                    'items.metas'
-                ])->findOrFail($orderId);
+            if ($totalItems === 0) {
+                return response()->json([
+                    'code' => HttpCode::NOT_FOUND,
+                    'status' => false,
+                    'message' => ResponseMessage::ITEM_NOT_FOUND,
+                ], HttpCode::NOT_FOUND);
+            }
 
-                // Find target item by item_id (preferred) or by stt
-                $targetItem = null;
-                if ($itemId) {
-                    $targetItem = $order->items->firstWhere('id', $itemId);
+            $requestedPage = max(1, (int) $request->query('page', 0));
+            if (!$request->query('page')) {
+                if ($itemStt) {
+                    $requestedPage = $itemStt;
+                } elseif ($itemId) {
+                    $foundIndex = $itemIndex->search(fn ($item) => (int) $item->id === $itemId);
+                    $requestedPage = $foundIndex === false ? 1 : $foundIndex + 1;
                 } elseif ($stt) {
-                    $currentStt = 1;
-                    foreach ($order->items as $item) {
-                        for ($i = 0; $i < $item->quantity; $i++) {
-                            if ($currentStt === $stt) {
-                                $targetItem = $item;
-                                break 2;
-                            }
-                            $currentStt++;
+                    $quantityCursor = 0;
+                    foreach ($itemIndex as $index => $indexedItem) {
+                        $quantityCursor += max(1, (int) $indexedItem->quantity);
+                        if ($stt <= $quantityCursor) {
+                            $requestedPage = $index + 1;
+                            break;
                         }
                     }
                 }
+            }
+
+            $currentPage = min($requestedPage, $totalItems);
+            $selectedItemId = (int) $itemIndex[$currentPage - 1]->id;
+            $cacheKey = "track_v3_{$orderId}?page={$currentPage}";
+
+            $data = Cache::remember($cacheKey, 600, function () use (
+                $currentPage,
+                $orderId,
+                $selectedItemId,
+                $totalItems
+            ) {
+                $order = Order::with([
+                    'seller:id,username,email',
+                    'supports' => fn ($query) => $query
+                        ->where('order_item_id', $selectedItemId)
+                        ->select('id', 'order_id', 'order_item_id', 'subject', 'status'),
+                    'items' => fn ($query) => $query
+                        ->where('id', $selectedItemId)
+                        ->select('id', 'order_id', 'variant_id', 'method', 'product_name', 'quantity', 'price', 'status', 'mockup', 'mockup_back', 'note'),
+                    'items.metas'
+                ])->findOrFail($orderId);
+
+                $targetItem = $order->items->first();
 
 	                $orderData = [
 	                    'id' => $order->id,
@@ -2855,7 +3105,7 @@ class OrderController extends Controller
                     })->toArray()
                 ];
 
-	                $itemsData = $order->items->map(function ($item) {
+	                $itemsData = $order->items->map(function ($item) use ($order) {
 	                    $variant = \App\Models\ProductVariant::with('product')->where('variant_id', $item->variant_id)->first();
 
 	                    $designsByPosition = [];
@@ -2931,6 +3181,8 @@ class OrderController extends Controller
                                     $pesData = $jsonResponse->json();
                                     if (isset($pesData['file_info'])) {
                                         $designsByPosition[$position]['stitch_count'] = $pesData['file_info']['stitch_count'] ?? null;
+                                        // Ten file thiet ke goc (EMB o luong EMB) — man Track hien o tieu de vi tri.
+                                        $designsByPosition[$position]['design_filename'] = $pesData['file_info']['filename'] ?? null;
                                         $designsByPosition[$position]['width_mm'] = $pesData['file_info']['width_mm'] ?? null;
                                         $designsByPosition[$position]['height_mm'] = $pesData['file_info']['height_mm'] ?? null;
                                         $designsByPosition[$position]['color_count'] = $pesData['file_info']['color_count'] ?? null;
@@ -2995,6 +3247,7 @@ class OrderController extends Controller
                     return [
                         'id' => $item->id,
                         'quantity' => (int) $item->quantity,
+                        'price' => (float) ($item->price ?? 0),
                         'status' => (bool) $item->status,
                         'note' => $item->note,
                         'mockup' => $item->mockup,
@@ -3017,18 +3270,27 @@ class OrderController extends Controller
 	                            'color_image' => $colorImage,
                             'color_images' => $colorImages,  // Array of fallback URLs
                         ],
-                        'designs' => array_values($designsByPosition)
+                        'designs' => array_values($designsByPosition),
+                        'track_report_ticket' => $this->formatTrackReportTicket(
+                            $order->supports->firstWhere('order_item_id', $item->id)
+                        ),
                     ];
                 })->toArray();
 
                 $availableStatuses = $this->getAvailableStatuses();
-                $totalQuantity = $order->items->sum('quantity');
+                $totalQuantity = (int) OrderItem::where('order_id', $orderId)->sum('quantity');
 
                 $result = [
                     'order' => $orderData,
                     'items' => $itemsData,
                     'available_statuses' => $availableStatuses,
-                    'total_quantity' => $totalQuantity
+                    'total_quantity' => $totalQuantity,
+                    'pagination' => [
+                        'current_page' => $currentPage,
+                        'per_page' => 1,
+                        'total' => $totalItems,
+                        'last_page' => $totalItems,
+                    ],
                 ];
 
                 // Add current_item info when item is found
@@ -3036,7 +3298,7 @@ class OrderController extends Controller
                     $result['current_item'] = [
                         'order_stt' => $order->order_stt,
                         'item_id' => $targetItem->id,
-                        'item_stt' => $stt,
+                        'item_stt' => $currentPage,
                         'product_name' => $targetItem->product_name,
                         'estimated_delivery' => $order->created_at?->addDays(7)->format('Y-m-d'),
                         'qr_code' => $targetItem->metas()->where('meta_key', 'special_design_qr')->first()?->meta_value,
@@ -3055,6 +3317,57 @@ class OrderController extends Controller
                     'message' => ResponseMessage::ITEM_NOT_FOUND
                 ], HttpCode::NOT_FOUND);
             }
+
+            $trackReportTickets = Support::query()
+                ->select(['id', 'user_id', 'order_id', 'order_item_id', 'type', 'subject', 'status'])
+                ->where('order_id', $orderId)
+                ->where('order_item_id', $selectedItemId)
+                ->whereNotNull('order_item_id')
+                ->where('type', 'track_report')
+                ->latest('id')
+                ->get()
+                ->unique('order_item_id')
+                ->keyBy('order_item_id');
+
+            $currentUser = $request->user();
+            $currentUser?->loadMissing('role');
+            $canSeeAllTrackReports = ($currentUser?->role?->name ?? null) === UserRole::all()[UserRole::ADMIN];
+
+            $data['items'] = collect($data['items'] ?? [])
+                ->map(function ($item) use ($trackReportTickets, $currentUser, $canSeeAllTrackReports) {
+                    $ticket = $trackReportTickets->get($item['id'] ?? null);
+                    if (
+                        $ticket
+                        && !$canSeeAllTrackReports
+                        && (!$currentUser || (int) $ticket->user_id !== (int) $currentUser->id)
+                    ) {
+                        $ticket = null;
+                    }
+
+                    $item['track_report_ticket'] = $this->formatTrackReportTicket($ticket);
+                    return $item;
+                })
+                ->values()
+                ->all();
+
+            $remakesByItem = OrderItemRemake::with(['operator:id,username', 'reporter:id,username'])
+                ->where('order_id', $orderId)
+                ->where('order_item_id', $selectedItemId)
+                ->latest('id')
+                ->get()
+                ->groupBy('order_item_id');
+
+            $data['items'] = collect($data['items'])
+                ->map(function ($item) use ($remakesByItem) {
+                    $item['remakes'] = $remakesByItem
+                        ->get($item['id'], collect())
+                        ->map(fn ($remake) => OrderItemRemakeController::formatRemake($remake))
+                        ->values()
+                        ->all();
+                    return $item;
+                })
+                ->values()
+                ->all();
 
             return response()->json([
                 'success' => true,
@@ -3097,6 +3410,21 @@ class OrderController extends Controller
             'needle_assignment' => null,
             'colors' => null,
             'embroidery_type' => 'standard',
+        ];
+    }
+
+    private function formatTrackReportTicket($ticket): ?array
+    {
+        if (!$ticket) {
+            return null;
+        }
+
+        return [
+            'id' => $ticket->id,
+            'subject' => $ticket->subject,
+            'type' => $ticket->type ?? 'track_report',
+            'status' => (int) $ticket->status,
+            'order_item_id' => $ticket->order_item_id,
         ];
     }
 
@@ -3256,12 +3584,12 @@ class OrderController extends Controller
                 'seller.profile.tier:id,tier_id,name',
                 'store:id,name,api_key',
                 'items:id,order_id,variant_id,method,external_item_id,product_name,quantity,price,mockup,mockup_back,note,status,sides',
-                'items.metas:id,order_item_id,meta_key,meta_value,switch,embroidery_type,embroidery_color,print_size',
+                'items.metas:id,order_item_id,meta_key,meta_value,switch,color_count,manual_stitch_count,embroidery_type,embroidery_color,print_size',
                 'items.productions:id,order_item_id,status,quantity',
                 'items.productVariant:id,variant_id,product_id,style,color,size,sku',
                 'items.productVariant.product:id,mockup,name',
                 'tracking:id,order_id,tracking_id,status,service,method,total_day,update_time',
-                'orderPanel:id,order_id,print_cost,shipping_cost,priority_fee,extra_fee,refund_fee,embroidery_fee,total_cost',
+                'orderPanel:id,order_id,print_cost,shipping_cost,priority_fee,extra_fee,refund_fee,embroidery_fee,no_design_fee,total_cost',
             ])
                 ->withCount(['items', 'items as total_quantity' => function ($query) {
                     $query->select(DB::raw('SUM(quantity)'));
@@ -3287,7 +3615,6 @@ class OrderController extends Controller
             $baseData = [
                 'id' => $order->id,
                 'ref_id' => $order->ref_id,
-                'seller_ref' => $order->seller_ref,
                 'order_stt' => $order->order_stt,
                 'order_type' => $order->order_type,
                 'status' => $order->fulfill_status,
@@ -3299,6 +3626,7 @@ class OrderController extends Controller
             $roleMap = UserRole::all();
             $transformedOrder = match ($userRole) {
                 $roleMap[UserRole::ADMIN] => $this->transformForAdmin($order, $baseData, $productionStatuses),
+                $roleMap[UserRole::HR] => $this->transformForAdmin($order, $baseData, $productionStatuses),
                 $roleMap[UserRole::STAFF] => $this->transformForStaff($order, $baseData, $productionStatuses),
                 $roleMap[UserRole::SELLER] => $this->transformForSeller($order, $baseData, $productionStatuses),
                 default => $this->transformForSeller($order, $baseData, $productionStatuses)
@@ -3867,6 +4195,123 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * Them san pham cho don RONG (tao loi, chua co item) ngay tren form sua don.
+     * Dung lai dung luong tao don: cung quy tac line_items cua seller ship, cung
+     * 4 lop kiem tra (quyen san pham, hinh thuc, gia theo hang, kho in), roi
+     * day job tao item / tinh gia / convert PES nhu luc tao don moi.
+     */
+    public function addItemsToEmptyOrder(Request $request, $id): JsonResponse
+    {
+        $loi = fn (string $msg, int $code) => response()->json([
+            'code' => $code,
+            'status' => false,
+            'message' => $msg,
+        ], $code);
+
+        $order = Order::with('store.user.profile')->find($id);
+        if (!$order) {
+            return $loi('Order not found', HttpCode::NOT_FOUND);
+        }
+
+        $user = auth('jwt')->user();
+        $role = $user?->role?->name;
+        $laSeller = in_array($role, UserRole::sellerRoleNames(), true);
+        if (!$laSeller && !in_array($role, ['Admin', 'Staff', 'HR'], true)) {
+            return $loi('You are not allowed to edit this order', HttpCode::FORBIDDEN);
+        }
+        if ($laSeller && (int) $order->seller_id !== (int) $user->id) {
+            return $loi('You can only edit your own orders', HttpCode::FORBIDDEN);
+        }
+
+        if ($order->items()->exists()) {
+            return $loi('Order already has items. Edit the existing items instead.', HttpCode::BAD_REQUEST);
+        }
+        if ($order->payment_status === OrderPaymentStatus::PAID) {
+            return $loi('Order is already paid', HttpCode::BAD_REQUEST);
+        }
+        if ($order->processing_status === 'processing') {
+            return $loi('Order is being processed, please wait', HttpCode::CONFLICT);
+        }
+        if (!in_array($order->fulfill_status, [OrderFulfillStatus::NEW_ORDER, OrderFulfillStatus::ON_HOLD], true)) {
+            return $loi('Items can only be added to new_order / on_hold orders. Current: ' . $order->fulfill_status, HttpCode::BAD_REQUEST);
+        }
+        if ($order->order_type !== OrderType::SHIRT) {
+            return $loi('Adding items is only supported for shirt orders', HttpCode::BAD_REQUEST);
+        }
+        $laLabelShip = $order->shipping_flow === Order::FLOW_SELLER_PROVIDED;
+        if ($laLabelShip && empty($order->shipping_label)) {
+            return $loi('Order has no shipping label. Add the label first.', HttpCode::BAD_REQUEST);
+        }
+        if (!$order->store || !$order->store->user) {
+            return $loi('Order store / seller not found', HttpCode::BAD_REQUEST);
+        }
+
+        // Cung quy tac line_items + kiem tra mockup/vi tri nhu khi tao don seller ship
+        $mau = \App\Http\Requests\CreateOrderSellerShopRequest::create('/', 'POST', [
+            'line_items' => $request->input('line_items', []),
+        ]);
+        $mau->chuanHoaTruongDon(); // kieu theu / kho ve gia tri chuan nhu khi tao don
+        $rules = array_filter(
+            $mau->rules(),
+            fn ($key) => str_starts_with($key, 'line_items'),
+            ARRAY_FILTER_USE_KEY
+        );
+        $messages = array_filter(
+            $mau->messages(),
+            fn ($key) => str_starts_with($key, 'line_items'),
+            ARRAY_FILTER_USE_KEY
+        );
+        $validator = \Illuminate\Support\Facades\Validator::make($mau->all(), $rules, $messages);
+        $mau->withValidator($validator);
+        if ($validator->fails()) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], HttpCode::BAD_REQUEST);
+        }
+        $lineItems = $validator->validated()['line_items'];
+
+        $tier = (int) ($order->store->user->profile->private_seller ?? 0);
+        $itemMethods = $this->resolveItemMethods($lineItems, OrderType::decorationMethod($order->order_type));
+        $this->assertSellerCanAccessVariants($lineItems, (int) $order->seller_id);
+        $this->assertVariantsSupportMethod($lineItems, $itemMethods);
+        $this->assertVariantsPricedForTier($lineItems, $tier, $itemMethods);
+        $this->assertPrintSizeSelectedForSeller($lineItems, (int) $order->seller_id, $itemMethods);
+
+        $order->update([
+            'processing_status' => 'processing',
+            // on_hold chi do lan tao truoc bi loi -> tra ve new_order de chay lai luong binh thuong
+            'fulfill_status' => OrderFulfillStatus::NEW_ORDER,
+        ]);
+
+        $this->orderService->createTimeline(
+            $order,
+            'add items',
+            ($user->username ?? 'Unknown') . ' added ' . count($lineItems) . ' item(s) to empty order and re-processed it'
+        );
+        $this->logOrderDesignFiles($order->id, $order->ref_id, $lineItems);
+
+        $job = $laLabelShip ? \App\Jobs\ProcessOrderLabelShip::class : \App\Jobs\ProcessOrderSellerShip::class;
+        $job::dispatch($order->id, $lineItems, $tier, $order->store);
+
+        Log::info('Items added to empty order', [
+            'order_id' => $order->id,
+            'items' => count($lineItems),
+            'flow' => $laLabelShip ? 'label_ship' : 'seller_ship',
+            'by' => $user->id,
+        ]);
+
+        return response()->json([
+            'code' => HttpCode::SUCCESS,
+            'status' => true,
+            'message' => 'Items added. The order is being processed.',
+            'data' => ['order_id' => $order->id],
+        ], HttpCode::SUCCESS);
+    }
+
     public function updateOrder(UpdateOrderLabelShipRequest $request): JsonResponse
     {
         try {
@@ -3886,7 +4331,7 @@ class OrderController extends Controller
             // lop nao, nen doi bien the sang san pham khac kenh (hoac sang bien
             // the chua co gia o hang cua seller) van lot, roi dinh gia = 0.
             $lineItems = $request->input('line_items');
-            if (is_array($lineItems) && $lineItems !== []) {
+            if (!$request->boolean('partial_update') && is_array($lineItems) && $lineItems !== []) {
                 // Cung nguon voi cho tinh lai gia (dong ~4497)
                 $tier = $order->seller?->profile?->private_seller ?? 0;
                 $itemMethods = $this->resolveItemMethods(
@@ -3895,6 +4340,7 @@ class OrderController extends Controller
                 );
 
                 $this->assertVariantsSupportMethod($lineItems, $itemMethods);
+                $this->assertSellerCanAccessVariants($lineItems, (int) $order->seller_id);
                 $this->assertVariantsPricedForTier($lineItems, (int) $tier, $itemMethods);
                 $this->assertPrintSizeSelectedForSeller($lineItems, (int) $order->seller_id, $itemMethods);
             }
@@ -3958,6 +4404,23 @@ class OrderController extends Controller
         try {
             $metaIds = $request->order_item_meta_ids;
             $designPositions = ['front', 'back', 'sleeve_left', 'sleeve_right', 'neck'];
+
+            // Luong EMB: o tick theo mat gui id dong `{mat}_emb` -> doc lai EMB, khong convert PES.
+            $embMetas = OrderItemMeta::with('orderItem')
+                ->whereIn('id', $metaIds)
+                ->whereIn('meta_key', array_map(fn ($p) => $p . '_emb', $designPositions))
+                ->get();
+            if ($embMetas->isNotEmpty()) {
+                if ($embMetas->count() !== count(array_unique($metaIds))) {
+                    return response()->json([
+                        'code' => HttpCode::BAD_REQUEST,
+                        'status' => false,
+                        'message' => ResponseMessage::REMAKE_EMB_MIXED
+                    ], HttpCode::BAD_REQUEST);
+                }
+
+                return $this->remakeEmbTheoMat($embMetas);
+            }
 
             $metas = OrderItemMeta::with('orderItem')
                 ->whereIn('id', $metaIds)
@@ -4100,7 +4563,7 @@ class OrderController extends Controller
             $feeService = app(\App\Services\FeeCalculationService::class);
             $orderProcessingService = app(\App\Services\OrderProcessingService::class);
 
-            $convertResult = $orderProcessingService->processConvertForMetas($metas, $order, $feeService, $tier);
+            $convertResult = $orderProcessingService->processConvertForMetas($metas, $order, $feeService, $tier, \App\Services\OrderProcessingService::tinhLaiPhiKhiDoiPes($order)); // Don da paid: thay PES khong doi gia
             $order->refresh();
 
             Log::info('Remake PES file completed', [
@@ -4146,7 +4609,227 @@ class OrderController extends Controller
             ], HttpCode::SERVER_ERROR);
         }
     }
+    /**
+     * Remake Des theo mat cho don luong EMB: dua file EMB len B2 ten chuan (neu chua, giu link goc
+     * o `{mat}_emb_original`), doc lai so mui/mau, JSON, anh xem truoc, in lai tem cac item do.
+     * Don chua thanh toan tinh lai gia; don da thanh toan giu gia (giong Remake Des hang loat).
+     */
+    private function remakeEmbTheoMat(\Illuminate\Support\Collection $embMetas): JsonResponse
+    {
+        $orderIds = $embMetas->map(fn ($m) => $m->orderItem?->order_id)->filter()->unique();
+        if ($orderIds->count() !== 1) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => ResponseMessage::REMAKE_EMB_ONE_ORDER
+            ], HttpCode::BAD_REQUEST);
+        }
+
+        $order = Order::with(['seller.profile'])->find($orderIds->first());
+        if (!$order) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => ResponseMessage::ORDER_NOT_FOUND
+            ], HttpCode::BAD_REQUEST);
+        }
+        if (!\App\Services\EmbConvService::dungLuongEmb($order)) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => ResponseMessage::REMAKE_EMB_PES_ORDER
+            ], HttpCode::BAD_REQUEST);
+        }
+
+        $orderService = app(\App\Services\OrderService::class);
+        foreach ($embMetas as $meta) {
+            $mat = substr($meta->meta_key, 0, -strlen('_emb'));
+            $url = (string) $meta->meta_value;
+            $b2 = $orderService->luuEmbLenB2($order, $meta->orderItem, $mat, $url, $meta->orderItem->variant_id);
+            if ($b2 !== $url) {
+                OrderItemMeta::firstOrCreate(
+                    ['order_item_id' => $meta->order_item_id, 'meta_key' => $mat . '_emb_original'],
+                    ['meta_value' => $url]
+                );
+                $meta->update(['meta_value' => $b2]);
+            }
+        }
+
+        $processing = app(\App\Services\OrderProcessingService::class);
+        $feeService = app(\App\Services\FeeCalculationService::class);
+        $tier = (int) ($order->seller?->profile?->private_seller ?? 0);
+        $tinhPhi = \App\Services\OrderProcessingService::tinhLaiPhiKhiDoiPes($order);
+        $itemIds = $embMetas->pluck('order_item_id')->unique()->values()->all();
+
+        $soMat = $processing->processEmb($order, $feeService, $tier, $itemIds, $tinhPhi, $embMetas->pluck('id')->all());
+        if ($tinhPhi) {
+            $order->refresh();
+            $processing->applyPanelConvertFees($order, $feeService);
+            app(\App\Services\PanelOrderChargeService::class)->buildForOrder($order);
+        }
+        if ($soMat > 0) {
+            $processing->createQRCodesForItems($order, $itemIds);
+        }
+        $this->clearTrackOrderCache($order->id);
+        $order->refresh();
+
+        Log::info('Remake EMB theo mat', [
+            'order_id' => $order->id,
+            'meta_ids' => $embMetas->pluck('id')->all(),
+            'sides_read' => $soMat,
+            'repriced' => $tinhPhi,
+        ]);
+
+        if ($soMat === 0) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => ResponseMessage::REMAKE_EMB_NO_FILES
+            ], HttpCode::BAD_REQUEST);
+        }
+
+        return response()->json([
+            'code' => HttpCode::SUCCESS,
+            'status' => true,
+            'message' => ResponseMessage::REMAKE_EMB_SUCCESS,
+            'data' => [
+                'order_id' => $order->id,
+                'processed_metas' => $soMat,
+                'extra_fee' => $order->extra_fee,
+                'refund_fee' => $order->refund_fee,
+                'total_cost' => $order->total_cost
+            ]
+        ], HttpCode::SUCCESS);
+    }
+
     // Remake QR codes for specific order items
+    public function markItemNoDesign(OrderItem $item): JsonResponse
+    {
+        try {
+            $result = DB::transaction(function () use ($item) {
+                $item = OrderItem::with(['order.seller.profile', 'productVariant'])->lockForUpdate()->findOrFail($item->id);
+                $order = $item->order;
+                $order->refresh();
+
+                if ($item->is_no_design) {
+                    return [
+                        'charged' => false,
+                        'fee' => 0.00,
+                        'new_total' => (float) $order->total_cost,
+                        'new_paid' => (float) $order->paid_cost,
+                    ];
+                }
+
+                $tier = (int) ($order->seller?->profile?->private_seller ?? 0);
+                $fee = round(app(\App\Services\FeeCalculationService::class)->calNoDesignFee(
+                    $tier,
+                    $item->productVariant?->product_id ? (int) $item->productVariant->product_id : null
+                ), 2);
+                $oldTotal = (float) $order->total_cost;
+                $oldPaid = (float) $order->paid_cost;
+
+                $item->update(['is_no_design' => true]);
+                \App\Models\DesignLog::ghi($item, \App\Models\DesignLog::NO_DESIGN_MARKED, ['to_value' => 'pending']);
+                try {
+                    app(\App\Services\EmbPreviewService::class)->ensurePreviewsForItem($item);
+                } catch (\Throwable $e) {
+                    Log::warning('Failed to pre-generate EMB previews after marking no-design', [
+                        'item_id' => $item->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+
+                $order->no_design_fee = round((float) $order->no_design_fee + $fee, 2);
+                $order->total_cost = round((float) $order->total_cost + $fee, 2);
+
+                $transactionId = null;
+                $newBalance = null;
+                if ($order->payment_status === OrderStatus::PAYMENT_PAID && $fee > 0) {
+                    $seller = $order->seller;
+                    $profile = $seller?->profile;
+                    $currentBalance = (float) ($profile?->wallet_balance ?? 0);
+                    $newBalance = round($currentBalance - $fee, 2);
+
+                    $transaction = \App\Models\Transaction::create([
+                        'seller_id' => $order->seller_id,
+                        'order_id' => $order->id,
+                        'amount' => -$fee,
+                        'remaining_balance' => $newBalance,
+                        'type' => 'payment',
+                        'status' => 'approved',
+                        'approved_by' => Auth::id(),
+                        'note' => sprintf(
+                            'No Design fee for item #%d on order #%d (Ref: %s): charge $%.2f. Paid $%.2f -> $%.2f',
+                            $item->id,
+                            $order->id,
+                            $order->ref_id,
+                            $fee,
+                            $oldPaid,
+                            $oldPaid + $fee
+                        ),
+                    ]);
+                    $transactionId = $transaction->id;
+
+                    if ($profile) {
+                        $profile->update(['wallet_balance' => $newBalance]);
+                    }
+                    $order->paid_cost = round((float) $order->paid_cost + $fee, 2);
+                }
+
+                $order->save();
+
+                Timeline::create([
+                    'object' => 'order',
+                    'object_id' => $item->order_id,
+                    'owner_id' => Auth::id(),
+                    'action' => 'mark_item_no_design',
+                    'note' => sprintf(
+                        '%s marked item #%d as No Design. Charged $%.2f. Total $%.2f -> $%.2f%s',
+                        Auth::user()?->username ?? 'System',
+                        $item->id,
+                        $fee,
+                        $oldTotal,
+                        (float) $order->total_cost,
+                        $transactionId ? " (transaction #{$transactionId})" : ''
+                    ),
+                ]);
+
+                return [
+                    'charged' => $fee > 0,
+                    'fee' => $fee,
+                    'transaction_id' => $transactionId,
+                    'new_total' => (float) $order->total_cost,
+                    'new_paid' => (float) $order->paid_cost,
+                    'new_balance' => $newBalance,
+                ];
+            });
+
+            return response()->json([
+                'code' => HttpCode::SUCCESS,
+                'status' => true,
+                'message' => 'Item added to Designs queue',
+                'data' => [
+                    'order_id' => $item->order_id,
+                    'item_id' => $item->id,
+                    'is_no_design' => true,
+                    ...$result,
+                ],
+            ], HttpCode::SUCCESS);
+        } catch (\Exception $e) {
+            Log::error('Failed to mark item as no-design', [
+                'item_id' => $item->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'code' => HttpCode::SERVER_ERROR,
+                'status' => false,
+                'message' => 'Failed to add item to Designs queue',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], HttpCode::SERVER_ERROR);
+        }
+    }
+
     public function remakeQr(Request $request): JsonResponse
     {
         try {
@@ -4530,6 +5213,31 @@ class OrderController extends Controller
                         continue;
                     }
 
+                    // Luong EMB: "Remake Des" = doc lai EMB (so mui/mau, JSON, anh, tem).
+                    // Don chua thanh toan tinh lai gia; don da thanh toan giu gia.
+                    // Don cu (truoc moc chuyen luong): Remake Des theo luong PES nhu cu.
+                    if (\App\Services\EmbConvService::dungLuongEmb($order)) {
+                        $tierEmb = (int) ($order->seller?->profile?->private_seller ?? 0);
+                        $tinhPhi = \App\Services\OrderProcessingService::tinhLaiPhiKhiDoiPes($order);
+                        $soMat = $orderProcessingService->processEmb($order, $feeService, $tierEmb, null, $tinhPhi);
+                        if ($tinhPhi) {
+                            $orderProcessingService->applyPanelConvertFees($order->fresh(), $feeService);
+                            app(\App\Services\PanelOrderChargeService::class)->buildForOrder($order->fresh());
+                        }
+                        if ($soMat > 0) {
+                            $orderProcessingService->taoLaiTemSauConvert($order);
+                        }
+                        $totalMetas += $soMat;
+                        $results[] = [
+                            'order_id' => $orderId,
+                            'metas_count' => $soMat,
+                            'success' => true,
+                            'message' => $soMat > 0 ? 'EMB re-read' : 'No EMB files to read',
+                        ];
+                        $successCount++;
+                        continue;
+                    }
+
                     // Get all design metas with PES files
                     $metas = OrderItemMeta::whereIn('order_item_id', $order->items->pluck('id'))
                         ->whereIn('meta_key', $designPositions)
@@ -4549,7 +5257,7 @@ class OrderController extends Controller
                     $totalMetas += $metas->count();
                     $tier = $order->seller->profile->tier->tier_id ?? 1;
 
-                    $convertResult = $orderProcessingService->processConvertForMetas($metas, $order, $feeService, $tier);
+                    $convertResult = $orderProcessingService->processConvertForMetas($metas, $order, $feeService, $tier, \App\Services\OrderProcessingService::tinhLaiPhiKhiDoiPes($order)); // Don da paid: thay PES khong doi gia
 
                     $results[] = [
                         'order_id' => $orderId,
@@ -4741,6 +5449,18 @@ class OrderController extends Controller
                         'errors' => ['missing_print_size' => $missingSizes],
                     ], HttpCode::VALIDATION_ERROR);
                 }
+            }
+
+            // File EMB sai (anh / link khac / khong doc duoc so mui): khong cho thanh toan, ke ca ep.
+            $embSai = \App\Services\EmbConvService::viTriEmbSai($order);
+            $chuaThietKe = \App\Services\EmbConvService::matNoDesignChuaCoFile($order);
+            if (!empty($embSai) || !empty($chuaThietKe)) {
+                return response()->json([
+                    'code' => HttpCode::VALIDATION_ERROR,
+                    'status' => false,
+                    'message' => 'Đơn chưa đủ file thêu nên không thể thanh toán / sản xuất: ' . implode('; ', array_merge($embSai, $chuaThietKe)),
+                    'errors' => array_filter(['invalid_emb' => $embSai, 'no_design_pending' => $chuaThietKe]),
+                ], HttpCode::VALIDATION_ERROR);
             }
 
             // Run the pay job inline, forced — bypasses all eligibility gates for instant admin pay
@@ -5081,18 +5801,26 @@ class OrderController extends Controller
                 ], HttpCode::BAD_REQUEST);
             }
 
-            // Get orders with items, metas, and workflows
+            $timeEstimator = new EmbroideryTimeEstimator();
+
+            // Get orders with items, metas, product style, and workflows.
             $orders = Order::with([
                 'items' => function ($query) {
-                    $query->select('id', 'order_id', 'status');
+                    $query->select('id', 'order_id', 'variant_id', 'quantity', 'status');
                 },
                 'items.metas' => function ($query) {
-                    $query->whereIn('meta_key', ['front_pdf', 'back_pdf', 'sleeve_left_pdf', 'sleeve_right_pdf', 'neck_pdf'])
-                        ->select('id', 'order_item_id', 'meta_key', 'meta_value');
+                    $query->where(function ($metaQuery) {
+                        $metaQuery->whereIn('meta_key', ['front_pdf', 'back_pdf', 'sleeve_left_pdf', 'sleeve_right_pdf', 'neck_pdf'])
+                            ->orWhere('meta_key', 'like', '%\\_dst');
+                    })->select(
+                        'id', 'order_item_id', 'meta_key', 'meta_value', 'switch',
+                        'manual_stitch_count', 'color_count', 'color_codes', 'all_color_codes'
+                    );
                 },
                 'items.workflows' => function ($query) {
                     $query->where('stage', 'staff');
-                }
+                },
+                'items.productVariant:variant_id,style,size,color',
             ])
                 ->whereIn('id', $orderIds)
                 ->select('id', 'ref_id', 'fulfill_status')
@@ -5109,11 +5837,37 @@ class OrderController extends Controller
                 ];
 
                 foreach ($order->items as $item) {
+                    $pdfMetas = $item->metas->filter(
+                        fn ($meta) => str_ends_with($meta->meta_key, '_pdf')
+                    );
+                    $dstMetas = $item->metas->filter(
+                        fn ($meta) => str_ends_with($meta->meta_key, '_dst')
+                    );
+                    $threadColors = $dstMetas
+                        ->flatMap(fn ($meta) => [$meta->color_codes, $meta->all_color_codes])
+                        ->flatMap(fn ($codes) => preg_split('/[\s,_|;]+/', trim((string) $codes)) ?: [])
+                        ->filter(fn ($code) => $code !== '')
+                        ->reject(fn ($code) => in_array((string) $code, ['135', '137'], true))
+                        ->unique()
+                        ->sort(fn ($a, $b) => (is_numeric($a) && is_numeric($b))
+                            ? ((int) $a <=> (int) $b)
+                            : strcmp((string) $a, (string) $b))
+                        ->values()
+                        ->all();
                     $itemData = [
                         'id' => $item->id,
                         'order_id' => $item->order_id,
                         'status' => $item->status ? 1 : 0,
-                        'order_item_metas' => []
+                        'quantity' => max(1, (int) $item->quantity),
+                        'style' => $item->productVariant?->style,
+                        'size' => $item->productVariant?->size,
+                        'color' => $item->productVariant?->color,
+                        'thread_colors' => $threadColors,
+                        'order_item_metas' => [],
+                        'embroidery_time' => $timeEstimator->estimate(
+                            $item->productVariant?->style,
+                            $dstMetas
+                        ),
                     ];
 
                     // Map workflows by position for easy lookup
@@ -5122,7 +5876,7 @@ class OrderController extends Controller
                         $workflowStatus[$workflow->position] = $workflow->completed;
                     }
 
-                    foreach ($item->metas as $meta) {
+                    foreach ($pdfMetas as $meta) {
                         // Extract position from meta_key (front_pdf -> front)
                         $position = str_replace('_pdf', '', $meta->meta_key);
 
@@ -5192,6 +5946,8 @@ class OrderController extends Controller
                 $itemStt++;
                 $itemId = $item->id;
                 $quantity = $item->quantity ?? 1;
+                Cache::forget("track_v3_{$orderId}?page={$itemStt}");
+                $clearedKeys[] = "track_v3_{$orderId}?page={$itemStt}";
 
                 foreach ($trackPrefixes as $prefix) {
                     Cache::forget("{$prefix}?item_stt={$itemStt}");

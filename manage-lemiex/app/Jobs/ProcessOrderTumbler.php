@@ -143,7 +143,7 @@ class ProcessOrderTumbler implements ShouldQueue
             ]);
 
             if ($order ?? null) {
-                $order->update(['fulfill_status' => 'on_hold']);
+                $order->chuyenOnHoldNeuChuaShip();
             }
 
             throw $e;
@@ -453,7 +453,7 @@ class ProcessOrderTumbler implements ShouldQueue
 
         $order = Order::find($this->orderId);
         if ($order) {
-            $order->update(['fulfill_status' => 'on_hold']);
+            $order->chuyenOnHoldNeuChuaShip();
         }
     }
 

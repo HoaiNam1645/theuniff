@@ -12,6 +12,7 @@ import FileUploadInput from '../../components/FileUploadInput/FileUploadInput';
 import ChonMau from '../../components/BangChonMau/ChonMau';
 import { ORDER_STATUSES, SHIPPING_SERVICES } from '../../constants/orderConstants';
 import { getOrderStatusLabel } from '../../utils/orderStatus';
+import { useEmbFlow } from '../../utils/features';
 import './CreateOrder.css';
 
 // Hang IN chi in duoc hai mat. Phai khop PRINT_POSITIONS ben backend
@@ -33,6 +34,7 @@ const matDangHien = (item) =>
 
 const CreateOrderSellerShip = () => {
   const { t } = useTranslation();
+  const embFlow = useEmbFlow();
   const navigate = useNavigate();
   const toast = useToast();
   const isAdmin = authService.getUser()?.role?.name === 'Admin';
@@ -785,11 +787,12 @@ const CreateOrderSellerShip = () => {
                               onChange={(url) => handlePrintFileChange(itemIndex, fileIndex, 'url_emb', url)}
                               type="design"
                               placeholder="https://example.com/design.emb"
-                              accept=".emb"
+                              accept={embFlow ? '.emb,.png,.jpg,.jpeg,.webp' : '.emb'}
                               compact
                             />
                           </div>
 
+                          {!embFlow && (
                           <div className="form-group col-6">
                             <label>{t('createOrderForm.pesFileUrl', 'PES File URL')}</label>
                             <FileUploadInput
@@ -801,6 +804,7 @@ const CreateOrderSellerShip = () => {
                               compact
                             />
                           </div>
+                          )}
                         </>
                       )}
                     </div>

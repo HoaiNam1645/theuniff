@@ -8,6 +8,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Design extends Model
 {
+    /** Trang thai xu ly thiet ke (cot designs.status). Item chua co ban ghi Design = pending. */
+    public const STATUS_PENDING = 1;
+    public const STATUS_BOOKED = 2;
+    public const STATUS_COMPLETED = 3;
+
+    /** Ten trang thai <-> so luu trong DB. */
+    public const STATUS_NAMES = [
+        self::STATUS_PENDING => 'pending',
+        self::STATUS_BOOKED => 'booked',
+        self::STATUS_COMPLETED => 'completed',
+    ];
+
     protected $fillable = [
         'user_id',
         'order_id',

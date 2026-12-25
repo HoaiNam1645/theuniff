@@ -8,6 +8,8 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class CreateOrderTumblerSellerShipRequest extends FormRequest
 {
+    use Concerns\ChiNhanDonGiaoMy;
+
     public function authorize(): bool
     {
         return true;
@@ -98,6 +100,8 @@ class CreateOrderTumblerSellerShipRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
+            $this->chanDonNgoaiMy($validator);
+
             // Validate each line item has mockup
             $lineItems = $this->input('line_items', []);
 
@@ -118,7 +122,7 @@ class CreateOrderTumblerSellerShipRequest extends FormRequest
             response()->json([
                 'code' => 400,
                 'status' => false,
-                'message' => 'Validation failed',
+                'message' => $this->thongDiepLoiQuocGia($validator) ?? 'Validation failed',
                 'errors' => $validator->errors()
             ], 400)
         );

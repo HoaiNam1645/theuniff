@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Upload } from 'lucide-react';
 import uploadService from '../../services/uploadService';
 import './FileUploadInput.css';
+import { useEmbFlow } from '../../utils/features';
 
 /**
  * FileUploadInput - Combined URL input with file upload button
@@ -31,8 +32,11 @@ const FileUploadInput = ({
     hint,
     showPreview = true,
     compact = false,
+    embFlow: orderEmbFlow,
 }) => {
     const { t } = useTranslation();
+    const systemEmbFlow = useEmbFlow();
+    const embFlow = typeof orderEmbFlow === 'boolean' ? orderEmbFlow : systemEmbFlow;
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState('');
     const fileInputRef = useRef(null);
@@ -42,7 +46,9 @@ const FileUploadInput = ({
     // Default accept based on type
     const defaultAccept = type === 'mockup'
         ? 'image/jpeg,image/png,image/gif,image/webp,.jpg,.jpeg,.png,.gif,.webp'
-        : '.pes,.emb,.dst,.png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf';
+        : (embFlow
+            ? '.emb,.png,.jpg,.jpeg,.webp'
+            : '.pes,.emb,.dst,.png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf');
 
     const handleFileSelect = async (e) => {
         const file = e.target.files?.[0];

@@ -25,6 +25,9 @@ class OrderConstants
         43 => '7 x 7',
     ];
 
+    // TheUniff has no seller-specific EMB restriction before the global EMB flow is enabled.
+    const SELLER_EMB_ONLY = [];
+
     // Sellers (user ids) that MUST pick a print size (khổ) on every design side at order
     // creation. Orders with any design side missing a size are rejected. e.g. 45 = seller_vananh.
     const SELLER_REQUIRE_PRINT_SIZE = [

@@ -118,7 +118,7 @@ class ProcessOrderNoDesign implements ShouldQueue
 
             // Update order status to failed
             if ($order ?? null) {
-                $order->update(['fulfill_status' => 'on_hold']);
+                $order->chuyenOnHoldNeuChuaShip();
             }
 
             throw $e;
@@ -496,7 +496,7 @@ class ProcessOrderNoDesign implements ShouldQueue
         // Update order status
         $order = Order::find($this->orderId);
         if ($order) {
-            $order->update(['fulfill_status' => 'on_hold']);
+            $order->chuyenOnHoldNeuChuaShip();
         }
 
         // TODO: Send alert to admin

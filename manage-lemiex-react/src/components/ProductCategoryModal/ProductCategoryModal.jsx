@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Check, CupSoda, Spool, X } from 'lucide-react';
 import './ProductCategoryModal.css';
+import { useEmbFlow } from '../../utils/features';
 
 const CategoryCard = memo(({ category, isSelected, onSelect }) => (
     <div
@@ -41,6 +42,7 @@ CategoryCard.displayName = 'CategoryCard';
 
 const ProductCategoryModal = ({ isOpen, onClose, onSelectCategory }) => {
     const { t } = useTranslation();
+  const embFlow = useEmbFlow();
     const [selectedCategory, setSelectedCategory] = useState(null);
 
     const PRODUCT_CATEGORIES = [
@@ -51,7 +53,7 @@ const ProductCategoryModal = ({ isOpen, onClose, onSelectCategory }) => {
             description: t('createOrder.embroideryDesc', 'T-Shirts, Hoodies, Sweatshirts with embroidered designs'),
             Icon: Spool,
             features: [
-                t('createOrder.pesEmbSupported', 'PES/EMB files supported'),
+                (embFlow ? t('createOrder.embSupported', 'EMB files supported') : t('createOrder.pesEmbSupported', 'PES/EMB files supported')),
                 t('createOrder.multiplePositions', 'Multiple positions'),
                 t('createOrder.extraStitchFees', 'Extra stitch fees'),
                 t('createOrder.standardMetallic', 'Standard & Metallic threads')

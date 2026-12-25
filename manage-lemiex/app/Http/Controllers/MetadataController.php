@@ -45,6 +45,20 @@ class MetadataController extends Controller
     /**
      * Get available shipping methods
      */
+    /**
+     * Cong tac he thong cho giao dien. emb_flow = true: chi dung file EMB — an moi o
+     * nhap / nut PES, DST.
+     */
+    public function getFeatures(): JsonResponse
+    {
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'emb_flow' => \App\Services\EmbConvService::enabled(),
+            ],
+        ]);
+    }
+
     public function getShippingMethods(): JsonResponse
     {
         $methods = [

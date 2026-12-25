@@ -183,7 +183,7 @@ const OrderDetail = () => {
         </button>
         <div className="header-content">
           <div className="header-left">
-            <h1>Order: #{order.order_stt}</h1>
+            <h1 title={`Order ${order.order_stt}`}>#{order.id}</h1>
           </div>
           <div className="header-right">
             {(userRole === 'Admin' || userRole === 'Staff') ? (

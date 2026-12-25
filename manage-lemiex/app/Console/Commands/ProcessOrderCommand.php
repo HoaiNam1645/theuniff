@@ -388,8 +388,9 @@ class ProcessOrderCommand extends Command
     {
         $snapshot = [];
 
+        // Inactive only stops new orders from using a variant; orders already placed
+        // must still be allocated from its real stock, so the snapshot includes inactive variants.
         $variants = ProductVariant::select('variant_id', 'stock')
-            ->where('active', true)
             ->get();
 
         foreach ($variants as $variant) {

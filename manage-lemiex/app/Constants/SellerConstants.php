@@ -8,6 +8,14 @@ namespace App\Constants;
 class SellerConstants
 {
     /**
+     * Auto pay (lenh orders:auto-pay, 15 phut/lan) CHI chay cho cac seller nay — don cua seller khac
+     * bo qua ngay tu buoc chon don (khong tu thanh toan, khong ghi "payment blocked").
+     * Thanh toan tay (admin "Pay now", lenh orders:process) khong bi gioi han.
+     * 13 = felineez, 63 = Unico (25/12/2026).
+     */
+    public const AUTO_PAY_SELLER_IDS = [13, 63];
+
+    /**
      * List of usernames allowed to have unlimited debt (bypass max_debit check)
      * Case-sensitive! Username must match exactly.
      * 

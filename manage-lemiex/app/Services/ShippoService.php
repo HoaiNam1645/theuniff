@@ -28,7 +28,8 @@ class ShippoService
         ?array $package = null,
         string $serviceCode = 'usps_ground_advantage',
         ?array $customsInfo = null,
-        ?bool $testLabel = null
+        ?bool $testLabel = null,
+        bool $bypassAddressValidation = false
     ): array {
         try {
             $fromAddress = $fromAddress ?? $this->getDefaultFromAddress();
@@ -43,6 +44,11 @@ class ShippoService
                 'async' => false,
             ];
 
+            // "Ship anyway": skip the carrier's address check (only when explicitly asked)
+            if ($bypassAddressValidation) {
+                $shipmentPayload['extra'] = ['bypass_address_validation' => true];
+            }
+
             // Add customs for international
             if ($customsInfo) {
                 $shipmentPayload['customs_declaration'] = $this->formatShippoCustoms($customsInfo);
@@ -53,6 +59,7 @@ class ShippoService
             Log::info('Shippo API Create Shipment Request', [
                 'service_code' => $serviceCode,
                 'test_mode' => $testLabel,
+                'bypass_address_validation' => $bypassAddressValidation,
                 'to_address' => $toAddress,
             ]);
 

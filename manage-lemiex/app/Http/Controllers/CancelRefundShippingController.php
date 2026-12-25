@@ -42,7 +42,7 @@ class CancelRefundShippingController extends Controller
             $note = $request->input('note', '');
 
             // Load order with relations
-            $order = Order::with(['seller.profile', 'items.productions', 'items.variant'])
+            $order = Order::with(['seller.profile', 'items.productions', 'items.productVariant'])
                 ->find($orderId);
 
             if (!$order) {
@@ -170,8 +170,8 @@ class CancelRefundShippingController extends Controller
                 }
 
                 // If order was in pending_stock, we need to release pending_demand immediately
-                if ($currentStatus === OrderFulfillStatus::PENDING_STOCK && $item->variant) {
-                    $variant = $item->variant;
+                if ($currentStatus === OrderFulfillStatus::PENDING_STOCK && $item->productVariant) {
+                    $variant = $item->productVariant;
                     if ($variant->pending_demand >= $item->quantity) {
                         $variant->decrement('pending_demand', $item->quantity);
                         Log::info("Decremented pending_demand for variant {$variant->id}", [

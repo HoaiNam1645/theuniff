@@ -82,11 +82,23 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID'),
         // New-order notifications for watched sellers (e.g. 42, 43)
         'new_order_chat_id' => env('TELEGRAM_NEW_ORDER_CHAT_ID', '-5262364635'),
+        'new_order_thread_id' => env('TELEGRAM_NEW_ORDER_THREAD_ID'),
         'new_order_seller_ids' => env('TELEGRAM_NEW_ORDER_SELLER_IDS', '42,43'),
         // Per-item note notifications (one message per item that has a note), on create & update.
         'item_note_chat_id' => env('TELEGRAM_ITEM_NOTE_CHAT_ID', '-5563645925'),
+        'item_note_thread_id' => env('TELEGRAM_ITEM_NOTE_THREAD_ID'),
         // Order-level note notifications. Unset = reuse the item-note group above.
         'order_note_chat_id' => env('TELEGRAM_ORDER_NOTE_CHAT_ID'),
+        'order_note_thread_id' => env('TELEGRAM_ORDER_NOTE_THREAD_ID'),
+        'track_report_chat_id' => env('TELEGRAM_TRACK_REPORT_CHAT_ID'),
+        'track_report_thread_id' => env('TELEGRAM_TRACK_REPORT_THREAD_ID'),
+        'missing_fee_chat_id' => env('TELEGRAM_MISSING_FEE_CHAT_ID'),
+        'missing_fee_thread_id' => env('TELEGRAM_MISSING_FEE_THREAD_ID'),
+    ],
+
+    'label_ocr' => [
+        'python' => env('LABEL_OCR_PYTHON', '/var/www/Lemiex-convert-file/venv/bin/python'),
+        'api_dir' => env('LABEL_OCR_API_DIR', '/var/www/Lemiex-convert-file/api'),
     ],
 
     /*

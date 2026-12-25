@@ -4,10 +4,12 @@ namespace App\Jobs;
 
 use App\Constants\OrderStatus;
 use App\Constants\SellerConstants;
+use App\Enums\ProductCategoryType;
 use App\Models\Order;
 use App\Models\OrderPanel;
 use App\Models\Timeline;
 use App\Models\Transaction;
+use App\Services\OrderPaymentTimelineService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -54,6 +56,8 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
      */
     public function handle(): void
     {
+        $order = null;
+
         try {
             // Load order with seller
             $order = Order::with(['seller.profile'])->find($this->orderId);
@@ -78,6 +82,9 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                     'order_id' => $this->orderId,
                     'seller_id' => $order->seller_id
                 ]);
+                $this->recordPaymentBlocked($order, 'seller or profile not found', [
+                    'seller' => $order->seller_id,
+                ]);
                 return;
             }
 
@@ -95,8 +102,27 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                         'seller_id' => $order->seller_id,
                         'missing' => $missingSizes,
                     ]);
+                    $this->recordPaymentBlocked($order, 'missing print size', [
+                        'missing' => $missingSizes,
+                    ]);
                     return;
                 }
+            }
+
+            // EMB-file gate: vi tri theu co file EMB sai (anh, link khac, khong doc duoc so mui)
+            // thi KHONG thanh toan — ap dung ca autopay lan admin "pay now" (force).
+            $embSai = array_merge(
+                \App\Services\EmbConvService::viTriEmbSai($order),
+                // Mat No Design chua co file theu: chua co gi de san xuat.
+                \App\Services\EmbConvService::matNoDesignChuaCoFile($order)
+            );
+            if (!empty($embSai)) {
+                Log::warning('PayOrderJob: blocked — invalid EMB file', [
+                    'order_id' => $this->orderId,
+                    'sides' => $embSai,
+                ]);
+                $this->recordPaymentBlocked($order, 'invalid EMB file', ['sides' => $embSai]);
+                return;
             }
 
             // Eligibility gates (production flag, order status, required files) —
@@ -108,6 +134,9 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                         'order_id' => $this->orderId,
                         'seller_id' => $seller->id
                     ]);
+                    $this->recordPaymentBlocked($order, 'seller production is disabled', [
+                        'seller' => $seller->username,
+                    ]);
                     return;
                 }
 
@@ -116,6 +145,9 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                     Log::info('PayOrderJob: Order status not eligible for payment', [
                         'order_id' => $this->orderId,
                         'status' => $order->fulfill_status
+                    ]);
+                    $this->recordPaymentBlocked($order, 'order status is not eligible', [
+                        'status' => $order->fulfill_status,
                     ]);
                     return;
                 }
@@ -126,6 +158,9 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                     Log::info('PayOrderJob: Order missing required files', [
                         'order_id' => $this->orderId,
                         'missing_files' => $missingFiles
+                    ]);
+                    $this->recordPaymentBlocked($order, 'missing required files', [
+                        'missing' => $missingFiles,
                     ]);
                     return;
                 }
@@ -142,6 +177,9 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                 Log::info('PayOrderJob: Order total cost is zero or negative', [
                     'order_id' => $this->orderId,
                     'total_cost' => $totalCost
+                ]);
+                $this->recordPaymentBlocked($order, 'order total cost is zero or negative', [
+                    'total_cost' => $totalCost,
                 ]);
                 return;
             }
@@ -168,6 +206,13 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                         'new_balance' => $newBalance,
                         'shortage' => $shortage,
                         'has_unlimited_debt' => $hasUnlimitedDebt
+                    ]);
+                    $this->recordPaymentBlocked($order, 'insufficient credit', [
+                        'seller' => $seller->username,
+                        'wallet_balance' => $walletBalance,
+                        'max_debit' => $maxDebit,
+                        'total_cost' => $totalCost,
+                        'shortage' => $shortage,
                     ]);
                     return;
                 }
@@ -203,6 +248,12 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
+
+            if ($order) {
+                $this->recordPaymentBlocked($order, 'payment job failed', [
+                    'error' => $e->getMessage(),
+                ]);
+            }
 
             throw $e; // Re-throw to trigger retry
         }
@@ -249,9 +300,34 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
 
         foreach ($order->items as $item) {
             $metas = $item->metas;
+            // Hang theu "No Design": Lemiex tu lam design roi up PES. Truoc day duoc mien kiem
+            // tra file nen don paid + len CONFIRM truoc khi co PES. Nay phai cho PES nhu hang theu khac.
+            $noDesignTheu = $item->method !== ProductCategoryType::PRINT && $item->is_no_design;
+            $choPesNoDesign = "Item#{$item->id}:pes (no design, waiting for PES)";
 
             if (!$metas || $metas->isEmpty()) {
-                continue; // No metas at all, might be print order
+                if ($noDesignTheu) {
+                    $missingFiles[] = $choPesNoDesign;
+                } elseif ($item->method !== ProductCategoryType::PRINT) {
+                    $missingFiles[] = "Item#{$item->id}:design_file";
+                }
+                continue;
+            }
+
+            $luongEmb = \App\Services\EmbConvService::enabled();
+
+            if ($noDesignTheu) {
+                $coPes = $metas
+                    ->whereIn('meta_key', ['front', 'back', 'sleeve_left', 'sleeve_right', 'neck'])
+                    ->contains(fn ($meta) => !empty($meta->meta_value));
+                // Luong EMB: Lemiex up EMB (da doc duoc so mui) la du, khong can PES.
+                if (!$coPes && $luongEmb && \App\Services\EmbConvService::coEmbDaDoc($metas)) {
+                    $coPes = true;
+                }
+                if (!$coPes) {
+                    $missingFiles[] = $choPesNoDesign;
+                    continue;
+                }
             }
 
             // Get base keys (front, back, sleeve_left, sleeve_right, neck)
@@ -260,8 +336,28 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
                 ->pluck('meta_key')
                 ->toArray();
 
-            // If no design files at all, skip this item (might be print order)
+            $hasDesignInput = !empty($baseKeys) || $metas
+                ->filter(function ($meta) {
+                    return preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_(emb|pes_original)$/', $meta->meta_key)
+                        && !empty($meta->meta_value);
+                })
+                ->isNotEmpty();
+
+            // Luong EMB: mat chi co EMB (chua co PES) phai doc duoc so mui, neu khong phi = $0.
+            if ($luongEmb && $item->method !== ProductCategoryType::PRINT) {
+                $thieuSoMui = \App\Services\EmbConvService::matThieuSoMui($item->id, $metas);
+                if (!empty($thieuSoMui)) {
+                    array_push($missingFiles, ...$thieuSoMui);
+                    continue;
+                }
+            }
+
+            // Printed items can proceed without embroidery files. Embroidery items must
+            // have at least one real input file (PES or EMB), not only QR/label metadata.
             if (empty($baseKeys)) {
+                if ($item->method !== ProductCategoryType::PRINT && !$hasDesignInput) {
+                    $missingFiles[] = "Item#{$item->id}:design_file";
+                }
                 continue;
             }
 
@@ -376,6 +472,11 @@ class PayOrderJob implements ShouldQueue, ShouldBeUnique
 
             throw $e;
         }
+    }
+
+    private function recordPaymentBlocked(Order $order, string $reason, array $context = []): void
+    {
+        app(OrderPaymentTimelineService::class)->recordBlocked($order, $reason, $context);
     }
 
     /**

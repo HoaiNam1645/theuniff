@@ -57,6 +57,10 @@ Route::group(['prefix' => 'auth'], function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me'])->middleware('jwt.auth');
+    Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])
+        ->middleware(\App\Http\Middleware\JWTAuthMiddleware::class);
+    Route::put('/password', [\App\Http\Controllers\ProfileController::class, 'changePassword'])
+        ->middleware(\App\Http\Middleware\JWTAuthMiddleware::class);
 });
 
 Route::group(['prefix' => 'users', 'middleware' => 'admin'], function () {
@@ -97,6 +101,7 @@ Route::group(['prefix' => 'orders', 'middleware' => 'jwt.auth'], function () {
     Route::get('/export.csv', [OrderController::class, 'exportOrdersCsv']); // Export orders with current filters
     // Route::post('/create', [OrderController::class, 'createOrder'])->middleware(['rate.limit.api.key', 'seller']);
     Route::put('/update', [OrderController::class, 'updateOrder']);
+    Route::post('/{id}/add-items', [OrderController::class, 'addItemsToEmptyOrder'])->whereNumber('id');
     Route::get('/fulfill-statuses', [OrderFulfillStatusController::class, 'getFulfillStatuses']);
     Route::get('/embroidery-types', [OrderController::class, 'getEmbroideryTypes']);
     Route::put('/change-fulfill-status', [OrderFulfillStatusController::class, 'changeFulfillStatus']);
@@ -171,11 +176,20 @@ Route::group(['prefix' => 'seller-panels', 'middleware' => ['jwt.auth', 'admin']
     Route::delete('/{id}', [\App\Http\Controllers\SellerPanelController::class, 'destroy']);
 });
 
-// Design files management (admin only): upload/replace design files per order item side
+// Design queue supports JWT or the dedicated design API key in the controller.
+Route::get('/designs', [\App\Http\Controllers\DesignController::class, 'index']);
+Route::get('/designs/items/{item}/emb-preview/{side}', [\App\Http\Controllers\DesignController::class, 'embPreview'])
+    ->where('item', '[0-9]+')
+    ->where('side', 'front|back|sleeve_left|sleeve_right');
+Route::get('/designs/items/{item}/logs', [\App\Http\Controllers\DesignController::class, 'logs'])
+    ->where('item', '[0-9]+');
+Route::post('/designs/update-file', [\App\Http\Controllers\DesignController::class, 'updateFile']);
+
+// Design file and workflow management remain admin-only.
 Route::group(['prefix' => 'designs', 'middleware' => ['jwt.auth', 'admin']], function () {
-    Route::get('/', [\App\Http\Controllers\DesignController::class, 'index']);
     Route::post('/upload', [\App\Http\Controllers\DesignController::class, 'upload']);
     Route::delete('/file/{id}', [\App\Http\Controllers\DesignController::class, 'deleteFile'])->where('id', '[0-9]+');
+    Route::put('/items/{item}/status', [\App\Http\Controllers\DesignController::class, 'updateStatus'])->where('item', '[0-9]+');
 });
 
 // Stores API (requires authentication)
@@ -223,6 +237,7 @@ Route::get('/print/all-variants', [ProductController::class, 'getAllPrintVariant
 Route::get('/metadata/embroidery-types', [MetadataController::class, 'getEmbroideryTypes']);
 Route::get('/metadata/fulfillment-priorities', [MetadataController::class, 'getFulfillmentPriorities']);
 Route::get('/metadata/shipping-methods', [MetadataController::class, 'getShippingMethods']);
+Route::get('/metadata/features', [MetadataController::class, 'getFeatures']);
 
 // Products API (requires authentication)
 Route::group(['prefix' => 'products', 'middleware' => 'jwt.auth'], function () {

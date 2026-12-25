@@ -5,6 +5,7 @@ import { getOrderStatusLabel } from '../../utils/orderStatus';
 import { Html5Qrcode } from 'html5-qrcode';
 import { AlertTriangle, Camera, Package, Palette, Check, Circle, Hourglass, ChevronDown, ChevronRight, ChevronLeft, ImageOff } from 'lucide-react';
 import FallbackImage from '../../components/FallbackImage/FallbackImage';
+import { useEmbFlow } from '../../utils/features';
 import './TrackOrder.css';
 
 // Google Drive "/file/d/{id}/view" links don't render as <img>. Convert any Drive
@@ -34,6 +35,7 @@ const TrackOrder = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [orderData, setOrderData] = useState(null);
+  const embFlow = useEmbFlow(orderData?.order);
   const [expandedItems, setExpandedItems] = useState({});
   // Per-item note editing (keyed by item id) + which item is currently saving
   const [itemNotes, setItemNotes] = useState({});
@@ -640,6 +642,10 @@ const TrackOrder = () => {
       return `${positionLabel} IMAGE`;
     }
 
+    // Luồng EMB: tên file EMB gốc (file_info.filename), không còn đuôi .pes.
+    if (embFlow) {
+      return `${positionLabel}: ${design.design_filename || `${orderId}_${item.id}_${design.position}`}`;
+    }
     return `${positionLabel}: ${design.pes_filename || `${orderId}_${item.id}_${design.position}.pes`}`;
   };
 

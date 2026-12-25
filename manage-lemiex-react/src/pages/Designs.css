@@ -39,6 +39,13 @@
   max-width: 100%;
 }
 
+.design-file-slot {
+  min-width: 18px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
 .design-file-thumb {
   display: block;
   width: 48px;
@@ -91,4 +98,48 @@
 .design-upload-btn.busy {
   opacity: 0.6;
   cursor: progress;
+}
+
+.design-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.design-status-cell select {
+  min-width: 105px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-primary);
+  padding: 5px 7px;
+}
+
+.design-log-btn {
+  display: inline-flex;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  padding: 5px;
+  cursor: pointer;
+}
+
+.design-log-list {
+  display: grid;
+  gap: 8px;
+}
+
+.design-log-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.7fr) minmax(150px, 1.5fr) auto;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-primary);
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.design-log-row time {
+  color: var(--color-text-secondary);
+  font-size: 12px;
 }

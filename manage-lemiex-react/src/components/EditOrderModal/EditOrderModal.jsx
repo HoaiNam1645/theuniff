@@ -8,14 +8,21 @@ import tierService from '../../services/tierService';
 import { SHIPPING_METHODS, SHIPPING_SERVICES, FULFILLMENT_PRIORITIES } from '../../constants/orderConstants';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
 import FileUploadInput from '../FileUploadInput/FileUploadInput';
+import AddItemsPanel from './AddItemsPanel';
+import { useEmbFlow } from '../../utils/features';
+import FieldErrors from '../FieldErrors/FieldErrors';
+import { docLoiApi, tomTatLoi, tachDuongLoi, cuonToiLoiDau, NHAN_VI_TRI } from '../../utils/apiErrors';
 import './EditOrderModal.css';
 
 const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
     const { t } = useTranslation();
     const toast = useToast();
     const [order, setOrder] = useState(null);
+    const embFlow = useEmbFlow(order || initialOrder);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    // Lỗi validate theo thiết kế: key `${itemId}|${position}` (vd file EMB không đọc được)
+    const [loiThietKe, setLoiThietKe] = useState({});
     const [blockReason, setBlockReason] = useState(null);
 
     // Form State
@@ -38,6 +45,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
     });
 
     const [items, setItems] = useState([]);
+    const [originalItems, setOriginalItems] = useState([]);
     const [printSizes, setPrintSizes] = useState([]); // [{ value, label }] valid khổ options
 
     const isPrintOrder = order?.order_type === 'Tumbler';
@@ -53,6 +61,29 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             { value: 'sleeve_right', label: 'Right Sleeve' },
             { value: 'neck', label: 'Neck' },
         ];
+
+    // Ảnh xem trước của 1 vị trí thiết kế + trạng thái khi chưa có ảnh.
+    // Thêu: ảnh vẽ từ file EMB (emb_preview_url). Hàng in: ảnh thiết kế in (pdf_url).
+    const xemTruocThietKe = (item, design) => {
+        if (isPrintOrder) {
+            return { anh: design.pdf_url || null, nhan: t('editOrder.previewNoFile', 'Chưa có file') };
+        }
+        const goc = originalItems.find((o) => o.id === item.id)?.designs?.find((d) => d.position === design.position);
+        if (design.emb_url && (design.emb_url || '') !== (goc?.emb_url || '')) {
+            return { anh: null, nhan: t('editOrder.previewAfterSave', 'Lưu để tạo preview') };
+        }
+        const anh = design.emb_preview_url || (!embFlow ? design.pdf_url : null) || null;
+        if (anh) return { anh, nhan: null };
+        return {
+            anh: null,
+            nhan: design.emb_url ? t('editOrder.previewProcessing', 'Đang xử lý…') : t('editOrder.previewNoFile', 'Chưa có file'),
+        };
+    };
+
+    const formatStitches = (value) => {
+        const count = Number(value);
+        return Number.isFinite(count) && count > 0 ? count.toLocaleString() : 'N/A';
+    };
 
     useEffect(() => {
         fetchOrderDetails();
@@ -149,8 +180,11 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
         // the production link — see handleSubmit. New designs start with an empty pes_input.
         clonedItems.forEach(it => (it.designs || []).forEach(d => {
             d.pes_input = d.pes_original_url || d.pes_url || '';
+            d.dst_input = d.dst_source_url || d.dst_url || '';
+            d.dst_filename = d.dst_source_name || '';
         }));
         setItems(clonedItems);
+        setOriginalItems(JSON.parse(JSON.stringify(clonedItems)));
     };
 
     const handleChange = (e) => {
@@ -165,6 +199,16 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
     };
 
     const handleDesignChange = (itemIndex, designIndex, field, value) => {
+        const viTriSua = items[itemIndex]?.designs?.[designIndex]?.position;
+        if (viTriSua) {
+            const k = `${items[itemIndex].id}|${viTriSua}`;
+            setLoiThietKe((cu) => {
+                if (!cu[k]) return cu;
+                const conLai = { ...cu };
+                delete conLai[k];
+                return conLai;
+            });
+        }
         const newItems = [...items];
         if (!newItems[itemIndex].designs) newItems[itemIndex].designs = [];
         newItems[itemIndex].designs[designIndex][field] = value;
@@ -179,7 +223,10 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             pdf_url: '',
             emb_url: '',
             pes_url: '',
-            pes_input: ''
+            pes_input: '',
+            dst_input: '',
+            dst_filename: '',
+            manual_stitch_count: ''
         });
         setItems(newItems);
     };
@@ -192,6 +239,8 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
 
     const handleSubmit = async () => {
         if (blockReason) return;
+        let lineItemsGui = []; // dung de gan loi API (theo chi so payload) ve dung item/vi tri
+        setLoiThietKe({});
 
         try {
             setSaving(true);
@@ -211,9 +260,79 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             // Determine order type based on convert_label matches Backend Logic
             const calculatedOrderType = !order.convert_label ? 'seller_ship' : 'label_ship';
 
+            // Only send changed items/sides so large orders are not fully reprocessed.
+            const changedItems = items.flatMap(item => {
+                const originalItem = originalItems.find(original => original.id === item.id);
+                if (!originalItem) return [];
+
+                const itemPatch = {
+                    item_id: item.id,
+                    variant_id: item.variant_id,
+                    method: item.method,
+                };
+
+                ['mockup', 'mockup_back', 'note'].forEach(field => {
+                    if (cleanValue(item[field]) !== cleanValue(originalItem[field])) {
+                        itemPatch[field] = cleanValue(item[field]);
+                    }
+                });
+
+                const originalDesigns = new Map(
+                    (originalItem.designs || []).map(design => [design.position, design])
+                );
+                const changedDesigns = [];
+
+                (item.designs || []).forEach(design => {
+                    if (!design.position) return;
+
+                    const original = originalDesigns.get(design.position);
+                    const filePatch = { key: design.position };
+                    const addIfChanged = (payloadKey, currentValue, originalValue) => {
+                        if (cleanValue(currentValue) !== cleanValue(originalValue)) {
+                            filePatch[payloadKey] = cleanValue(currentValue);
+                        }
+                    };
+
+                    if (isPrintOrder) {
+                        addIfChanged('url', design.pdf_url, original?.pdf_url);
+                    } else {
+                        addIfChanged('url_emb', design.emb_url, original?.emb_url);
+                        if (!embFlow) {
+                            addIfChanged('url_pes', design.pes_input, original?.pes_input);
+                            addIfChanged('url_dst', design.dst_input, original?.dst_input);
+                            if (design.dst_input !== original?.dst_input && design.dst_filename) {
+                                filePatch.dst_filename = design.dst_filename;
+                            }
+                        }
+                    }
+                    addIfChanged('size', design.print_size, original?.print_size);
+
+                    if (!embFlow) {
+                        const normalizeStitchCount = value => {
+                            const cleaned = cleanValue(value);
+                            return cleaned === null ? null : Number(cleaned);
+                        };
+                        const stitchCount = normalizeStitchCount(design.manual_stitch_count);
+                        const originalStitchCount = normalizeStitchCount(original?.manual_stitch_count);
+                        if (stitchCount !== originalStitchCount) {
+                            filePatch.manual_stitch_count = stitchCount;
+                        }
+                    }
+
+                    if (Object.keys(filePatch).length > 1) changedDesigns.push(filePatch);
+                });
+
+                if (changedDesigns.length > 0) itemPatch.print_files = changedDesigns;
+
+                return Object.keys(itemPatch).some(key => !['item_id', 'variant_id', 'method'].includes(key))
+                    ? [itemPatch]
+                    : [];
+            });
+
             // Construct payload matching UpdateOrderLabelShipRequest
             const payload = {
                 id: order.id,
+                partial_update: true,
                 order_type: calculatedOrderType,
                 ref_id: order.ref_id,
                 api_key: order.store.api_key,
@@ -241,49 +360,10 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                     phone: cleanValue(formData.phone),
                 },
 
-                // Line Items
-                line_items: items.map(item => ({
-                    // Required fields
-                    variant_id: item.variant_id,
-                    product_name: item.product_name,
-                    quantity: parseInt(item.quantity) || 0,
-
-                    // Updatable fields
-                    mockup: cleanValue(item.mockup),
-                    mockup_back: cleanValue(item.mockup_back),
-                    note: cleanValue(item.note),
-
-                    // Map designs to print_files - include if has position and at least one URL
-                    print_files: (item.designs || [])
-                        .filter(d => d.position && (d.pdf_url || d.emb_url || d.pes_url || d.pes_input))
-                        .map(d => {
-                            const file = {
-                                key: d.position,
-                                url: d.pdf_url || null,
-                                size: cleanValue(d.print_size),
-                            };
-
-                            if (!isPrintOrder) {
-                                // The PES input shows the original link (pes_input). Only submit it when the
-                                // user actually changed it from what we displayed; otherwise keep the
-                                // production B2 link (pes_url) so the update flow / production stay unchanged.
-                                const shownDefault = d.pes_original_url || d.pes_url || '';
-                                const typed = (d.pes_input ?? '').trim();
-                                if (typed === '') {
-                                    file.url_pes = null;
-                                } else if (typed === shownDefault && d.pes_url) {
-                                    file.url_pes = d.pes_url; // unchanged → keep B2, no re-push
-                                } else {
-                                    file.url_pes = typed;     // genuinely changed/new → submit it
-                                }
-                                file.url_emb = d.emb_url || null;
-                            }
-
-                            return file;
-                        })
-                }))
             };
 
+            if (changedItems.length > 0) payload.line_items = changedItems;
+            lineItemsGui = changedItems;
             // Call API with single payload
             const response = await orderService.updateOrder(payload);
 
@@ -301,13 +381,27 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             }
         } catch (err) {
             console.error('Update Form Error:', err);
-            // Handle validation errors from backend
-            if (err.response?.data?.errors) {
-                const errorMsg = Object.values(err.response.data.errors).flat().join('\n');
-                toast.error(errorMsg);
-            } else {
-                toast.error(err.response?.data?.message || err.message || 'Failed to update order');
-            }
+            // Lỗi validate: gắn dưới đúng ô thiết kế + toast tóm tắt "Item 2 · Front: ...".
+            // Đường lỗi theo chỉ số trong payload (chỉ gồm item có sửa) -> tra ngược bằng item_id + key.
+            const loi = docLoiApi(err);
+            const theoThietKe = {};
+            Object.entries(loi.fieldErrors).forEach(([duong, ds]) => {
+                const p = tachDuongLoi(duong);
+                const li = p ? lineItemsGui[p.itemIndex] : null;
+                const viTri = li && p.fileIndex !== null ? li.print_files?.[p.fileIndex]?.key : null;
+                if (li && viTri) {
+                    const k = `${li.item_id}|${viTri}`;
+                    theoThietKe[k] = [...(theoThietKe[k] || []), ...ds];
+                }
+            });
+            setLoiThietKe(theoThietKe);
+            toast.error(tomTatLoi(loi, (i, j) => {
+                const li = lineItemsGui[i];
+                const stt = li ? items.findIndex((it) => it.id === li.item_id) + 1 : i + 1;
+                const viTri = li && j !== null ? li.print_files?.[j]?.key : null;
+                return { item: `Item ${stt}`, viTri: viTri ? (NHAN_VI_TRI[viTri] || viTri) : undefined };
+            }) || 'Failed to update order');
+            if (Object.keys(theoThietKe).length) cuonToiLoiDau();
         } finally {
             setSaving(false);
         }
@@ -320,8 +414,8 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
             <div className="eom-modal" onClick={e => e.stopPropagation()}>
                 <div className="eom-header">
                     <div>
-                        <h2>{t('editOrder.title', 'Edit Order')} #{order ? order.order_stt : '...'}</h2>
-                        <p className="eom-subtitle">{t('editOrder.reference', 'Reference')}: {order?.ref_id}</p>
+                        {/* Chỉ hiện mã đơn ở góc trái */}
+                        <h2 title={t('editOrder.title', 'Edit Order')}>#{order ? order.id : '...'}</h2>
                     </div>
                     <button className="eom-close-btn" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
                 </div>
@@ -535,6 +629,14 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                     {/* Order Items */}
                                     <div className="eom-form-section">
                                         <h3 className="eom-section-title">{t('orders.detail.orderItems', 'Order Items')}</h3>
+                                        {items.length === 0 && (
+                                            <AddItemsPanel
+                                                order={order}
+                                                printSizes={printSizes}
+                                                disabled={!!blockReason}
+                                                onDone={(data) => { onSuccess?.(data); onClose(); }}
+                                            />
+                                        )}
                                         <div className="eom-items-list">
                                             {items.map((item, index) => (
                                                 <div key={item.id || index} className="eom-item-card">
@@ -603,7 +705,32 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
 
                                                             <div className="eom-design-list">
                                                                 {item.designs && item.designs.map((design, dIndex) => (
-                                                                    <div key={dIndex} className="eom-design-card">
+                                                                    <div key={dIndex} className="eom-design-card eom-design-card--preview">
+                                                                        {/* Xem trước thiết kế (ảnh vẽ từ EMB), bấm để mở ảnh lớn */}
+                                                                        {(() => {
+                                                                            const xt = xemTruocThietKe(item, design);
+                                                                            return xt.anh ? (
+                                                                                <a
+                                                                                    key={xt.anh}
+                                                                                    href={xt.anh}
+                                                                                    target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    className="eom-design-preview"
+                                                                                    title={t('editOrder.openPreview', 'Mở ảnh lớn')}
+                                                                                >
+                                                                                    <img
+                                                                                        src={xt.anh}
+                                                                                        alt={`${design.position || ''} preview`}
+                                                                                        loading="lazy"
+                                                                                        onError={(e) => { e.currentTarget.parentElement.classList.add('is-broken'); }}
+                                                                                    />
+                                                                                    <span className="eom-design-preview-broken">{t('editOrder.mockupBroken', 'Không tải được ảnh')}</span>
+                                                                                </a>
+                                                                            ) : (
+                                                                                <div className="eom-design-preview is-empty">{xt.nhan}</div>
+                                                                            );
+                                                                        })()}
+                                                                        <div className="eom-design-main">
                                                                         {/* Position Header */}
                                                                         <div className="eom-design-header">
                                                                             <div className="eom-design-header-left">
@@ -633,6 +760,32 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                         <option value={design.print_size}>{design.print_size} (cũ)</option>
                                                                                     )}
                                                                                 </select>
+                                                                                {/* Luồng EMB: số mũi đọc từ EMB, không nhập tay */}
+                                                                                {!embFlow && (
+                                                                                    <input
+                                                                                        className="eom-input-sm eom-stitch-input"
+                                                                                        type="number"
+                                                                                        min="0"
+                                                                                        step="1"
+                                                                                        inputMode="numeric"
+                                                                                        title={t('editOrder.manualStitchCount', 'Manual stitch count')}
+                                                                                        placeholder={t('editOrder.manualStitchCountShort', 'Manual stitches')}
+                                                                                        value={design.manual_stitch_count ?? ''}
+                                                                                        onChange={(e) => handleDesignChange(index, dIndex, 'manual_stitch_count', e.target.value)}
+                                                                                    />
+                                                                                )}
+                                                                                {/* Luồng EMB: không hiện số mũi ở Edit Order */}
+                                                                                {!embFlow && (
+                                                                                    <span
+                                                                                        className="eom-dst-stitch-badge"
+                                                                                        title={design.stitch_source === 'emb'
+                                                                                            ? t('editOrder.embStitchCount', 'Stitch count read from EMB')
+                                                                                            : (embFlow ? t('editOrder.stitchCount', 'Stitch count') : t('editOrder.dstStitchCount', 'DST stitch count'))}
+                                                                                    >
+                                                                                        {design.stitch_source === 'emb' ? 'EMB' : (embFlow ? t('editOrder.stitchesShort', 'Stitches') : 'DST')} {formatStitches(design.stitch_count)}
+                                                                                        {design.color_count != null && ` · ${design.color_count} ${t('orders.items.colorsShort', 'colors')}`}
+                                                                                    </span>
+                                                                                )}
                                                                             </div>
                                                                             <button
                                                                                 className="eom-btn-remove-mini"
@@ -645,8 +798,9 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
 
                                                                         {/* File URLs */}
                                                                         <div className="eom-design-files">
-                                                                            {/* Image/PDF URL */}
-                                                                            <div className="eom-file-row">
+                                                                            {/* Image/PDF URL — Luồng EMB: thêu không còn PDF (hàng in vẫn giữ ô ảnh IMG) */}
+                                                                            {(isPrintOrder || !embFlow) && (
+                                                                                                                                                        <div className="eom-file-row">
                                                                                 <label className="eom-file-label">
                                                                                     <span className="eom-file-badge pdf">{isPrintOrder ? 'IMG' : 'PDF'}</span>
                                                                                 </label>
@@ -655,7 +809,10 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                     onChange={(url) => handleDesignChange(index, dIndex, 'pdf_url', url)}
                                                                                     type="design"
                                                                                     placeholder={isPrintOrder ? 'Image URL' : 'PDF URL'}
+                                                                                    accept={isPrintOrder ? 'image/*,.pdf' : '.pdf'}
+                                                                                    embFlow={embFlow}
                                                                                     orderId={order.id}
+                                                                                    compact
                                                                                 />
                                                                                 {design.pdf_url && (
                                                                                     <a href={design.pdf_url} target="_blank" rel="noopener noreferrer" className="eom-file-link" title={isPrintOrder ? 'View Image' : 'View PDF'}>
@@ -663,6 +820,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                     </a>
                                                                                 )}
                                                                             </div>
+                                                                            )}
 
                                                                             {!isPrintOrder && (
                                                                                 <>
@@ -675,8 +833,10 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             onChange={(url) => handleDesignChange(index, dIndex, 'emb_url', url)}
                                                                                             type="design"
                                                                                             placeholder="EMB URL"
-                                                                                            accept=".emb"
+                                                                                            accept={embFlow ? '.emb,.png,.jpg,.jpeg,.webp' : '.emb'}
+                                                                                            embFlow={embFlow}
                                                                                             orderId={order.id}
+                                                                                            compact
                                                                                         />
                                                                                         {design.emb_url && (
                                                                                             <a href={design.emb_url} target="_blank" rel="noopener noreferrer" className="eom-file-link" title="Xem EMB">
@@ -684,7 +844,11 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             </a>
                                                                                         )}
                                                                                     </div>
+                                                                                    <FieldErrors errors={loiThietKe[`${item.id}|${design.position}`]} />
 
+                                                                                    {/* Luồng EMB: không dùng file PES/DST nữa */}
+                                                                                    {!embFlow && (
+                                                                                    <>
                                                                                     <div className="eom-file-row">
                                                                                         <label className="eom-file-label">
                                                                                             <span className="eom-file-badge pes">PES</span>
@@ -695,6 +859,7 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             type="design"
                                                                                             placeholder="PES URL"
                                                                                             accept=".pes"
+                                                                                            embFlow={embFlow}
                                                                                             orderId={order.id}
                                                                                         />
                                                                                         {(design.pes_input || design.pes_url) && (
@@ -703,8 +868,30 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             </a>
                                                                                         )}
                                                                                     </div>
+                                                                                    <div className="eom-file-row">
+                                                                                        <label className="eom-file-label">
+                                                                                            <span className="eom-file-badge dst">DST</span>
+                                                                                        </label>
+                                                                                        <FileUploadInput
+                                                                                            value={design.dst_input || ''}
+                                                                                            onChange={(url) => handleDesignChange(index, dIndex, 'dst_input', url)}
+                                                                                            type="design"
+                                                                                            placeholder="DST URL"
+                                                                                            accept=".dst"
+                                                                                            embFlow={embFlow}
+                                                                                            orderId={order.id}
+                                                                                        />
+                                                                                        {design.dst_input && (
+                                                                                            <a href={design.dst_input} target="_blank" rel="noopener noreferrer" className="eom-file-link" title="Xem DST">
+                                                                                                <ExternalLink size={16} />
+                                                                                            </a>
+                                                                                        )}
+                                                                                    </div>
+                                                                                    </>
+                                                                                    )}
                                                                                 </>
                                                                             )}
+                                                                        </div>
                                                                         </div>
                                                                     </div>
                                                                 ))}

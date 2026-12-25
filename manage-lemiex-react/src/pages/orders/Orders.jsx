@@ -56,6 +56,8 @@ const Orders = () => {
       payment_status: [],
       date_from: '',
       date_to: '',
+      time_from: '',
+      time_to: '',
       sort_by: 'created_at',
       sort_order: 'asc',
       seller_id: '',
@@ -75,6 +77,8 @@ const Orders = () => {
     if (searchParams.get('size')) urlFilters.size = searchParams.get('size');
     if (searchParams.get('date_from')) urlFilters.date_from = searchParams.get('date_from');
     if (searchParams.get('date_to')) urlFilters.date_to = searchParams.get('date_to');
+    if (searchParams.get('time_from')) urlFilters.time_from = searchParams.get('time_from');
+    if (searchParams.get('time_to')) urlFilters.time_to = searchParams.get('time_to');
     if (searchParams.get('sort_by')) urlFilters.sort_by = searchParams.get('sort_by');
     if (searchParams.get('sort_order')) urlFilters.sort_order = searchParams.get('sort_order');
     if (searchParams.get('seller_id')) urlFilters.seller_id = searchParams.get('seller_id');
@@ -160,6 +164,8 @@ const Orders = () => {
       // Always add date range if set
       if (newFilters.date_from) params.set('date_from', newFilters.date_from);
       if (newFilters.date_to) params.set('date_to', newFilters.date_to);
+    if (newFilters.time_from) params.set('time_from', newFilters.time_from);
+    if (newFilters.time_to) params.set('time_to', newFilters.time_to);
       // Add sort options - compare with actual defaults (created_at, asc)
       if (newFilters.sort_by && newFilters.sort_by !== 'created_at') params.set('sort_by', newFilters.sort_by);
       if (newFilters.sort_order && newFilters.sort_order !== 'asc') params.set('sort_order', newFilters.sort_order);
@@ -1107,6 +1113,8 @@ const Orders = () => {
                   payment_status: [],
                   date_from: '',
                   date_to: '',
+                  time_from: '',
+                  time_to: '',
                   sort_by: 'created_at',
                   sort_order: 'asc',
                 })}>

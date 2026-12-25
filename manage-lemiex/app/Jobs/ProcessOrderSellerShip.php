@@ -107,9 +107,17 @@ class ProcessOrderSellerShip implements ShouldQueue
                 "{$username} create {$order->order_stt} order (SELLER SHIP)"
             );
 
-            // Step 14: Process PES conversion
-            Log::info('Starting PES conversion', ['order_id' => $this->orderId]);
-            $convertResult = $processingService->processConvert($order, $feeService, $this->tier);
+            // Step 14: Tinh phi theo so mui.
+            if (\App\Services\EmbConvService::enabled()) {
+                // LUONG EMB (thu nghiem): doc so mui/so mau thang tu file EMB, tinh phi ngay.
+                Log::info('Starting EMB read (embconv)', ['order_id' => $this->orderId]);
+                $convertResult = $processingService->processEmb($order, $feeService, $this->tier) > 0 ? 1 : 0;
+                $order->refresh();
+            } else {
+                // LUONG PES cu — tat khi EMBCONV_ENABLED=true.
+                Log::info('Starting PES conversion', ['order_id' => $this->orderId]);
+                $convertResult = $processingService->processConvert($order, $feeService, $this->tier);
+            }
 
             // Tem QR sinh o buoc truoc chua co bang mau (JSON convert chua ton
             // tai luc do). Sinh lai de tem in "Colors (N): so kim can chuan bi".

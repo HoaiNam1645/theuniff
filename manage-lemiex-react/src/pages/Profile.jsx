@@ -12,6 +12,7 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
@@ -60,13 +61,24 @@ const Profile = () => {
     e.preventDefault();
     setSaving(true);
     setSuccess(false);
+    setSaveError('');
 
-    // TODO: Implement update profile API
-    setTimeout(() => {
-      setSaving(false);
+    const result = await authService.updateProfile({
+      first_name: formData.first_name,
+      last_name: formData.last_name,
+      phone: formData.phone || null,
+      address: formData.address || null,
+      birthday: formData.birthday || null,
+      telegram_id: formData.telegram_id || null,
+    });
+    setSaving(false);
+    if (result.success) {
+      setUser(result.user);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
-    }, 1000);
+    } else {
+      setSaveError(result.message || 'Không thể cập nhật hồ sơ');
+    }
   };
 
   const handleCancel = () => {
@@ -151,6 +163,7 @@ const Profile = () => {
               <span>Cập nhật hồ sơ thành công!</span>
             </div>
           )}
+          {saveError && <div className="error-message">{saveError}</div>}
 
           <form onSubmit={handleSubmit} className="profile-form">
             <div className="form-row">

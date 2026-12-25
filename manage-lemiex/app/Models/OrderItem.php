@@ -84,4 +84,9 @@ class OrderItem extends Model
     {
         return $this->hasMany(OrderItemWorkflow::class);
     }
+
+    public function remakes(): HasMany
+    {
+        return $this->hasMany(OrderItemRemake::class);
+    }
 }

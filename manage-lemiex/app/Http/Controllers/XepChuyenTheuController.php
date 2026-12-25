@@ -36,17 +36,26 @@ class XepChuyenTheuController extends Controller
                 ->leftJoin('product_variants as pv', 'pv.variant_id', '=', 'oi.variant_id')
                 ->whereIn('o.fulfill_status', $trangThai)
                 ->whereNull('oi.deleted_at')
-                ->where('m.meta_key', 'like', '%\\_dst')
+                // Dong mau chi cua vi tri: `{vi_tri}_dst` (don luong PES); vi tri khong co DST (don luong
+                // EMB) thi lay `{vi_tri}_emb` — mau chi ghi san luc doc EMB. Co ca hai thi chi tinh DST.
+                ->where(function ($q) {
+                    $q->whereRaw("RIGHT(m.meta_key, 4) = '_dst'")
+                        ->orWhere(function ($q2) {
+                            $q2->whereRaw("RIGHT(m.meta_key, 4) = '_emb'")
+                                ->whereRaw("NOT EXISTS (SELECT 1 FROM order_item_metas d WHERE d.order_item_id = m.order_item_id"
+                                    . " AND d.meta_key = CONCAT(LEFT(m.meta_key, CHAR_LENGTH(m.meta_key) - 4), '_dst'))");
+                        });
+                })
                 ->whereNotNull('m.color_codes')
                 ->where('m.color_codes', '!=', '')
-                // Meta trung ten vi tri (vd `front`) chua link file PES
+                // Dong DST: meta trung ten vi tri (vd `front`) chua link file PES
                 ->leftJoin('order_item_metas as p', function ($join) {
                     $join->on('p.order_item_id', '=', 'm.order_item_id')
-                        ->whereRaw("p.meta_key = SUBSTRING_INDEX(m.meta_key, '_dst', 1)");
+                        ->whereRaw("RIGHT(m.meta_key, 4) = '_dst' AND p.meta_key = LEFT(m.meta_key, CHAR_LENGTH(m.meta_key) - 4)");
                 })
                 ->get([
                     'oi.id as item_id', 'o.id as order_id', 'o.order_stt',
-                    'o.fulfill_status', 'm.meta_key', 'm.color_codes',
+                    'o.fulfill_status', 'm.meta_key', 'm.meta_value as file_url', 'm.color_codes',
                     'm.color_count', 'pv.style', 'pv.color', 'pv.size',
                     'p.meta_value as pes_url',
                 ]);
@@ -66,16 +75,20 @@ class XepChuyenTheuController extends Controller
                         'size' => $d->size,
                         'vi_tri' => [],
                         'pes' => [],
+                        'emb' => [],
                         'ma_mau' => [],
                     ];
                 }
-                $viTri = str_replace('_dst', '', $d->meta_key);
+                $viTri = substr($d->meta_key, 0, -4); // bo `_dst` / `_emb`
                 $items[$id]['vi_tri'][] = $viTri;
-                if (!empty($d->pes_url)) {
+                if (str_ends_with($d->meta_key, '_emb')) {
+                    $items[$id]['emb'][$viTri] = $d->file_url; // don luong EMB: file may la EMB
+                } elseif (!empty($d->pes_url)) {
                     $items[$id]['pes'][$viTri] = $d->pes_url;
                 }
                 foreach (explode(' ', $d->color_codes) as $ma) {
-                    if ($ma !== '' && !in_array($ma, $items[$id]['ma_mau'], true)) {
+                    // `(null)`: mau trong file EMB khong co ma chi — khong dung de so trung (moi des deu co).
+                    if ($ma !== '' && $ma !== '(null)' && !in_array($ma, $items[$id]['ma_mau'], true)) {
                         $items[$id]['ma_mau'][] = $ma;
                     }
                 }

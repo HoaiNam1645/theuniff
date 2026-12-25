@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
+import { History, X } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 import PageHeader from '../components/PageHeader/PageHeader';
 import DataTable from '../components/DataTable/DataTable';
 import Pagination from '../components/Pagination/Pagination';
+import Modal from '../components/Modal/Modal';
 import designService from '../services/designService';
+import authService from '../services/authService';
 import './Designs.css';
 
 const SIDES = [
@@ -28,34 +30,54 @@ const isImageFile = (f) => {
 // One upload/replace cell for a given side of an order item.
 const SideCell = ({ row, side, busy, onUpload, onDelete, t }) => {
   const f = row.sides?.[side];
+  const files = f?.files || (f ? [f] : []);
+  const usedSlots = new Set(files.map((file) => Number(file.slot || 1)));
+  const nextSlot = [1, 2, 3, 4].find((slot) => !usedSlots.has(slot));
   return (
     <div className="design-side-cell">
-      {f ? (
-        <div className="design-file">
-          <a href={f.url} target="_blank" rel="noreferrer" title={f.file_name}>
-            {isImageFile(f)
-              ? <img src={f.url} alt="" className="design-file-thumb" loading="lazy" />
-              : t('designs.viewFile', 'View file')}
-          </a>
-          <button
-            type="button"
-            className="design-file-remove"
-            onClick={() => onDelete(row.item_id, side, f.design_item_id)}
-            title={t('common.delete', 'Delete')}
-          >
-            <X size={16} />
-          </button>
-        </div>
-      ) : null}
-      <label className={`design-upload-btn ${busy ? 'busy' : ''}`}>
-        {busy ? '…' : (f ? t('designs.replace', 'Replace') : t('designs.upload', 'Upload'))}
-        <input
-          type="file"
-          style={{ display: 'none' }}
-          disabled={busy}
-          onChange={(e) => { onUpload(row.item_id, side, e.target.files?.[0]); e.target.value = ''; }}
-        />
-      </label>
+      {files.map((file) => {
+        const preview = file.preview_url || file.url;
+        return (
+          <div className="design-file" key={`${side}-${file.slot || 1}`}>
+            <span className="design-file-slot">{file.slot || 1}</span>
+            <a href={file.url} target="_blank" rel="noreferrer" title={file.file_name}>
+              {(file.preview_url || isImageFile(file))
+                ? <img src={preview} alt="" className="design-file-thumb" loading="lazy" />
+                : t('designs.viewFile', 'View file')}
+            </a>
+            <label className={`design-upload-btn ${busy ? 'busy' : ''}`}>
+              {t('designs.replace', 'Replace')}
+              <input
+                type="file"
+                style={{ display: 'none' }}
+                disabled={busy}
+                onChange={(e) => { onUpload(row.item_id, side, e.target.files?.[0], file.slot || 1); e.target.value = ''; }}
+              />
+            </label>
+            {file.design_item_id && (
+              <button
+                type="button"
+                className="design-file-remove"
+                onClick={() => onDelete(row.item_id, side, file.design_item_id)}
+                title={t('common.delete', 'Delete')}
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {nextSlot && (
+        <label className={`design-upload-btn ${busy ? 'busy' : ''}`}>
+          {busy ? '…' : t('designs.uploadSlot', 'Add file {{slot}}', { slot: nextSlot })}
+          <input
+            type="file"
+            style={{ display: 'none' }}
+            disabled={busy}
+            onChange={(e) => { onUpload(row.item_id, side, e.target.files?.[0], nextSlot); e.target.value = ''; }}
+          />
+        </label>
+      )}
     </div>
   );
 };
@@ -63,6 +85,8 @@ const SideCell = ({ row, side, busy, onUpload, onDelete, t }) => {
 const Designs = () => {
   const { t } = useTranslation();
   const { success, error } = useToast();
+  const role = authService.getUser()?.role?.name || authService.getUser()?.role;
+  const canManage = role === 'Admin';
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,6 +95,8 @@ const Designs = () => {
   const [orderIdInput, setOrderIdInput] = useState('');
   const [refIdInput, setRefIdInput] = useState('');
   const [uploadingKey, setUploadingKey] = useState(null); // `${itemId}-${side}`
+  const [statusBusy, setStatusBusy] = useState(null);
+  const [logDialog, setLogDialog] = useState(null);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, per_page: 20, total: 0 });
 
   const loadDesigns = useCallback(async () => {
@@ -117,17 +143,14 @@ const Designs = () => {
     setFilters({ order_id: '', ref_id: '' });
   };
 
-  const handleUpload = async (itemId, side, file) => {
+  const handleUpload = async (itemId, side, file, slot = 1) => {
     if (!file) return;
     const key = `${itemId}-${side}`;
     setUploadingKey(key);
     try {
-      const res = await designService.upload(itemId, side, file);
+      const res = await designService.upload(itemId, side, file, slot);
       if (res.status && res.data) {
-        // Update just this cell so we don't reload the whole page
-        setItems((prev) => prev.map((it) => it.item_id === itemId
-          ? { ...it, sides: { ...it.sides, [side]: { design_item_id: res.data.design_item_id, file_name: res.data.file_name, url: res.data.url } } }
-          : it));
+        await loadDesigns();
         success(t('designs.uploaded', 'Uploaded'));
       } else {
         error(res.message || t('designs.uploadFailed', 'Upload failed'));
@@ -139,14 +162,39 @@ const Designs = () => {
     }
   };
 
+  const handleStatusChange = async (row, status) => {
+    setStatusBusy(row.item_id);
+    try {
+      const res = await designService.updateStatus(row.item_id, status);
+      if (!res.status) throw new Error(res.message || t('designs.statusFailed', 'Status update failed'));
+      setItems((prev) => prev.map((item) => item.item_id === row.item_id
+        ? { ...item, design_status: status, assignee: res.data?.assignee || null }
+        : item));
+      success(t('designs.statusUpdated', 'Design status updated'));
+    } catch (err) {
+      error(err.response?.data?.message || err.message || t('designs.statusFailed', 'Status update failed'));
+    } finally {
+      setStatusBusy(null);
+    }
+  };
+
+  const handleShowLogs = async (row) => {
+    setLogDialog({ row, loading: true, logs: [] });
+    try {
+      const res = await designService.logs(row.item_id);
+      setLogDialog({ row, loading: false, logs: res.data?.logs || [] });
+    } catch (err) {
+      setLogDialog(null);
+      error(err.response?.data?.message || t('designs.logsFailed', 'Failed to load design history'));
+    }
+  };
+
   const handleDelete = async (itemId, side, designItemId) => {
     if (!window.confirm(t('designs.confirmDelete', 'Remove this design file?'))) return;
     try {
       const res = await designService.deleteFile(designItemId);
       if (res.status) {
-        setItems((prev) => prev.map((it) => it.item_id === itemId
-          ? { ...it, sides: { ...it.sides, [side]: null } }
-          : it));
+        await loadDesigns();
         success(t('designs.removed', 'Removed'));
       } else {
         error(res.message || t('designs.removeFailed', 'Remove failed'));
@@ -191,6 +239,31 @@ const Designs = () => {
       render: (row) => (row.mockup
         ? <a href={row.mockup} target="_blank" rel="noreferrer"><img src={row.mockup} alt="mockup" className="design-mockup-thumb" /></a>
         : <span style={{ color: '#9ca3af' }}>-</span>),
+    },
+    {
+      header: t('designs.cols.status', 'Status'),
+      field: 'design_status',
+      minWidth: '145px',
+      render: (row) => (
+        <div className="design-status-cell">
+          {canManage ? (
+            <select
+              value={row.design_status || 'pending'}
+              disabled={statusBusy === row.item_id}
+              onChange={(event) => handleStatusChange(row, event.target.value)}
+            >
+              <option value="pending">{t('designs.status.pending', 'Pending')}</option>
+              <option value="booked">{t('designs.status.booked', 'Booked')}</option>
+              <option value="completed">{t('designs.status.completed', 'Completed')}</option>
+            </select>
+          ) : (
+            <span>{t(`designs.status.${row.design_status || 'pending'}`, row.design_status || 'pending')}</span>
+          )}
+          <button type="button" className="design-log-btn" onClick={() => handleShowLogs(row)} title={t('designs.logs', 'History')}>
+            <History size={15} />
+          </button>
+        </div>
+      ),
     },
     ...SIDES.map((s) => ({
       header: t(`designs.cols.${s.key}`, s.label),
@@ -253,6 +326,26 @@ const Designs = () => {
         onPerPageChange={(val) => setPagination((prev) => ({ ...prev, per_page: val, current_page: 1 }))}
         itemName="items"
       />
+
+      {logDialog && (
+        <Modal title={t('designs.logsTitle', 'Design history')} onClose={() => setLogDialog(null)}>
+          {logDialog.loading ? (
+            <p>{t('common.loading', 'Loading...')}</p>
+          ) : logDialog.logs.length === 0 ? (
+            <p>{t('designs.logsEmpty', 'No activity yet')}</p>
+          ) : (
+            <div className="design-log-list">
+              {logDialog.logs.map((entry) => (
+                <div className="design-log-row" key={entry.id}>
+                  <strong>{entry.actor?.username || 'Lemiex'}</strong>
+                  <span>{entry.action}{entry.side ? ` · ${entry.side}` : ''}{entry.slot ? ` #${entry.slot}` : ''}</span>
+                  <time>{entry.created_at ? new Date(entry.created_at).toLocaleString() : ''}</time>
+                </div>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
     </div>
   );
 };

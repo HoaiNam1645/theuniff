@@ -8,6 +8,8 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class CreateOrderNoDesignRequest extends FormRequest
 {
+    use Concerns\ChiNhanDonGiaoMy;
+
     public function authorize(): bool
     {
         return true;
@@ -103,14 +105,7 @@ class CreateOrderNoDesignRequest extends FormRequest
                 }
             }
 
-            // Validate address country code
-            $address = $this->input('address', []);
-            if (isset($address['country'])) {
-                $validCountries = ['US', 'CA', 'GB', 'AU', 'DE', 'FR', 'JP', 'VN']; // Add more as needed
-                if (!in_array(strtoupper($address['country']), $validCountries)) {
-                    $validator->errors()->add('address.country', 'Invalid country code');
-                }
-            }
+            $this->chanDonNgoaiMy($validator);
         });
     }
 
@@ -143,7 +138,7 @@ class CreateOrderNoDesignRequest extends FormRequest
             response()->json([
                 'code' => 400,
                 'status' => false,
-                'message' => 'Validation failed',
+                'message' => $this->thongDiepLoiQuocGia($validator) ?? 'Validation failed',
                 'errors' => $validator->errors()
             ], 400)
         );

@@ -153,6 +153,8 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
       payment_status: [],
       date_from: '',
       date_to: '',
+      time_from: '',
+      time_to: '',
       sort_by: 'created_at',
       sort_order: 'asc',
       seller_id: '',
@@ -477,23 +479,43 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div className="filter-group">
               <label>{t('orders.filters.dateFrom')}</label>
-              <div className="search-input-group" style={{ margin: 0 }}>
+              <div className="search-input-group" style={{ margin: 0, flexDirection: 'row' }}>
                 <input
                   type="date"
                   value={localFilters.date_from || ''}
                   onChange={(e) => handleInputChange('date_from', e.target.value)}
                   className="filter-control"
+                  style={{ flex: 2 }}
+                />
+                <input
+                  type="time"
+                  value={localFilters.time_from || ''}
+                  onChange={(e) => handleInputChange('time_from', e.target.value)}
+                  className="filter-control"
+                  disabled={!localFilters.date_from}
+                  title={t('orders.filters.timeFromHint')}
+                  style={{ flex: 1 }}
                 />
               </div>
             </div>
             <div className="filter-group">
               <label>{t('orders.filters.dateTo')}</label>
-              <div className="search-input-group" style={{ margin: 0 }}>
+              <div className="search-input-group" style={{ margin: 0, flexDirection: 'row' }}>
                 <input
                   type="date"
                   value={localFilters.date_to || ''}
                   onChange={(e) => handleInputChange('date_to', e.target.value)}
                   className="filter-control"
+                  style={{ flex: 2 }}
+                />
+                <input
+                  type="time"
+                  value={localFilters.time_to || ''}
+                  onChange={(e) => handleInputChange('time_to', e.target.value)}
+                  className="filter-control"
+                  disabled={!localFilters.date_to}
+                  title={t('orders.filters.timeToHint')}
+                  style={{ flex: 1 }}
                 />
               </div>
             </div>

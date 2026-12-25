@@ -13,6 +13,16 @@ use App\Constants\MauChi;
 class StaffReportController extends Controller
 {
     /**
+     * Dieu kien noi dong meta "file may" cua vi tri vao alias `m` (w = order_item_workflows):
+     * don luong PES dung `{vi_tri}_dst`; vi tri KHONG co DST (don luong EMB) dung `{vi_tri}_emb` —
+     * so mui (`switch`), mau chi (`color_codes` / `color_count`) da ghi san luc doc EMB. Vi tri co
+     * ca EMB lan DST (don cu) van tinh theo DST nhu truoc.
+     */
+    private const SQL_META_FILE_MAY = "m.meta_key = IF(EXISTS(SELECT 1 FROM order_item_metas d"
+        . " WHERE d.order_item_id = w.order_item_id AND d.meta_key = CONCAT(w.position, '_dst')),"
+        . " CONCAT(w.position, '_dst'), CONCAT(w.position, '_emb'))";
+
+    /**
      * Roles that should NEVER appear in the staff filter dropdown.
      * Everything else (current production roles + any future role) is included by default,
      * so adding "Staff May", "Staff Theu", "Cắt", etc. requires no code change.
@@ -23,10 +33,35 @@ class StaffReportController extends Controller
         'Supplier',
         'Support',
         'Finance',
-        'HR',
         'Designer',
     ];
 
+
+    /** Mui gio xuong lam viec — cung DISPLAY_TZ o frontend va bo loc ngay man Orders. */
+    private const GIO_XUONG = 'America/Chicago';
+
+    /**
+     * date_from/date_to (Y-m-d) la NGAY THEO GIO CHICAGO. completed_at luu UTC nen doi
+     * moc dau/cuoi ngay Chicago sang UTC. Truoc day lay nguyen ngay UTC => "ngay 13/12"
+     * thuc chat la 18:00 12/12 -> 17:59 13/12 gio Chicago, lan ca toi hom truoc.
+     * Khong gui ngay = hom nay theo gio Chicago. Tu doi CST/CDT theo mua.
+     */
+    private function khoangNgayXuong(?string $tu, ?string $den): array
+    {
+        $homNay = now(self::GIO_XUONG)->toDateString();
+        $moc = function (?string $ngay) use ($homNay) {
+            try {
+                return \Carbon\Carbon::parse($ngay ?: $homNay, self::GIO_XUONG);
+            } catch (\Throwable) {
+                return \Carbon\Carbon::parse($homNay, self::GIO_XUONG);
+            }
+        };
+
+        return [
+            $moc($tu)->startOfDay()->utc()->toDateTimeString(),
+            $moc($den)->endOfDay()->utc()->toDateTimeString(),
+        ];
+    }
 
     public function index(Request $request)
     {
@@ -39,12 +74,7 @@ class StaffReportController extends Controller
             $dateToInput = $dateFromInput;
         }
 
-        $dateFrom = $dateFromInput
-            ? \Carbon\Carbon::parse($dateFromInput)->startOfDay()->toDateTimeString()
-            : now()->startOfDay()->toDateTimeString();
-        $dateTo = $dateToInput
-            ? \Carbon\Carbon::parse($dateToInput)->endOfDay()->toDateTimeString()
-            : now()->endOfDay()->toDateTimeString();
+        [$dateFrom, $dateTo] = $this->khoangNgayXuong($dateFromInput, $dateToInput);
 
         // Support multi-select via staff_ids (csv or array) plus legacy single staff_id.
         // We distinguish "no param sent" (= no filter, show all staff) from
@@ -90,8 +120,8 @@ class StaffReportController extends Controller
                 return $breakdown;
             });
 
-        // Do nang theo SO MUI. Noi sang order_item_metas qua khoa `{vi_tri}_dst`
-        // — do phu 99,8%. Xem App\Constants\StitchWeight de biet vi sao can.
+        // Do nang theo SO MUI. Noi sang dong meta "file may" cua vi tri (`{vi_tri}_dst`, don luong EMB
+        // khong co DST thi `{vi_tri}_emb` — xem SQL_META_FILE_MAY). Xem App\Constants\StitchWeight.
         $bac   = StitchWeight::sqlBac('m.`switch`');
         $diem  = StitchWeight::sqlDiem('m.`switch`');
 
@@ -99,7 +129,7 @@ class StaffReportController extends Controller
             ->from('order_item_workflows as w')
             ->leftJoin('order_item_metas as m', function ($j) {
                 $j->on('m.order_item_id', '=', 'w.order_item_id')
-                  ->whereRaw("m.meta_key = CONCAT(w.position, '_dst')");
+                  ->whereRaw(self::SQL_META_FILE_MAY);
             })
             ->selectRaw("w.completed_by, {$bac} as bac, COUNT(*) as n, SUM({$diem}) as diem")
             ->whereNotNull('w.completed_by')
@@ -118,15 +148,15 @@ class StaffReportController extends Controller
                 return ['phan_bo' => $ra, 'diem' => $diem];
             });
 
-        // Do nang theo SO MAU CHI — cung khoa noi `{vi_tri}_dst` nhu so mui.
-        // Truc rieng: des it mui nhung nhieu mau van bat tho thay chi lien tuc
-        // (may chi ga 12 mau mot luot). Nguong: nhe <=2, vua 3-7, nang >=8.
-        $bacMau = MauChi::sqlBac('m.`color_count`');
+        // Do nang theo SO MAU CHI PHAI THAY — uu tien color_codes (da loc cac
+        // mau khong can thay), fallback ve color_count cho cac dong chua co codes.
+        $soMauPhaiThay = $this->sqlSoMauPhaiThay('m');
+        $bacMau = MauChi::sqlBac($soMauPhaiThay);
         $thongKeMau = OrderItemWorkflow::query()
             ->from('order_item_workflows as w')
             ->leftJoin('order_item_metas as m', function ($j) {
                 $j->on('m.order_item_id', '=', 'w.order_item_id')
-                  ->whereRaw("m.meta_key = CONCAT(w.position, '_dst')");
+                  ->whereRaw(self::SQL_META_FILE_MAY);
             })
             ->selectRaw("w.completed_by, {$bacMau} as bac, COUNT(*) as n")
             ->whereNotNull('w.completed_by')
@@ -186,16 +216,75 @@ class StaffReportController extends Controller
             ];
         });
 
+        // KH07/KH08/KH09 shipped items by the selected workflow role. Count each item
+        // once per employee/product even if an item has multiple position rows.
+        $stockingStage = match (strtolower((string) $request->input('role'))) {
+            'staff' => OrderItemWorkflow::STAGE_STAFF,
+            'qc' => OrderItemWorkflow::STAGE_QC,
+            'packing' => OrderItemWorkflow::STAGE_PACKING,
+            'shipout' => OrderItemWorkflow::STAGE_SHIPOUT,
+            default => null,
+        };
+
+        $stockingRows = DB::table('order_item_workflows as w')
+            ->join('users as u', 'u.id', '=', 'w.completed_by')
+            ->join('order_items as oi', 'oi.id', '=', 'w.order_item_id')
+            ->join('orders as o', 'o.id', '=', 'oi.order_id')
+            ->join('product_variants as pv', 'pv.variant_id', '=', 'oi.variant_id')
+            ->join('products as p', 'p.id', '=', 'pv.product_id')
+            ->when($stockingStage !== null, fn ($q) => $q->where('w.stage', $stockingStage))
+            ->where('w.completed', true)
+            ->whereNotNull('w.completed_by')
+            ->whereBetween('w.completed_at', [$dateFrom, $dateTo])
+            ->where('o.fulfill_status', 'shipped')
+            ->whereNull('oi.deleted_at')
+            ->whereNull('o.deleted_at')
+            ->where(function ($q) {
+                $q->where('p.name', 'like', '%KH07%')
+                    ->orWhere('p.name', 'like', '%KH08%')
+                    ->orWhere('p.name', 'like', '%KH09%');
+            })
+            ->when($hasStaffFilter, fn ($q) => $q->whereIn('w.completed_by', $staffIds))
+            ->selectRaw("w.completed_by as staff_id, u.username,
+                CASE
+                    WHEN p.name LIKE '%KH07%' THEN 'kh07'
+                    WHEN p.name LIKE '%KH08%' THEN 'kh08'
+                    WHEN p.name LIKE '%KH09%' THEN 'kh09'
+                END as product_code,
+                COUNT(DISTINCT oi.id) as item_count")
+            ->groupBy('w.completed_by', 'u.username', 'product_code')
+            ->get();
+
+        $stockingSummary = $stockingRows
+            ->groupBy('staff_id')
+            ->map(function ($rows, $staffId) {
+                $counts = $rows->pluck('item_count', 'product_code');
+                $kh07 = (int) ($counts['kh07'] ?? 0);
+                $kh08 = (int) ($counts['kh08'] ?? 0);
+                $kh09 = (int) ($counts['kh09'] ?? 0);
+
+                return [
+                    'staff_id' => (int) $staffId,
+                    'username' => $rows->first()->username,
+                    'kh07' => $kh07,
+                    'kh08' => $kh08,
+                    'kh09' => $kh09,
+                    'total' => $kh07 + $kh08 + $kh09,
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+
         // 2. Processing Activity Details
         // Optimize: explicit column selection
         $details = OrderItemWorkflow::query()
             ->from('order_item_workflows as w')
             ->select(['w.id', 'w.order_item_id', 'w.completed_by', 'w.completed_at', 'w.stage', 'w.position'])
-            // So mau + so mui cua vi tri vua xu ly — cung dong meta `{vi_tri}_dst`
-            ->addSelect(DB::raw('m.`color_count` as mau_chi, m.`switch` as so_mui'))
+            // So mau + so mui cua vi tri vua xu ly — dong meta file may (`{vi_tri}_dst` hoac `{vi_tri}_emb`)
+            ->addSelect(DB::raw("{$soMauPhaiThay} as mau_chi, m.`switch` as so_mui"))
             ->leftJoin('order_item_metas as m', function ($j) {
                 $j->on('m.order_item_id', '=', 'w.order_item_id')
-                  ->whereRaw("m.meta_key = CONCAT(w.position, '_dst')");
+                  ->whereRaw(self::SQL_META_FILE_MAY);
             })
             ->whereNotNull('w.completed_by')
             ->whereBetween('w.completed_at', [$dateFrom, $dateTo])
@@ -203,7 +292,15 @@ class StaffReportController extends Controller
             // Loc theo ma don (go mot phan cung khop — ma moi dai 11-12 so)
             ->when($request->filled('order_search'), function ($q) use ($request) {
                 $tim = trim((string) $request->input('order_search'));
-                $q->whereHas('orderItem', fn ($qq) => $qq->where('order_id', 'like', "%{$tim}%"));
+                // Truy van con thay cho whereHas: whereHas sinh ten bang THAT
+                // (`order_item_workflows`.`order_item_id`) trong khi truy van
+                // nay dat bi danh `w`, nen MySQL bao Unknown column.
+                $q->whereIn('w.order_item_id', function ($sub) use ($tim) {
+                    $sub->select('id')
+                        ->from('order_items')
+                        ->where('order_id', 'like', "%{$tim}%")
+                        ->whereNull('deleted_at');
+                });
             })
             ->with([
                 'completedByUser:id,username',
@@ -241,6 +338,7 @@ class StaffReportController extends Controller
             'success' => true,
             'data' => [
                 'summary' => $summary,
+                'stocking_summary' => $stockingSummary,
                 'details' => $details,
                 'total_processed_in_period' => $totalItemsInPeriod
             ]
@@ -280,6 +378,164 @@ class StaffReportController extends Controller
         ]);
     }
 
+    public function duplicateDesigns(Request $request)
+    {
+        $dateFromInput = $request->input('date_from');
+        $dateToInput = $request->input('date_to', $dateFromInput);
+
+        [$dateFrom, $dateTo] = $this->khoangNgayXuong($dateFromInput, $dateToInput);
+
+        $hasStaffFilter = $request->has('staff_ids') || $request->has('staff_id');
+        $staffIdsInput = $request->input('staff_ids', $request->input('staff_id'));
+        $staffIds = collect(is_array($staffIdsInput) ? $staffIdsInput : explode(',', (string) $staffIdsInput))
+            ->map(fn ($v) => trim((string) $v))
+            ->filter(fn ($v) => $v !== '')
+            ->values()
+            ->all();
+
+        $rows = DB::table('order_item_workflows as w')
+            ->join('users as u', 'u.id', '=', 'w.completed_by')
+            ->join('order_items as oi', 'oi.id', '=', 'w.order_item_id')
+            ->join('orders as o', 'o.id', '=', 'oi.order_id')
+            ->leftJoin('product_variants as pv', 'pv.variant_id', '=', 'oi.variant_id')
+            ->leftJoin('order_item_metas as m', function ($join) {
+                $join->on('m.order_item_id', '=', 'w.order_item_id')
+                    ->whereRaw(self::SQL_META_FILE_MAY);
+            })
+            ->leftJoin('order_item_metas as p', function ($join) {
+                $join->on('p.order_item_id', '=', 'w.order_item_id')
+                    ->whereRaw("p.meta_key = w.position");
+            })
+            ->where('w.stage', OrderItemWorkflow::STAGE_STAFF)
+            ->whereNotNull('w.completed_by')
+            ->whereBetween('w.completed_at', [$dateFrom, $dateTo])
+            ->whereNull('oi.deleted_at')
+            ->when($hasStaffFilter, fn ($q) => $q->whereIn('w.completed_by', $staffIds))
+            ->where(function ($q) {
+                $q->whereNotNull('m.color_codes')->where('m.color_codes', '!=', '')
+                    ->orWhere(function ($qq) {
+                        $qq->whereNotNull('p.meta_value')->where('p.meta_value', '!=', '');
+                    })
+                    ->orWhere(function ($qq) {
+                        $qq->whereNotNull('m.meta_value')->where('m.meta_value', '!=', '');
+                    });
+            })
+            ->get([
+                'w.id as workflow_id',
+                'w.completed_by as staff_id',
+                'u.username',
+                'w.completed_at',
+                'w.position',
+                'oi.id as item_id',
+                'oi.order_id',
+                'oi.variant_id',
+                'o.order_stt',
+                'o.ref_id',
+                'pv.sku',
+                'pv.style',
+                'pv.color',
+                'pv.size',
+                'p.meta_value as pes_url',
+                'm.meta_value as dst_url',
+                'm.color_codes',
+                'm.color_count',
+                'm.switch as stitch_count',
+            ]);
+
+        $totalByStaff = $rows
+            ->groupBy('staff_id')
+            ->map(fn ($items) => $items->count());
+
+        $groups = $rows
+            ->map(function ($row) {
+                // Ngay lam viec theo gio xuong (Chicago), khong theo ngay UTC
+                $row->ngay = \Carbon\Carbon::parse($row->completed_at, 'UTC')->setTimezone(self::GIO_XUONG)->toDateString();
+                $designUrl = $row->pes_url ?: $row->dst_url;
+                $colorCodes = trim((string) $row->color_codes);
+                $row->match_type = $colorCodes !== '' ? 'thread_set' : 'design_file';
+                $row->design_key = md5($row->match_type . '|' . ($colorCodes !== '' ? $colorCodes : (string) $designUrl));
+                $row->design_url = $designUrl;
+                $row->color_list = $this->tachMauChi($colorCodes);
+                return $row;
+            })
+            ->groupBy(fn ($row) => implode('|', [
+                $row->ngay,
+                $row->staff_id,
+                $row->position ?: 'unknown',
+                $row->design_key,
+            ]))
+            ->filter(fn ($items) => $items->count() >= 2)
+            ->map(function ($items) {
+                $first = $items->first();
+                $colors = $this->tongMauChi($items->pluck('color_list')->all());
+                return [
+                    'id' => implode('-', [$first->ngay, $first->staff_id, $first->position ?: 'unknown', $first->design_key]),
+                    'date' => $first->ngay,
+                    'staff_id' => (int) $first->staff_id,
+                    'username' => $first->username,
+                    'position' => $first->position,
+                    'match_type' => $first->match_type,
+                    'design_key' => $first->design_key,
+                    'design_url' => $first->design_url,
+                    'item_count' => $items->count(),
+                    'potential_saved_setups' => max(0, $items->count() - 1),
+                    'color_codes' => $colors,
+                    'color_count' => count($colors),
+                    'stitch_count_total' => (int) $items->sum(fn ($row) => (int) ($row->stitch_count ?? 0)),
+                    'members' => $items->map(fn ($row) => [
+                        'workflow_id' => (int) $row->workflow_id,
+                        'order_id' => (string) $row->order_id,
+                        'order_stt' => $row->order_stt,
+                        'ref_id' => $row->ref_id,
+                        'item_id' => (int) $row->item_id,
+                        'variant_id' => $row->variant_id,
+                        'sku' => $row->sku,
+                        'style' => $row->style,
+                        'color' => $row->color,
+                        'size' => $row->size,
+                        'completed_at' => \Carbon\Carbon::parse($row->completed_at)->toDateTimeString(),
+                    ])->values(),
+                ];
+            })
+            ->sortByDesc('item_count')
+            ->values();
+
+        $summary = $groups
+            ->groupBy('staff_id')
+            ->map(function ($staffGroups, $staffId) use ($totalByStaff) {
+                $first = $staffGroups->first();
+                $duplicateItems = $staffGroups->sum('item_count');
+                $totalItems = (int) ($totalByStaff[$staffId] ?? 0);
+                return [
+                    'staff_id' => (int) $staffId,
+                    'username' => $first['username'],
+                    'total_items' => $totalItems,
+                    'duplicate_items' => $duplicateItems,
+                    'duplicate_percentage' => $totalItems > 0 ? round(($duplicateItems / $totalItems) * 100, 2) : 0,
+                    'duplicate_groups' => $staffGroups->count(),
+                    'largest_group' => $staffGroups->max('item_count'),
+                    'potential_saved_setups' => $staffGroups->sum('potential_saved_setups'),
+                    'days' => $staffGroups->pluck('date')->unique()->values()->all(),
+                ];
+            })
+            ->sortByDesc('potential_saved_setups')
+            ->values();
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'date_from' => $dateFrom,
+                'date_to' => $dateTo,
+                'total_staff_items' => $rows->count(),
+                'duplicate_items' => $groups->sum('item_count'),
+                'duplicate_groups' => $groups->count(),
+                'potential_saved_setups' => $groups->sum('potential_saved_setups'),
+                'summary' => $summary,
+                'groups' => $groups,
+            ],
+        ]);
+    }
+
     /**
      * Return the list of workflow roles (everything except management/non-production roles)
      * so the frontend can render the role chips dynamically — any new role added in the DB
@@ -295,5 +551,38 @@ class StaffReportController extends Controller
             'success' => true,
             'data' => $roles,
         ]);
+    }
+
+    private function sqlSoMauPhaiThay(string $alias): string
+    {
+        $colorCodes = "{$alias}.`color_codes`";
+        $colorCount = "{$alias}.`color_count`";
+
+        return "CASE
+            WHEN NULLIF(TRIM({$colorCodes}), '') IS NOT NULL
+                THEN 1 + LENGTH(TRIM({$colorCodes})) - LENGTH(REPLACE(TRIM({$colorCodes}), ' ', ''))
+            ELSE {$colorCount}
+        END";
+    }
+
+    private function tachMauChi(?string $colorCodes): array
+    {
+        return collect(explode(' ', trim((string) $colorCodes)))
+            ->filter(fn ($ma) => $ma !== '')
+            ->unique()
+            ->sort(fn ($a, $b) => (is_numeric($a) && is_numeric($b)) ? ((int) $a <=> (int) $b) : strcmp($a, $b))
+            ->values()
+            ->all();
+    }
+
+    private function tongMauChi(array $colorLists): array
+    {
+        return collect($colorLists)
+            ->flatten()
+            ->filter(fn ($ma) => $ma !== '')
+            ->unique()
+            ->sort(fn ($a, $b) => (is_numeric($a) && is_numeric($b)) ? ((int) $a <=> (int) $b) : strcmp($a, $b))
+            ->values()
+            ->all();
     }
 }

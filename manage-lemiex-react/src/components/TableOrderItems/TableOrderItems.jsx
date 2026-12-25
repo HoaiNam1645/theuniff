@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../contexts/ToastContext';
 import orderService from '../../services/orderService';
+import { remakeMetaId } from '../../utils/features';
 import './TableOrderItems.css';
 
 const TableOrderItems = ({ order, userRole }) => {
@@ -261,11 +262,11 @@ const TableOrderItems = ({ order, userRole }) => {
                                     <div key={dIdx} className="design-row">
                                         <div className="design-info">
                                             {/* Checkbox for Remake Design */}
-                                            {showControls && design.pes_url && (
+                                            {showControls && remakeMetaId(order, design) && (
                                                 <input
                                                     type="checkbox"
-                                                    checked={selectedMetaIds.includes(design.meta_id)}
-                                                    onChange={(e) => handleToggleMeta(design.meta_id, e)}
+                                                    checked={selectedMetaIds.includes(remakeMetaId(order, design))}
+                                                    onChange={(e) => handleToggleMeta(remakeMetaId(order, design), e)}
                                                     onClick={(e) => e.stopPropagation()}
                                                     className="design-checkbox"
                                                     title="Select to Remake Design"
@@ -276,10 +277,24 @@ const TableOrderItems = ({ order, userRole }) => {
                                         <div className="design-files">
                                             {design.dst_url && (
                                                 <a href={design.dst_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-dst">
-                                                    DST {design.stitch_count > 0 ? `(${design.stitch_count.toLocaleString()})` : ''}
+                                                    DST {design.stitch_source !== 'emb' && design.stitch_count > 0 ? `(${design.stitch_count.toLocaleString()})` : ''}
                                                 </a>
                                             )}
-                                            {design.emb_url && <a href={design.emb_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-emb">EMB</a>}
+                                            {design.emb_url && (
+                                                <a href={design.emb_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-emb">
+                                                    EMB {design.stitch_source === 'emb' && design.stitch_count > 0 ? `(${design.stitch_count.toLocaleString()})` : ''}
+                                                </a>
+                                            )}
+                                            {design.color_count != null && (
+                                                <span className="file-btn file-colors" title={t('orders.items.threadColors', 'Thread colors')}>
+                                                    {design.color_count} {t('orders.items.colorsShort', 'colors')}
+                                                </span>
+                                            )}
+                                            {design.emb_preview_url && (
+                                                <a href={design.emb_preview_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-preview">
+                                                    {t('orders.items.previewFile', 'Preview')}
+                                                </a>
+                                            )}
                                             {design.pes_url && <a href={design.pes_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-pes">PES</a>}
                                             {design.pdf_url && <a href={design.pdf_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-pdf">PDF</a>}
                                             {design.print_url && <a href={design.print_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-print">FILE IN</a>}

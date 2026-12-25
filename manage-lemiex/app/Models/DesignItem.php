@@ -13,7 +13,10 @@ class DesignItem extends Model
         'file_name',
         'file_type',
         'type',
+        'slot', // 1..4: moi mat nhan toi da 4 file
     ];
+
+    public const MAX_SLOTS = 4;
 
     public function design(): BelongsTo
     {

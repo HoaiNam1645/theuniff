@@ -25,7 +25,7 @@ class BuyLabelService
     /**
      * Buy label for single order (synchronous)
      */
-    public function buyLabelForOrder(int $orderId, User $user): array
+    public function buyLabelForOrder(int $orderId, User $user, bool $bypassAddressValidation = false): array
     {
         Log::info("Manual buy label request", [
             BuyLabelConstants::FIELD_ORDER_ID => $orderId,
@@ -92,7 +92,8 @@ class BuyLabelService
                 toAddress: $toAddress,
                 fromAddress: $fromAddress,
                 package: $package,
-                serviceCode: $serviceCode
+                serviceCode: $serviceCode,
+                bypassAddressValidation: $bypassAddressValidation
             );
 
             Log::info("Label created successfully", [

@@ -15,18 +15,26 @@ class OrderItemMeta extends Model
         'overide_qr',
         'oversize_site',
         'switch',
+        'manual_stitch_count',
         'status',
         'update_time',
         'embroidery_type',
         'print_size',
+        'color_count',
+        'color_codes',
+        'all_color_codes',
+        // Phi mui may tinh cho rieng mat nay (luu luc convert, de doi soat)
+        'extra_fee',
     ];
 
     protected $casts = [
         'append_qr_design' => 'boolean',
         'overide_qr' => 'boolean',
-        'switch' => 'integer', // Changed from boolean to integer to store stitch_count
+        'switch' => 'integer',
+        'manual_stitch_count' => 'integer',
         'status' => 'boolean',
         'update_time' => 'datetime',
+        'extra_fee' => 'decimal:2',
     ];
 
     public function orderItem(): BelongsTo

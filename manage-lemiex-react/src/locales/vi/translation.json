@@ -480,6 +480,8 @@
     "embroideryDesc": "Áo thun, Áo hoodie, Áo nỉ có thiết kế thêu",
     "tumblerDesc": "Ly giữ nhiệt và cốc in họa tiết",
     "pesEmbSupported": "Hỗ trợ file PES/EMB",
+    "embStitchRead": "Đọc số mũi từ EMB, tính tiền ngay",
+    "embSupported": "Hỗ trợ file EMB",
     "multiplePositions": "Nhiều vị trí thêu",
     "extraStitchFees": "Phí mũi thêu bổ sung",
     "standardMetallic": "Chỉ thường & chỉ kim loại",
@@ -554,6 +556,8 @@
       "allSellers": "Tất cả người bán",
       "dateFrom": "Từ ngày",
       "dateTo": "Đến ngày",
+      "timeFromHint": "Giờ bắt đầu theo múi giờ Chicago",
+      "timeToHint": "Giờ kết thúc theo múi giờ Chicago",
       "sortBy": "Sắp xếp theo",
       "sortOrder": "Thứ tự",
       "ascending": "Tăng dần",
@@ -699,6 +703,9 @@
     "duplicateFailed": "Nhân đôi đơn thất bại",
     "items": {
       "noItems": "Chưa có sản phẩm",
+      "colorsShort": "màu",
+      "threadColors": "Số màu chỉ",
+      "previewFile": "Xem trước",
       "preview": {
         "openNewTab": "Mở tab mới",
         "close": "Đóng"
@@ -840,7 +847,18 @@
     "itemNote": "Ghi chú item",
     "itemNotePh": "Ghi chú riêng cho item này...",
     "fulfillmentPriority": "Mức độ ưu tiên",
-    "trackingId": "Mã vận đơn"
+    "trackingId": "Mã vận đơn",
+    "embStitchCount": "Số mũi đọc từ file EMB",
+    "stitchesShort": "Mũi",
+    "stitchCount": "Số mũi",
+    "mockupBroken": "Không tải được ảnh",
+    "openPreview": "Mở ảnh lớn",
+    "previewNoFile": "Chưa có file",
+    "previewAfterSave": "Lưu để tạo preview",
+    "previewProcessing": "Đang xử lý...",
+    "dstStitchCount": "Số mũi DST",
+    "manualStitchCount": "Số mũi nhập tay",
+    "manualStitchCountShort": "Mũi nhập tay"
   },
   "orderItems": {
     "noItems": "Không tìm thấy sản phẩm trong đơn hàng này",
@@ -2846,16 +2864,29 @@
     "viewFile": "Xem tệp",
     "replace": "Thay thế",
     "upload": "Tải lên",
+    "uploadSlot": "Thêm file {{slot}}",
     "loadFailed": "Không thể tải danh sách thiết kế",
     "uploaded": "Đã tải lên",
     "uploadFailed": "Tải lên thất bại",
     "confirmDelete": "Xóa tệp thiết kế này?",
     "removed": "Đã xóa",
     "removeFailed": "Xóa thất bại",
+    "statusFailed": "Cập nhật trạng thái thất bại",
+    "statusUpdated": "Đã cập nhật trạng thái thiết kế",
+    "logsFailed": "Không thể tải lịch sử thiết kế",
+    "logs": "Lịch sử",
+    "logsTitle": "Lịch sử thiết kế",
+    "logsEmpty": "Chưa có hoạt động",
+    "status": {
+      "pending": "Chờ xử lý",
+      "booked": "Đã nhận",
+      "completed": "Hoàn tất"
+    },
     "cols": {
       "order": "Đơn hàng",
       "item": "Sản phẩm",
-      "mockup": "Ảnh mẫu"
+      "mockup": "Ảnh mẫu",
+      "status": "Trạng thái"
     },
     "title": "Thiết kế",
     "subtitle": "Tải tệp thiết kế theo từng sản phẩm trong đơn (4 mặt)",
@@ -2939,6 +2970,22 @@
     "loading": "Đang tải các biến thể thiếu hàng...",
     "noShortage": "Không tìm thấy biến thể thiếu hàng",
     "noShortageDesc": "Tất cả biến thể đều có đủ tồn kho."
+  },
+  "addItems": {
+    "addAnother": "Thêm sản phẩm khác",
+    "hint": "Chọn sản phẩm và tải file để tiếp tục xử lý đơn.",
+    "needDesign": "cần file thiết kế",
+    "needFile": "cần ít nhất 1 vị trí thiết kế",
+    "needMockup": "cần ít nhất 1 mockup",
+    "needVariant": "chọn sản phẩm",
+    "pesOnly": "ô PES chỉ nhận file .pes",
+    "submit": "Thêm sản phẩm và xử lý lại",
+    "removeItem": "Bỏ sản phẩm",
+    "mockups": "Ảnh mockup *",
+    "front": "Mặt trước",
+    "back": "Mặt sau",
+    "files": "File in / thiết kế *",
+    "removeDesign": "Bỏ thiết kế"
   },
   "welcome": {
     "title": "Chào mừng trở lại!",

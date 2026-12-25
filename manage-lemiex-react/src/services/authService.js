@@ -136,6 +136,42 @@ class AuthService {
     }
   }
 
+  async updateProfile(payload) {
+    return this.sendProfileRequest('/auth/profile', payload, (data) => {
+      const user = this.normalizeUserRole(data.data);
+      localStorage.setItem('user', JSON.stringify(user));
+      return { success: true, user };
+    });
+  }
+
+  async changePassword(payload) {
+    return this.sendProfileRequest('/auth/password', payload, (data) => {
+      if (data.data?.token) localStorage.setItem('token', data.data.token);
+      return { success: true, message: data.message };
+    });
+  }
+
+  async sendProfileRequest(path, payload, onSuccess) {
+    try {
+      const token = this.getToken();
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.status) return onSuccess(data);
+      return { success: false, message: data.message || 'Đã có lỗi xảy ra.', errors: data.errors || {} };
+    } catch (error) {
+      return { success: false, message: error.message || 'Không thể kết nối server.', errors: {} };
+    }
+  }
+
   getToken() {
     return localStorage.getItem('token');
   }

@@ -77,4 +77,9 @@ class ResponseMessage
     const REMAKE_CONVERT_ERROR = 'Error from conversion service';
     const REMAKE_QR_SUCCESS = 'QR codes remade successfully';
     const REMAKE_QR_FAILED = 'Failed to remake QR codes';
+    const REMAKE_EMB_SUCCESS = 'EMB files re-read successfully';
+    const REMAKE_EMB_NO_FILES = 'Selected sides have no readable EMB file';
+    const REMAKE_EMB_ONE_ORDER = 'Select EMB sides from one order only';
+    const REMAKE_EMB_MIXED = 'Do not mix PES and EMB sides in one remake';
+    const REMAKE_EMB_PES_ORDER = 'This order uses the PES flow';
 }

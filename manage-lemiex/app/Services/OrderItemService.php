@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\OrderItem;
 use App\Models\OrderItemMeta;
 use App\Models\OrderItemWorkflow;
+use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -676,6 +677,16 @@ class OrderItemService
                     'success' => false,
                     'message' => 'Order not found',
                     'code' => 404
+                ];
+            }
+
+            // Rejecting an item changes the order status, so shipped orders stay admin-only.
+            if ($order->fulfill_status === 'shipped' && !Order::nguoiThaoTacLaAdmin()) {
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'message' => 'Order is shipped. Only Admin can change its status.',
+                    'code' => 403,
                 ];
             }
 

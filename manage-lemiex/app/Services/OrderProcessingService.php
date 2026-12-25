@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Enums\ProductCategoryType;
 use App\Models\OrderItem;
 use App\Models\OrderItemMeta;
+use App\Models\OrderMeta;
 use App\Models\OrderPanel;
 use App\Models\ProductVariant;
 use App\Models\SellerPanel;
@@ -18,6 +19,8 @@ use Exception;
 
 class OrderProcessingService
 {
+    private const EMBROIDERY_SIDE_KEYS = ['front', 'back', 'sleeve_left', 'sleeve_right', 'neck'];
+
     /**
      * Create QR codes for order items
      */
@@ -129,8 +132,9 @@ class OrderProcessingService
 
         // Doc tu DB truoc — dong _dst da luu san day ma (tem cu / backfill /
         // lan doc truoc). Item nhieu vi tri: gop moi dong.
+        // Luong EMB: ma chi luu o dong `{mat}_emb` (processEmb).
         $daLuu = OrderItemMeta::where('order_item_id', $itemId)
-            ->where('meta_key', 'like', '%\_dst')
+            ->where(fn ($q) => $q->where('meta_key', 'like', '%\_dst')->orWhere('meta_key', 'like', '%\_emb'))
             ->whereNotNull('color_codes')
             ->pluck('color_codes');
         if ($daLuu->isNotEmpty()) {
@@ -291,15 +295,16 @@ class OrderProcessingService
         $qrData = [
             'order_item_id' => $item->id,
             'order_id' => $order->id,
-            'ref_id' => $order->ref_id ?? '',
             'stt' => $stt,
             'total' => $total,
-            'style' => $variant->style ?? 'Unknown',
+            'style' => QrStyleService::shortName($variant->style),
             'color' => $color,
             'size' => $variant->size ?? 'Unknown',
+            'positions' => QrItemPositionService::labels((int) $item->id),
             // Ngay TAO don (khong phai ngay in): remake QR bao nhieu lan thi
             // nhan van ghi dung ngay don vao he thong. Dang ngan d/m.
-            'date' => optional($order->created_at)->format('d/m') ?? '',
+            'date' => $this->ngayVaSoThuTu($order),
+            'shipping_method' => $order->shipping_method ?? 'standard',
             // Bang mau chi (chi co sau convert — lan sinh dau rong, lan sinh
             // lai o taoLaiTemSauConvert() moi in duoc len tem)
             'colors_total' => ($mauChi = $this->docMauChiCuaItem($item->id))[0],
@@ -431,9 +436,8 @@ class OrderProcessingService
             $itemOnePrice = [];
 
             // Collect PES files
-            $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
-                ->where('order_id', $order->id)
-                ->get();
+            $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+            $productTheoItem = $feeService->productIdTheoItem($items);
             $pushService = app(\App\Services\PushFileJsonToBackblazeService::class);
 
             foreach ($items as $item) {
@@ -514,7 +518,8 @@ class OrderProcessingService
             $jsonData = json_encode([
                 'urls' => $urls,
                 'order_id' => $order->id,
-                'include_dst' => true
+                'include_dst' => true,
+                'source_domain' => parse_url(config('app.url'), PHP_URL_HOST),
             ]);
 
             $rs = $this->convertPesToDst($jsonData);
@@ -595,13 +600,15 @@ class OrderProcessingService
                     ]
                 );
 
-                // Product-specific stitch/color fees take precedence over tier defaults.
-                $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
+                // Calculate extra fee
+                $productId = $productTheoItem[$itemId] ?? null;
                 $stitchFee = $feeService->calExtraFee($tier, $stitchCount, $side, $productId);
                 $colorFee = $colorCount === null
                     ? 0.00
                     : $feeService->calColorFee($tier, (int) $colorCount, $side, $productId);
-                $extraFee += $stitchFee + $colorFee;
+                $sideExtraFee = $stitchFee + $colorFee;
+                $extraFee += $sideExtraFee;
+                $this->luuPhiMat($itemId, $side, $sideExtraFee);
 
                 // Calculate embroidery fee based on embroidery type from the meta column
                 $embType = $embroideryTypes[$itemId][$side] ?? 'standard';
@@ -626,8 +633,7 @@ class OrderProcessingService
                     ->first();
 
                 $stitchCount = $itemMeta ? $itemMeta->switch : 0;
-                $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
-                $refundFee += $feeService->calRefundFee($tier, $stitchCount, $productId);
+                $refundFee += $feeService->calRefundFee($tier, $stitchCount, $productTheoItem[$itemId] ?? null);
             }
 
             // Update order with fees (including embroidery_fee)
@@ -665,6 +671,409 @@ class OrderProcessingService
         }
     }
 
+    /** Meta danh dau vi tri item theu chua co file EMB doc duoc (gia tri = ly do). */
+    public const META_LOI_EMB = '_emb_loi';
+
+    /**
+     * Luong EMB: sau khi doc file, danh dau vi tri nao KHONG co file EMB doc duoc.
+     *
+     * Tu 24/12/2026 he thong khong chan seller gui anh / link khac thay cho EMB nua. Thay vao do:
+     *   - meta `{mat}_emb_loi` = ly do (anh/link khong phai EMB, khong doc duoc, thieu file);
+     *   - co it nhat 1 vi tri loi trong don -> don chuyen On Hold ngay + ghi lich su;
+     *   - vi tri da thay bang EMB doc duoc -> xoa danh dau (KHONG tu doi trang thai don:
+     *     nhan vien kiem tra roi tu chuyen tiep).
+     * Hang IN va item No Design bo qua. Don da Shipped / Cancelled / Closed / Test khong doi trang thai.
+     *
+     * @param \Illuminate\Support\Collection<int, OrderItem> $items cac item vua xu ly
+     */
+    public function danhDauFileKhongPhaiEmb(Order $order, $items): void
+    {
+        if (!EmbConvService::enabled()) {
+            return;
+        }
+
+        $moi = []; // "Item #id · mat: ly do"
+        foreach ($items as $item) {
+            if ($item->method === ProductCategoryType::PRINT) {
+                continue;
+            }
+            $metas = OrderItemMeta::where('order_item_id', $item->id)->get();
+            // Mat No Design: anh seller gui la anh mau, khong danh dau (chan thanh toan rieng, xem
+            // EmbConvService::matNoDesignChuaCoFile). Don cu chi co co cap item -> bo qua ca item.
+            $coCoTheoMat = $metas->contains(fn ($m) => str_ends_with((string) $m->meta_key, OrderService::META_NO_DESIGN));
+            if ($item->is_no_design && !$coCoTheoMat) {
+                continue;
+            }
+            $embs = $metas->filter(fn ($m) => preg_match('/^(front|back|sleeve_left|sleeve_right|neck)_emb$/', $m->meta_key));
+
+            $loiTheoMat = [];
+            foreach ($embs as $m) {
+                $mat = substr($m->meta_key, 0, -strlen('_emb'));
+                if (EmbConvService::laMatNoDesign($metas, $mat)) {
+                    continue;
+                }
+                $url = trim((string) $m->meta_value);
+                if ($url === '') {
+                    $loiTheoMat[$mat] = 'Thiếu file EMB';
+                } elseif (EmbConvService::laThuMucDrive($url)) {
+                    $loiTheoMat[$mat] = 'Link thư mục Google Drive, không phải file EMB';
+                } elseif (!EmbConvService::laNguonEmb($url)) {
+                    $loiTheoMat[$mat] = 'Không phải file EMB (ảnh hoặc link khác)';
+                } elseif ((int) $m->switch <= 0) {
+                    $loiTheoMat[$mat] = 'Không đọc được file EMB';
+                }
+            }
+            // Item theu khong co vi tri nao mang file (mat No Design khong tinh la thieu)
+            if ($embs->isEmpty() && !$coCoTheoMat) {
+                $loiTheoMat['front'] = 'Thiếu file EMB';
+            }
+
+            $daCo = $metas->filter(fn ($m) => str_ends_with($m->meta_key, self::META_LOI_EMB))->keyBy('meta_key');
+            foreach ($loiTheoMat as $mat => $lyDo) {
+                $k = $mat . self::META_LOI_EMB;
+                if (($daCo[$k]->meta_value ?? null) !== $lyDo) {
+                    OrderItemMeta::updateOrCreate(['order_item_id' => $item->id, 'meta_key' => $k], ['meta_value' => $lyDo, 'switch' => 0]);
+                    $moi[] = "Item #{$item->id} · {$mat}: {$lyDo}";
+                }
+            }
+            // Vi tri da hop le -> go danh dau
+            foreach ($daCo as $k => $m) {
+                $mat = substr($k, 0, -strlen(self::META_LOI_EMB));
+                if (!isset($loiTheoMat[$mat])) {
+                    $m->delete();
+                }
+            }
+        }
+
+        if (empty($moi)) {
+            return;
+        }
+
+        $order->refresh();
+        $giuNguyen = [
+            \App\Enums\OrderFulfillStatus::ON_HOLD,
+            \App\Enums\OrderFulfillStatus::SHIPPED,
+            \App\Enums\OrderFulfillStatus::CANCELLED,
+            \App\Enums\OrderFulfillStatus::CANCELLED_REFUND_SHIPPING,
+            \App\Enums\OrderFulfillStatus::CLOSED,
+            \App\Enums\OrderFulfillStatus::TEST_ORDER,
+        ];
+        $doiTrangThai = !in_array($order->fulfill_status, $giuNguyen, true);
+        if ($doiTrangThai) {
+            $order->update(['fulfill_status' => \App\Enums\OrderFulfillStatus::ON_HOLD]);
+        }
+
+        try {
+            app(OrderService::class)->createTimeline(
+                $order,
+                'non emb file',
+                ($doiTrangThai ? 'Chuyển On Hold — ' : '') . 'file thiết kế không phải EMB: ' . implode('; ', array_slice($moi, 0, 10))
+                    . (count($moi) > 10 ? ' (+' . (count($moi) - 10) . ')' : '')
+            );
+        } catch (\Throwable $e) {
+            Log::warning('danhDauFileKhongPhaiEmb: khong ghi duoc timeline', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+        }
+
+        Log::info('danhDauFileKhongPhaiEmb', ['order_id' => $order->id, 'on_hold' => $doiTrangThai, 'sides' => $moi]);
+    }
+
+    /**
+     * LUONG EMB (thu nghiem, bat bang EMBCONV_ENABLED): doc thang file EMB seller gui
+     * (`{mat}_emb`) bang embconv de lay so mui + so mau, ghi vao chinh dong `{mat}_emb`
+     * (cot switch / color_count), roi tinh phi bang recalculateOrderFees() — cung cong
+     * thuc voi luong PES. Khong chuyen PES -> DST/JSON, khong cho PES.
+     *
+     * @param  int[]|null  $itemIds  chi xu ly cac item nay (job chia lo don lon); null = ca don
+     * @param  bool  $tinhPhi  false khi job chia lo (FinalizeOrderBatchJob se tinh phi mot lan)
+     * @param  int[]|null  $chiMetaIds  chi doc lai cac dong `{mat}_emb` nay (Remake Des theo mat); null = moi mat
+     * @return int so mat EMB doc duoc
+     */
+    public function processEmb(
+        Order $order,
+        FeeCalculationService $feeService,
+        int $tier,
+        ?array $itemIds = null,
+        bool $tinhPhi = true,
+        ?array $chiMetaIds = null
+    ): int {
+        $embConv = app(EmbConvService::class);
+        $embKeys = array_map(fn ($s) => $s . '_emb', self::EMBROIDERY_SIDE_KEYS);
+
+        $items = OrderItem::with('metas')
+            ->where('order_id', $order->id)
+            ->when($itemIds !== null, fn ($q) => $q->whereIn('id', $itemIds))
+            ->get();
+
+        // Cung mot file EMB thuong lap lai o nhieu item (don tach theo so luong) — doc 1 lan.
+        $daDoc = [];
+        $docDuoc = 0;
+
+        foreach ($items as $item) {
+            if ($item->method === ProductCategoryType::PRINT) {
+                continue;
+            }
+
+            foreach ($item->metas->whereIn('meta_key', $embKeys) as $meta) {
+                if ($chiMetaIds !== null && !in_array($meta->id, $chiMetaIds)) {
+                    continue;
+                }
+                $url = (string) $meta->meta_value;
+                if (!EmbConvService::laNguonEmb($url)) {
+                    continue; // anh PNG / link thu muc...: khong phai file may theu
+                }
+
+                try {
+                    $daDoc[$url] ??= $embConv->docTuUrl($url, true);
+                    $info = $daDoc[$url]['info'];
+                    $mat = substr($meta->meta_key, 0, -strlen('_emb'));
+
+                    // So mau theo DUNG quy tac luong PES: bo White/Black (xem mauChiTuDanhSach).
+                    $mau = self::mauChiTuDanhSach($daDoc[$url]['colors']);
+
+                    $meta->update([
+                        'switch' => (int) ($info['stitch_count'] ?? 0),
+                        'color_count' => count($mau['change']),
+                        'color_codes' => mb_substr(implode(' ', $mau['change']), 0, 500),
+                        'all_color_codes' => mb_substr(implode(' ', $mau['all']), 0, 500),
+                    ]);
+                    $docDuoc++;
+
+                    // JSON DUNG DINH DANG pes-api (file_info / preview / colors / needle_assignment /
+                    // metadata), len B2 converted_json/..., link o dong `{mat}_json` nhu luong PES —
+                    // man Track, tem QR, Xep chuyen doc thang. Luu hong khong chan don.
+                    try {
+                        $json = json_encode(
+                            $this->jsonDinhDangPes($daDoc[$url], $url),
+                            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR
+                        );
+                        $jsonUrl = $this->luuFileEmbLenB2('converted_json', $order, $item, $mat, 'json', $json);
+                        OrderItemMeta::updateOrCreate(
+                            ['order_item_id' => $item->id, 'meta_key' => $mat . '_json'],
+                            ['meta_value' => $jsonUrl, 'switch' => 0]
+                        );
+                    } catch (\Throwable $e) {
+                        Log::warning('processEmb: khong luu duoc JSON EMB len B2', [
+                            'order_id' => $order->id,
+                            'item_id' => $item->id,
+                            'side' => $mat,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
+
+                    // Anh xem truoc: nhu luong PES (pes-api luu info_images/... vao dong `{mat}_pdf`,
+                    // giao dien hien o nut PDF). Ve loi thi bo qua — khong anh huong tinh tien.
+                    if (!empty($daDoc[$url]['png'])) {
+                        try {
+                            $anhUrl = $this->luuFileEmbLenB2('info_images', $order, $item, $mat, 'png', $daDoc[$url]['png']);
+                            OrderItemMeta::updateOrCreate(
+                                ['order_item_id' => $item->id, 'meta_key' => $mat . '_pdf'],
+                                ['meta_value' => $anhUrl, 'switch' => 0]
+                            );
+                        } catch (\Throwable $e) {
+                            Log::warning('processEmb: khong luu duoc anh xem truoc len B2', [
+                                'order_id' => $order->id,
+                                'item_id' => $item->id,
+                                'side' => $mat,
+                                'error' => $e->getMessage(),
+                            ]);
+                        }
+                    }
+
+                    Log::info('processEmb: doc EMB', [
+                        'order_id' => $order->id,
+                        'item_id' => $item->id,
+                        'side' => $meta->meta_key,
+                        'stitch_count' => $meta->switch,
+                        'color_count' => $meta->color_count,
+                    ]);
+                } catch (\Throwable $e) {
+                    // Doc loi: de switch trong -> cong thanh toan se chan don nay lai.
+                    Log::warning('processEmb: khong doc duoc EMB', [
+                        'order_id' => $order->id,
+                        'item_id' => $item->id,
+                        'meta_key' => $meta->meta_key,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        }
+
+        // Vi tri khong phai file EMB doc duoc -> danh dau + dua don sang On Hold (khong chan luc len don).
+        $this->danhDauFileKhongPhaiEmb($order, $items);
+
+        if ($tinhPhi) {
+            $this->recalculateOrderFees($order, $feeService, $tier);
+        }
+
+        Log::info('processEmb: xong', [
+            'order_id' => $order->id,
+            'sides_read' => $docDuoc,
+            'total_cost' => $order->total_cost,
+        ]);
+
+        return $docDuoc;
+    }
+
+    /**
+     * Dung JSON tu ket qua embconv theo DUNG dinh dang pes-api (pes_converter.py):
+     *   file_info{filename, filepath, hash8, stitch_count, width_mm, height_mm, color_count,
+     *             area_mm2, color_changes, stops, trims, appliques}
+     *   preview{image_data(base64), format, encoding}
+     *   colors[{id, sequence, needle_number, code, original_code, color_way, name, chart,
+     *           rgb_int, rgb_hex, stitch_count, stop_funshion}]
+     *   needle_assignment{assignments{"1".."12"}, defaults{black_needle 5, white_needle 8}}
+     *   metadata{generated_by, version, ...}
+     */
+    public function jsonDinhDangPes(array $doc, string $embUrl): array
+    {
+        $info = $doc['info'] ?? [];
+        $colors = [];
+        foreach (array_values($doc['colors'] ?? []) as $i => $c) {
+            $hex = strtoupper((string) ($c['rgb_hex'] ?? '#000000'));
+            $goc = (string) ($c['original_code'] ?? $c['code'] ?? '');
+            $colors[] = [
+                'id' => $i + 1,
+                'sequence' => (int) ($c['sequence'] ?? $i + 1),
+                'needle_number' => null,
+                'code' => (string) ($c['code'] ?? ''),
+                'original_code' => $goc,
+                'color_way' => str_contains($goc, '-') ? explode('-', $goc, 2)[1] : $goc,
+                'name' => (string) ($c['name'] ?? ''),
+                'chart' => (string) ($c['chart'] ?? ''),
+                // pes-api: 0xAARRGGBB (vd 4291744976 = #CED4D0)
+                'rgb_int' => 0xFF000000 | (int) hexdec(ltrim($hex, '#')),
+                'rgb_hex' => $hex,
+                'stitch_count' => (int) ($c['stitch_count'] ?? 0),
+                'stop_funshion' => false,
+            ];
+        }
+
+        $assignments = self::ganKim($colors);
+        $width = (float) ($info['width_mm'] ?? 0);
+        $height = (float) ($info['height_mm'] ?? 0);
+
+        return [
+            'file_info' => [
+                'filename' => basename(urldecode((string) parse_url($embUrl, PHP_URL_PATH))),
+                'filepath' => $embUrl,
+                'hash8' => (string) ($doc['hash8'] ?? ''),
+                'stitch_count' => (int) ($info['stitch_count'] ?? 0),
+                'width_mm' => round($width, 1),
+                'height_mm' => round($height, 1),
+                // pes-api: so mau RGB khac nhau trong bang chi (tinh ca trang/den)
+                'color_count' => count(array_unique(array_column($colors, 'rgb_hex'))),
+                'area_mm2' => round($width * $height, 1),
+                'color_changes' => max(0, count($colors) - 1),
+                'stops' => count($colors),
+                'trims' => (int) ($info['trims'] ?? 0),
+                'appliques' => 0,
+            ],
+            'preview' => [
+                'image_data' => !empty($doc['preview_png']) ? base64_encode($doc['preview_png']) : '',
+                'format' => 'png',
+                'encoding' => 'base64',
+            ],
+            'colors' => $colors,
+            'needle_assignment' => [
+                'assignments' => $assignments,
+                'defaults' => ['black_needle' => 5, 'white_needle' => 8],
+            ],
+            'metadata' => [
+                'generated_by' => 'embconv',
+                'version' => '1.0',
+                'source' => 'emb',
+                'machine' => $info['machine'] ?? null,
+            ],
+        ];
+    }
+
+    /**
+     * Gan mau vao 12 kim — cung luat assign_colors_to_needles() cua pes-api:
+     *   den (ma 137 hoac RGB rat toi) -> kim 5, trang (ma 135 hoac RGB rat sang) -> kim 8,
+     *   mau khac: moi cap (ma, rgb) mot kim trong so kim con lai, xao tron co dinh theo bo mau
+     *   (cung bo mau -> cung cach gan). Ghi needle_number vao tung mau.
+     *
+     * @return array<string, array{code: string, name: string, rgb_hex: string}|null>
+     */
+    public static function ganKim(array &$colors): array
+    {
+        $kim = array_fill_keys(array_map('strval', range(1, 12)), null);
+        $daGan = [];
+
+        $nhom = ['den' => [], 'trang' => [], 'khac' => []];
+        foreach ($colors as $i => $c) {
+            $rgb = (int) $c['rgb_int'];
+            [$r, $g, $b] = [($rgb >> 16) & 0xFF, ($rgb >> 8) & 0xFF, $rgb & 0xFF];
+            if ($c['code'] === '137' || ($r < 50 && $g < 50 && $b < 50)) {
+                $nhom['den'][] = $i;
+            } elseif ($c['code'] === '135' || ($r > 200 && $g > 200 && $b > 200)) {
+                $nhom['trang'][] = $i;
+            } else {
+                $nhom['khac'][] = $i;
+            }
+        }
+
+        foreach (['den' => 5, 'trang' => 8] as $loai => $soKim) {
+            if (empty($nhom[$loai])) {
+                continue;
+            }
+            $dau = $colors[$nhom[$loai][0]];
+            $kim[(string) $soKim] = ['code' => $dau['code'], 'name' => $dau['name'], 'rgb_hex' => $dau['rgb_hex']];
+            foreach ($nhom[$loai] as $i) {
+                $colors[$i]['needle_number'] = $soKim;
+            }
+            $daGan[] = $soKim;
+        }
+
+        // Gop cac mau con lai theo ma + rgb (mau lap lai dung chung mot kim).
+        $theoMa = [];
+        foreach ($nhom['khac'] as $i) {
+            $theoMa[$colors[$i]['code'] . '_' . $colors[$i]['rgb_hex']][] = $i;
+        }
+
+        $kimTrong = array_values(array_diff(range(1, 12), $daGan));
+        $khoa = array_keys($theoMa);
+        $sapXep = $khoa;
+        sort($sapXep);
+        $tron = new \Random\Randomizer(new \Random\Engine\Mt19937(crc32(implode('', $sapXep))));
+        $kimTrong = $tron->shuffleArray($kimTrong);
+
+        foreach ($khoa as $n => $k) {
+            $soKim = $kimTrong[$n] ?? null; // het kim -> null nhu pes-api
+            if ($soKim !== null) {
+                $dau = $colors[$theoMa[$k][0]];
+                $kim[(string) $soKim] = ['code' => $dau['code'], 'name' => $dau['name'], 'rgb_hex' => $dau['rgb_hex']];
+            }
+            foreach ($theoMa[$k] as $i) {
+                $colors[$i]['needle_number'] = $soKim;
+            }
+        }
+
+        return $kim;
+    }
+
+    /**
+     * Dua file sinh tu EMB len B2, dat ten theo mau cua luong PES (pes-api):
+     *   converted_json/{don}_{item}_{mat}_{style}_{size}_{mau}_emb.json   (JSON)
+     *   info_images/{don}_{item}_{mat}_{style}_{size}_{mau}_emb.png       (anh xem truoc)
+     * Them `_emb` de khong de len file cua pes-api neu sau nay mat do co PES.
+     */
+    private function luuFileEmbLenB2(string $thuMuc, Order $order, OrderItem $item, string $mat, string $duoi, string $noiDung): string
+    {
+        $variant = ProductVariant::where('variant_id', $item->variant_id)->first();
+        $sach = fn ($v) => preg_replace('/[^a-zA-Z0-9]/', '', (string) ($v ?? 'Unknown'));
+        $path = "{$thuMuc}/{$order->id}_{$item->id}_{$mat}_{$sach($variant->style ?? null)}_"
+            . "{$sach($variant->size ?? null)}_{$sach($variant->color ?? null)}_emb.{$duoi}";
+
+        $ok = Storage::disk('b2')->put($path, $noiDung, 'public');
+        if (!$ok) {
+            throw new \RuntimeException('B2 put tra ve false');
+        }
+
+        return rtrim(env('B2_URL', 'https://s3.us-east-005.backblazeb2.com'), '/')
+            . '/' . env('B2_BUCKET', 'Lemiex-Fulfillment') . '/' . $path;
+    }
+
     /**
      * Mirror the post-PES fees onto the order's panel pricing flow.
      *
@@ -694,9 +1103,8 @@ class OrderProcessingService
         }
 
         $tier = $sellerPanel->panel_tier_id;
-        $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
-            ->where('order_id', $order->id)
-            ->get();
+        $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+        $productTheoItem = $feeService->productIdTheoItem($items);
 
         // Embroidery types per item/side — same source columns as processConvert.
         $embroideryTypes = [];
@@ -717,40 +1125,36 @@ class OrderProcessingService
         $extraFee = 0;
         $refundFee = 0;
         $embroideryFee = 0;
-        $hasConversion = false;
+        $hasStitchPricing = false;
 
         foreach ($items as $item) {
-            // Each converted side has a `{side}_dst` meta carrying the stitch count in `switch`.
-            $dstMetas = $item->metas->filter(fn($m) => preg_match('/_dst$/', $m->meta_key));
+            if ($item->method === ProductCategoryType::PRINT) {
+                continue;
+            }
 
-            foreach ($dstMetas as $meta) {
-                $hasConversion = true;
-                $stitchCount = $meta->switch ?? 0;
-                $side = preg_replace('/_dst$/', '', $meta->meta_key);
-                $productId = $item->productVariant?->product_id;
+            $stitchesBySide = $this->effectiveStitchesBySide($item);
+            $colorsBySide = $this->effectiveColorsBySide($item);
+            $productId = $productTheoItem[$item->id] ?? null;
+            if (!empty($stitchesBySide)) {
+                $hasStitchPricing = true;
+            }
 
+            foreach ($stitchesBySide as $side => $stitchCount) {
                 $stitchFee = $feeService->calExtraFee($tier, $stitchCount, $side, $productId);
-                $colorFee = $meta->color_count === null
-                    ? 0.00
-                    : $feeService->calColorFee($tier, (int) $meta->color_count, $side, $productId);
-                $extraFee += $stitchFee + $colorFee;
+                $colorFee = array_key_exists($side, $colorsBySide)
+                    ? $feeService->calColorFee($tier, $colorsBySide[$side], $side, $productId)
+                    : 0.00;
+                $sideExtraFee = $stitchFee + $colorFee;
+                $extraFee += $sideExtraFee;
+                $this->luuPhiMat($item->id, $side, $sideExtraFee);
                 $embType = $embroideryTypes[$item->id][$side] ?? 'standard';
                 $embroideryFee += $feeService->calEmbroideryFee($tier, $embType, $stitchCount, $productId);
             }
 
             // Refund fee for single-side items (mirror processConvert's $itemOnePrice).
-            $sideCount = $item->metas
-                ->whereIn('meta_key', ['front', 'back', 'sleeve_left', 'sleeve_right', 'neck'])
-                ->count();
-
-            if ($sideCount == 1) {
-                $firstDst = $dstMetas->first();
-                $stitchCount = $firstDst ? ($firstDst->switch ?? 0) : 0;
-                $refundFee += $feeService->calRefundFee(
-                    $tier,
-                    $stitchCount,
-                    $item->productVariant?->product_id
-                );
+            if (count($stitchesBySide) === 1) {
+                $stitchCount = reset($stitchesBySide);
+                $refundFee += $feeService->calRefundFee($tier, $stitchCount, $productId);
             }
         }
 
@@ -761,7 +1165,7 @@ class OrderProcessingService
         // no_design_fee (panel tier) was computed at stage-1 by buildOrderPanel and is kept in the total.
         $noDesignFee = (float) $orderPanel->no_design_fee;
 
-        if ($hasConversion) {
+        if ($hasStitchPricing) {
             $totalCost = $orderPanel->print_cost + $orderPanel->shipping_cost
                 + $extraFee + $embroideryFee + $noDesignFee - $refundFee
                 + (float) $orderPanel->priority_fee;
@@ -785,6 +1189,89 @@ class OrderProcessingService
             'embroidery_fee' => $embroideryFee,
             'total_cost' => $totalCost,
         ]);
+    }
+
+    private function effectiveStitchesBySide(OrderItem $item): array
+    {
+        $bySide = [];
+
+        foreach ($item->metas as $meta) {
+            $side = $this->metaSide($meta->meta_key);
+            if ($side === null) {
+                continue;
+            }
+
+            if (!isset($bySide[$side])) {
+                $bySide[$side] = [
+                    'dst' => null,
+                    'emb' => null,
+                    'manual' => null,
+                ];
+            }
+
+            $dstCount = (int) ($meta->switch ?? 0);
+            if (str_ends_with($meta->meta_key, '_dst') && $dstCount > 0) {
+                $bySide[$side]['dst'] = $dstCount;
+            }
+            // Luong EMB: so mui embconv doc tu file EMB, ghi o dong `{mat}_emb`.
+            if (str_ends_with($meta->meta_key, '_emb') && $dstCount > 0) {
+                $bySide[$side]['emb'] = $dstCount;
+            }
+
+            if ($meta->manual_stitch_count !== null && $meta->manual_stitch_count !== '') {
+                $bySide[$side]['manual'] = (int) $meta->manual_stitch_count;
+            }
+        }
+
+        $effective = [];
+        foreach ($bySide as $side => $counts) {
+            if ($counts['dst'] !== null) {
+                $effective[$side] = $counts['dst'];
+            } elseif ($counts['emb'] !== null) {
+                $effective[$side] = $counts['emb'];
+            } elseif ($counts['manual'] !== null) {
+                $effective[$side] = $counts['manual'];
+            }
+        }
+
+        return $effective;
+    }
+
+    /** Return the converted PES color count for each embroidery side. */
+    private function effectiveColorsBySide(OrderItem $item): array
+    {
+        $colors = [];
+        $tuEmb = [];
+
+        foreach ($item->metas as $meta) {
+            if ($meta->color_count === null) {
+                continue;
+            }
+            $side = $this->metaSide($meta->meta_key);
+            if ($side === null) {
+                continue;
+            }
+
+            if (str_ends_with($meta->meta_key, '_dst')) {
+                $colors[$side] = max(0, (int) $meta->color_count);
+            } elseif (str_ends_with($meta->meta_key, '_emb')) {
+                // Luong EMB: so mau embconv doc tu EMB — chi dung khi mat do chua co DST.
+                $tuEmb[$side] = max(0, (int) $meta->color_count);
+            }
+        }
+
+        return $colors + $tuEmb;
+    }
+
+    private function metaSide(string $metaKey): ?string
+    {
+        foreach (self::EMBROIDERY_SIDE_KEYS as $side) {
+            if ($metaKey === $side || str_starts_with($metaKey, $side . '_')) {
+                return $side;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -867,6 +1354,17 @@ class OrderProcessingService
                             'switch' => 0
                         ]
                     );
+
+                    $threadColors = $this->extractThreadColorsFromJson($jsonUrl);
+                    if (!empty($threadColors['all'])) {
+                        OrderItemMeta::where('order_item_id', $orderItemId)
+                            ->where('meta_key', $side . '_dst')
+                            ->update([
+                                'color_codes' => mb_substr(implode(' ', $threadColors['change']), 0, 500),
+                                'all_color_codes' => mb_substr(implode(' ', $threadColors['all']), 0, 500),
+                                'color_count' => count($threadColors['change']),
+                            ]);
+                    }
                 }
             }
         } catch (Exception $e) {
@@ -879,9 +1377,79 @@ class OrderProcessingService
     }
 
     /**
+     * Ma chi tu danh sach `colors` (JSON cua pes-api hoac cua embconv — cung dang
+     * {code, name, ...}). Dung chung cho luong PES va luong EMB de so mau giong het:
+     *   all    = moi ma chi khac nhau
+     *   change = bo White/Black (chi luon co san tren may) — color_count = count(change)
+     *
+     * @return array{change: string[], all: string[]}
+     */
+    public static function mauChiTuDanhSach(array $danhSach): array
+    {
+        $colors = [];
+        $allColors = [];
+        foreach ($danhSach as $color) {
+            $name = strtolower(trim((string) ($color['name'] ?? '')));
+            $code = trim((string) ($color['code'] ?? ''));
+            if ($code === '') {
+                continue;
+            }
+            if (!in_array($code, $allColors, true)) {
+                $allColors[] = $code;
+            }
+            if (!in_array($name, ['white', 'black'], true) && !in_array($code, $colors, true)) {
+                $colors[] = $code;
+            }
+        }
+
+        $sx = fn ($a, $b) => (is_numeric($a) && is_numeric($b)) ? ((int) $a <=> (int) $b) : strcmp($a, $b);
+        usort($colors, $sx);
+        usort($allColors, $sx);
+
+        return ['change' => $colors, 'all' => $allColors];
+    }
+
+    private function extractThreadColorsFromJson(string $jsonUrl): array
+    {
+        try {
+            $response = Http::timeout(10)->get($jsonUrl);
+            if (!$response->successful()) {
+                return ['change' => [], 'all' => []];
+            }
+
+            return self::mauChiTuDanhSach($response->json('colors') ?? []);
+        } catch (\Throwable $e) {
+            Log::warning('Khong doc duoc mau chi tu JSON sau khi convert PES', [
+                'json_url' => $jsonUrl,
+                'error' => $e->getMessage(),
+            ]);
+
+            return ['change' => [], 'all' => []];
+        }
+    }
+
+    /**
+     * Thay file PES co duoc tinh lai phi mui (doi gia don) khong.
+     * Don DA THANH TOAN: khong (giu nguyen gia da thu). Don chua thanh toan: co, nhu binh thuong.
+     * Doc trang thai moi nhat tu DB vi job/convert co the chay sau khi don vua duoc pay.
+     */
+    public static function tinhLaiPhiKhiDoiPes(Order $order): bool
+    {
+        $status = Order::whereKey($order->getKey())->value('payment_status') ?? $order->payment_status;
+
+        return $status !== \App\Constants\OrderStatus::PAYMENT_PAID;
+    }
+
+    /**
      * Process PES conversion for specific metas (used by remake feature)
      */
-    public function processConvertForMetas($metas, Order $order, FeeCalculationService $feeService, int $tier): array
+    public function processConvertForMetas(
+        $metas,
+        Order $order,
+        FeeCalculationService $feeService,
+        int $tier,
+        bool $recalculateFees = true
+    ): array
     {
         try {
             $urls = [];
@@ -903,8 +1471,12 @@ class OrderProcessingService
 
                     $expectedFileName = "{$order->id}_{$meta->order_item_id}_{$meta->meta_key}_{$sStyle}_{$sSize}_{$sColor}.pes";
 
-                    // Check if current URL doesn't contain expected filename
-                    if (!str_contains($pesUrl, $expectedFileName)) {
+                    $fromDirectDst = OrderItemMeta::where('order_item_id', $meta->order_item_id)
+                        ->where('meta_key', $meta->meta_key . '_dst_source')
+                        ->exists();
+
+                    // DST uploads deliberately preserve their source basename through PES/JSON/DST.
+                    if (!$fromDirectDst && !str_contains($pesUrl, $expectedFileName)) {
                         try {
                             $pushService = app(\App\Services\PushFileJsonToBackblazeService::class);
                             $bucketName = env('B2_BUCKET', 'Lemiex-Fulfillment');
@@ -943,7 +1515,7 @@ class OrderProcessingService
                                 'expected_filename' => $expectedFileName,
                                 'error' => $e->getMessage()
                             ]);
-                            // Continue with original URL
+                            throw $e;
                         }
                     }
                 }
@@ -965,7 +1537,8 @@ class OrderProcessingService
             $jsonData = json_encode([
                 'urls' => $urls,
                 'order_id' => $order->id,
-                'include_dst' => true
+                'include_dst' => true,
+                'source_domain' => parse_url(config('app.url'), PHP_URL_HOST),
             ]);
 
             $result = $this->convertPesToDst($jsonData);
@@ -980,7 +1553,11 @@ class OrderProcessingService
             foreach ($result->files as $file) {
                 OrderItemMeta::updateOrCreate(
                     ['order_item_id' => $file->item_id, 'meta_key' => $file->side . '_dst'],
-                    ['meta_value' => $file->dst_url, 'switch' => $file->metadata->stitch_count ?? 0]
+                    [
+                        'meta_value' => $file->dst_url,
+                        'switch' => $file->metadata->stitch_count ?? 0,
+                        'color_count' => $file->metadata->color_count ?? null,
+                    ]
                 );
 
                 if (isset($file->info_image_url)) {
@@ -998,7 +1575,9 @@ class OrderProcessingService
                 ];
             }
 
-            $this->recalculateOrderFees($order, $feeService, $tier);
+            if ($recalculateFees) {
+                $this->recalculateOrderFees($order, $feeService, $tier);
+            }
             Log::info('Data remake file pes success', [
                 'data' => $processedMetas,
             ]);
@@ -1018,9 +1597,8 @@ class OrderProcessingService
         $refundFee = 0;
         $embroideryFee = 0;
 
-        $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
-            ->where('order_id', $order->id)
-            ->get();
+        $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+        $productTheoItem = $feeService->productIdTheoItem($items);
 
         // Collect embroidery types from the embroidery_type COLUMN on PES/EMB meta records
         $embroideryTypes = [];
@@ -1054,18 +1632,19 @@ class OrderProcessingService
                 continue;
             }
 
-            $dstMetas = $item->metas->filter(fn($meta) => str_ends_with($meta->meta_key, '_dst'));
-            $sideCount = $dstMetas->count();
+            $stitchesBySide = $this->effectiveStitchesBySide($item);
+            $colorsBySide = $this->effectiveColorsBySide($item);
+            $productId = $productTheoItem[$item->id] ?? null;
+            $sideCount = count($stitchesBySide);
 
-            foreach ($dstMetas as $meta) {
-                $stitchCount = $meta->switch ?? 0;
-                $side = str_replace('_dst', '', $meta->meta_key);
-                $productId = $item->productVariant?->product_id;
+            foreach ($stitchesBySide as $side => $stitchCount) {
                 $stitchFee = $feeService->calExtraFee($tier, $stitchCount, $side, $productId);
-                $colorFee = $meta->color_count === null
-                    ? 0.00
-                    : $feeService->calColorFee($tier, (int) $meta->color_count, $side, $productId);
-                $extraFee += $stitchFee + $colorFee;
+                $colorFee = array_key_exists($side, $colorsBySide)
+                    ? $feeService->calColorFee($tier, $colorsBySide[$side], $side, $productId)
+                    : 0.00;
+                $sideExtraFee = $stitchFee + $colorFee;
+                $extraFee += $sideExtraFee;
+                $this->luuPhiMat($item->id, $side, $sideExtraFee);
 
                 if ($sideCount == 1) {
                     $refundFee += $feeService->calRefundFee($tier, $stitchCount, $productId);
@@ -1093,5 +1672,90 @@ class OrderProcessingService
             'embroidery_fee' => $embroideryFee,
             'total_cost' => $order->total_cost
         ]);
+    }
+
+    /**
+     * Nhan ngay tren tem: `25/09_3` — ngay tao don kem SO THU TU cua don trong
+     * ngay hom do.
+     *
+     * Tho xuong xep tem thanh chong theo ngay; hai don cung ngay truoc day nhin
+     * y het nhau nen phai doi chieu ma don 11 chu so moi biet dang cam don nao.
+     * So thu tu nho, doc luot la phan biet duoc.
+     *
+     * So duoc cap MOT LAN roi luu lai (order_metas.qr_so_thu_tu). Neu tinh lai
+     * moi lan sinh tem thi in lai sau khi mot don trong ngay bi xoa se ra so
+     * khac — hai mieng tem cua cung mot don mang hai so, dung dieu minh dang
+     * muon tranh.
+     */
+    private function ngayVaSoThuTu(Order $order): string
+    {
+        $ngay = optional($order->created_at)->format('d/m');
+        if (!$ngay) {
+            return '';
+        }
+
+        return $ngay . '_' . $this->soThuTuTrongNgay($order);
+    }
+
+    /** Cap (hoac doc lai) so thu tu cua don trong ngay tao don. */
+    private function soThuTuTrongNgay(Order $order): int
+    {
+        $daCo = OrderMeta::where('object_id', $order->id)
+            ->where('meta_key', 'qr_so_thu_tu')
+            ->value('meta_value');
+
+        if ($daCo !== null && $daCo !== '') {
+            return (int) $daCo;
+        }
+
+        $ngay = $order->created_at->toDateString();
+
+        // So lon nhat da cap cho cac don CUNG NGAY, + 1. Dem theo so da cap chu
+        // khong dem so don trong ngay: don chua tung sinh tem thi chua co so.
+        $max = (int) OrderMeta::where('meta_key', 'qr_so_thu_tu')
+            ->whereIn('object_id', Order::withTrashed()
+                ->whereDate('created_at', $ngay)
+                ->select('id'))
+            ->max(DB::raw('CAST(meta_value AS UNSIGNED)'));
+
+        $so = $max + 1;
+
+        OrderMeta::updateOrCreate(
+            ['object_id' => $order->id, 'meta_key' => 'qr_so_thu_tu'],
+            ['meta_value' => (string) $so]
+        );
+
+        return $so;
+    }
+
+    /**
+     * Ghi phi mui may cua RIENG mat nay vao dong meta `{mat}_dst`.
+     *
+     * Truoc day phi chi cong don vao orders.extra_fee nen khong lan ra duoc mat
+     * nao gop bao nhieu — seller hoi la chiu. Ghi hong thi bo qua: doi soat
+     * quan trong nhung khong duoc phep lam hong viec convert.
+     */
+    private function luuPhiMat(?int $itemId, string $viTri, float $phi): void
+    {
+        if (!$itemId) {
+            return;
+        }
+
+        try {
+            $soDong = OrderItemMeta::where('order_item_id', $itemId)
+                ->where('meta_key', $viTri . '_dst')
+                ->update(['extra_fee' => $phi]);
+
+            // Luong EMB: mat chua co DST thi ghi phi vao dong `{mat}_emb`.
+            if ($soDong === 0) {
+                OrderItemMeta::where('order_item_id', $itemId)
+                    ->where('meta_key', $viTri . '_emb')
+                    ->update(['extra_fee' => $phi]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Khong luu duoc phi mui may theo mat', [
+                'item_id' => $itemId, 'vi_tri' => $viTri, 'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

@@ -17,7 +17,7 @@ class UploadController extends Controller
      */
     private const ALLOWED_TYPES = [
         'image' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-        'design' => ['pes', 'emb', 'dst', 'png', 'jpg', 'jpeg', 'pdf'],
+        'design' => ['pes', 'emb', 'dst', 'png', 'jpg', 'jpeg', 'webp'], // anh thiet ke: nhan, don se On Hold (xem KiemTraFileEmb)
     ];
 
     /**
@@ -101,9 +101,8 @@ class UploadController extends Controller
             $contents = file_get_contents($file->getRealPath());
             Storage::disk('b2')->put($filename, $contents, 'public');
 
-            // Generate URL via the disk so environment-specific roots such as
-            // B2_PATH_PREFIX are included in the public URL.
-            $url = Storage::disk('b2')->url($filename);
+            // Generate URL
+            $url = env('B2_URL', 'https://s3.us-east-005.backblazeb2.com') . '/' . env('B2_BUCKET', 'Lemiex-Fulfillment') . '/' . $filename;
 
             Log::info('File uploaded successfully', [
                 'type' => $type,

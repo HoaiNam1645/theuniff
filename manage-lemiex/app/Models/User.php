@@ -23,6 +23,7 @@ class User extends Authenticatable implements JWTSubject
         'email_verified_at',
         'last_login',
         'api_key',
+        'token_invalidated_at',
     ];
 
     protected $hidden = [
@@ -33,6 +34,7 @@ class User extends Authenticatable implements JWTSubject
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_login' => 'datetime',
+        'token_invalidated_at' => 'datetime',
     ];
 
     public function role(): BelongsTo
@@ -72,6 +74,11 @@ class User extends Authenticatable implements JWTSubject
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class, 'seller_id');
+    }
+
+    public function productAccesses(): HasMany
+    {
+        return $this->hasMany(ProductSellerAccess::class, 'seller_id');
     }
 
     public function transactions(): HasMany

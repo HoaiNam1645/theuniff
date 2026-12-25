@@ -480,6 +480,8 @@
     "embroideryDesc": "T-Shirts, Hoodies, Sweatshirts with embroidered designs",
     "tumblerDesc": "Tumblers and mugs with printed designs",
     "pesEmbSupported": "PES/EMB files supported",
+    "embStitchRead": "Stitches read from EMB, priced instantly",
+    "embSupported": "EMB files supported",
     "multiplePositions": "Multiple positions",
     "extraStitchFees": "Extra stitch fees",
     "standardMetallic": "Standard & Metallic threads",
@@ -554,6 +556,8 @@
       "allSellers": "All Sellers",
       "dateFrom": "Date From",
       "dateTo": "Date To",
+      "timeFromHint": "Start time in Chicago time",
+      "timeToHint": "End time in Chicago time",
       "sortBy": "Sort By",
       "sortOrder": "Sort Order",
       "ascending": "Ascending",
@@ -699,6 +703,9 @@
     "duplicateFailed": "Failed to duplicate order",
     "items": {
       "noItems": "No items",
+      "colorsShort": "colors",
+      "threadColors": "Thread colors",
+      "previewFile": "Preview",
       "preview": {
         "openNewTab": "Open in new tab",
         "close": "Close"
@@ -840,7 +847,18 @@
     "itemNote": "Item Note",
     "itemNotePh": "Note for this item...",
     "fulfillmentPriority": "Priority",
-    "trackingId": "Tracking ID"
+    "trackingId": "Tracking ID",
+    "embStitchCount": "Stitch count read from EMB",
+    "stitchesShort": "Stitches",
+    "stitchCount": "Stitch count",
+    "mockupBroken": "Image failed to load",
+    "openPreview": "Open full image",
+    "previewNoFile": "No file yet",
+    "previewAfterSave": "Save to generate preview",
+    "previewProcessing": "Processing...",
+    "dstStitchCount": "DST stitch count",
+    "manualStitchCount": "Manual stitch count",
+    "manualStitchCountShort": "Manual stitches"
   },
   "orderItems": {
     "noItems": "No items found in this order",
@@ -2846,16 +2864,29 @@
     "viewFile": "View file",
     "replace": "Replace",
     "upload": "Upload",
+    "uploadSlot": "Add file {{slot}}",
     "loadFailed": "Failed to load designs",
     "uploaded": "Uploaded",
     "uploadFailed": "Upload failed",
     "confirmDelete": "Remove this design file?",
     "removed": "Removed",
     "removeFailed": "Remove failed",
+    "statusFailed": "Status update failed",
+    "statusUpdated": "Design status updated",
+    "logsFailed": "Failed to load design history",
+    "logs": "History",
+    "logsTitle": "Design history",
+    "logsEmpty": "No activity yet",
+    "status": {
+      "pending": "Pending",
+      "booked": "Booked",
+      "completed": "Completed"
+    },
     "cols": {
       "order": "Order",
       "item": "Item",
-      "mockup": "Mockup"
+      "mockup": "Mockup",
+      "status": "Status"
     },
     "title": "Designs",
     "subtitle": "Upload design files per order item (4 sides)",
@@ -2939,6 +2970,22 @@
     "loading": "Loading shortage variants...",
     "noShortage": "No shortage variants found",
     "noShortageDesc": "All variants have sufficient stock."
+  },
+  "addItems": {
+    "addAnother": "Add another product",
+    "hint": "Choose products and upload files to continue processing the order.",
+    "needDesign": "design file required",
+    "needFile": "at least one design position required",
+    "needMockup": "at least one mockup required",
+    "needVariant": "choose a product",
+    "pesOnly": "the PES field only accepts .pes files",
+    "submit": "Add products and reprocess",
+    "removeItem": "Remove product",
+    "mockups": "Mockup images *",
+    "front": "Front view",
+    "back": "Back view",
+    "files": "Print files / designs *",
+    "removeDesign": "Remove design"
   },
   "welcome": {
     "title": "Welcome Back!",

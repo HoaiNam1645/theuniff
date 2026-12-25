@@ -10,9 +10,21 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class CreateOrderSellerShopRequest extends FormRequest
 {
+    use \App\Http\Requests\Concerns\KiemTraFileEmb;
+    use \App\Http\Requests\Concerns\ChuanHoaTruongDon;
+
+    use \App\Http\Requests\Concerns\ChanFilePesTheoSeller;
+    use \App\Http\Requests\Concerns\ChiNhanDonGiaoMy;
+
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** Chuan hoa kieu theu / kho / bang truoc khi validate (xem ChuanHoaTruongDon). */
+    protected function prepareForValidation(): void
+    {
+        $this->chuanHoaTruongDon();
     }
 
     public function rules(): array
@@ -21,23 +33,22 @@ class CreateOrderSellerShopRequest extends FormRequest
             // Basic order info
             'api_key' => 'required|string',
             'ref_id' => 'required|string|max:255',
-            'seller_ref' => 'nullable|string|max:255',
             'order_status' => 'required|in:new_order,test_order,priority',
-            'shipping_method' => 'required|in:standard,express,priority',
+            'shipping_method' => 'required|in:standard,priority',
             'fulfillment_priority' => 'nullable|in:' . $this->getValidFulfillmentPriorities(),
             'shipping_service' => 'nullable|string|in:USPS,FedEx,UPS',
-            'note' => 'nullable|string',
+            'note' => 'nullable|string|max:1000',
 
-            // Address is optional; it can be added later when shipping is prepared.
-            'address' => 'nullable|array',
-            'address.name' => 'nullable|string|max:255',
+            // Address (REQUIRED for SELLER SHOP)
+            'address' => 'required|array',
+            'address.name' => 'required|string|max:255',
             'address.phone' => 'nullable|string|max:50',
-            'address.street1' => 'nullable|string|max:255',
+            'address.street1' => 'required|string|max:255',
             'address.street2' => 'nullable|string|max:255',
-            'address.city' => 'nullable|string|max:100',
-            'address.state' => 'nullable|string|max:100',
-            'address.zip' => 'nullable|string|max:20',
-            'address.country' => 'nullable|string|size:2',
+            'address.city' => 'required|string|max:100',
+            'address.state' => 'required|string|max:100',
+            'address.zip' => 'required|string|max:20',
+            'address.country' => 'required|string|size:2',
 
             // Line items with design files
             'line_items' => 'required|array|min:1',
@@ -51,6 +62,8 @@ class CreateOrderSellerShopRequest extends FormRequest
             'line_items.*.quantity' => 'required|integer|min:1',
             'line_items.*.mockup' => 'nullable|url',
             'line_items.*.mockup_back' => 'nullable|url',
+            'line_items.*.mockup_sleeve_left' => 'nullable|url',
+            'line_items.*.mockup_sleeve_right' => 'nullable|url',
 
             // Print files (design files)
             'line_items.*.print_files' => 'required|array|min:1',
@@ -80,21 +93,39 @@ class CreateOrderSellerShopRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($v) {
+            $this->chanDonNgoaiMy($v);
+            $this->chanFilePesNeuCan($v);
+
             foreach ((array) $this->input('line_items', []) as $i => $item) {
-                if (($item['method'] ?? null) !== 'print') {
-                    continue;
+                // Bat buoc it nhat 1 mockup — giong luong label ship
+                $hasMockup = !empty($item['mockup'])
+                    || !empty($item['mockup_back'])
+                    || !empty($item['mockup_sleeve_left'])
+                    || !empty($item['mockup_sleeve_right']);
+                if (!$hasMockup) {
+                    $v->errors()->add(
+                        "line_items.{$i}.mockup",
+                        'At least one mockup is required (mockup, mockup_back, mockup_sleeve_left, or mockup_sleeve_right)'
+                    );
                 }
+
+                $isPrintItem = ($item['method'] ?? null) === 'print';
                 foreach ((array) ($item['print_files'] ?? []) as $j => $file) {
                     $key = $file['key'] ?? null;
-                    if ($key !== null && !in_array($key, self::PRINT_POSITIONS, true)) {
+                    if ($isPrintItem && $key !== null && !in_array($key, self::PRINT_POSITIONS, true)) {
                         $v->errors()->add(
                             "line_items.{$i}.print_files.{$j}.key",
                             'Sản phẩm in chỉ nhận vị trí: ' . implode(', ', self::PRINT_POSITIONS)
                         );
                     }
+
                 }
             }
         });
+
+        // Luong EMB: doc thu file EMB — chay SAU CUNG, bo qua neu request da co loi.
+        $validator->after(fn ($v) => $this->kiemTraFileEmb($v));
+        $validator->after(fn ($v) => $this->kiemTraTruongDon($v));
     }
 
     public function messages(): array
@@ -105,9 +136,10 @@ class CreateOrderSellerShopRequest extends FormRequest
             'order_status.required' => 'Order status is required',
             'order_status.in' => 'Order status must be: new_order, test_order, or priority',
             'shipping_method.required' => 'Shipping method is required',
-            'shipping_method.in' => 'Shipping method must be: standard, express, or priority',
+            'shipping_method.in' => 'Shipping method must be: standard or priority',
 
             // Address messages
+            'note.max' => 'Ghi chú đơn tối đa 1000 ký tự',
             'address.required' => 'Shipping address is required for SELLER SHOP orders',
             'address.name.required' => 'Recipient name is required',
             'address.street1.required' => 'Street address is required',
@@ -135,7 +167,10 @@ class CreateOrderSellerShopRequest extends FormRequest
             response()->json([
                 'code' => 400,
                 'status' => false,
-                'message' => 'Validation failed',
+                'message' => $this->thongDiepLoiQuocGia($validator)
+                    ?? (in_array(self::LOI_KHONG_NHAN_PES, $validator->errors()->all(), true)
+                        ? self::LOI_KHONG_NHAN_PES
+                        : 'Validation failed'),
                 'errors' => $validator->errors()
             ], 400)
         );

@@ -10,6 +10,11 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class CreateOrderLabelShipRequest extends FormRequest
 {
+    use \App\Http\Requests\Concerns\KiemTraFileEmb;
+    use \App\Http\Requests\Concerns\ChuanHoaTruongDon;
+
+    use \App\Http\Requests\Concerns\ChanFilePesTheoSeller;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -21,6 +26,12 @@ class CreateOrderLabelShipRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      */
+    /** Chuan hoa kieu theu / kho / bang truoc khi validate (xem ChuanHoaTruongDon). */
+    protected function prepareForValidation(): void
+    {
+        $this->chuanHoaTruongDon();
+    }
+
     public function rules(): array
     {
         return [
@@ -29,13 +40,12 @@ class CreateOrderLabelShipRequest extends FormRequest
             'ref_id' => 'required|string|max:255',
             'api_key' => 'required|string|max:255',
             'order_status' => 'required|in:new_order,test_order,priority',
-            'shipping_method' => 'required|in:standard,express,priority',
+            'shipping_method' => 'required|in:standard,priority',
             'fulfillment_priority' => 'nullable|in:' . $this->getValidFulfillmentPriorities(),
             'shipping_label' => 'required|url|max:1000',
             'line_items' => 'required|array|min:1',
 
             // Optional fields
-            'seller_ref' => 'nullable|string|max:255',
             'shipping_service' => 'nullable|in:USPS,FedEx,UPS',
             'note' => 'nullable|string|max:1000',
 
@@ -105,9 +115,24 @@ class CreateOrderLabelShipRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
+            $this->chanFilePesNeuCan($validator);
+
+            // Validate each line item has at least one mockup
             $lineItems = $this->input('line_items', []);
 
             foreach ($lineItems as $index => $item) {
+                $hasMockup = !empty($item['mockup']) ||
+                    !empty($item['mockup_back']) ||
+                    !empty($item['mockup_sleeve_left']) ||
+                    !empty($item['mockup_sleeve_right']);
+
+                if (!$hasMockup) {
+                    $validator->errors()->add(
+                        "line_items.{$index}.mockup",
+                        'At least one mockup is required (mockup, mockup_back, mockup_sleeve_left, or mockup_sleeve_right)'
+                    );
+                }
+
                 // Vi tri in duoc phep phu thuoc HINH THUC cua tung item, khong
                 // phu thuoc endpoint nua: theu dung 5 mat, in chi front/back.
                 // Nho vay mot don co the vua co item in vua co item theu.
@@ -129,6 +154,10 @@ class CreateOrderLabelShipRequest extends FormRequest
                 }
             }
         });
+
+        // Luong EMB: doc thu file EMB — chay SAU CUNG, bo qua neu request da co loi.
+        $validator->after(fn ($v) => $this->kiemTraFileEmb($v));
+        $validator->after(fn ($v) => $this->kiemTraTruongDon($v));
     }
 
     /**
@@ -140,7 +169,9 @@ class CreateOrderLabelShipRequest extends FormRequest
             response()->json([
                 'code' => 400,
                 'status' => false,
-                'message' => 'Validation failed',
+                'message' => in_array(self::LOI_KHONG_NHAN_PES, $validator->errors()->all(), true)
+                    ? self::LOI_KHONG_NHAN_PES
+                    : 'Validation failed',
                 'errors' => $validator->errors()
             ], 400)
         );

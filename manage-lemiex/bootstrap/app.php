@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             \Illuminate\Http\Middleware\HandleCors::class,
         ]);
+        // Luong EMB: bo moi truong PES/DST khoi response API (xem AnFilePesDst).
+        $middleware->api(append: [
+            \App\Http\Middleware\AnFilePesDst::class,
+        ]);
 
         // Register middleware aliases
         $middleware->alias([
