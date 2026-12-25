@@ -158,7 +158,8 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
       sort_by: 'created_at',
       sort_order: 'asc',
       seller_id: '',
-      exclude_status: [],
+      // Keep the header's "hide finished" toggle as it is.
+      exclude_status: localFilters.exclude_status || [],
       missing_shipping_info: false,
       embroidery_type: '',
     };
@@ -182,7 +183,7 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
   };
 
   const activeFiltersCount = Object.entries(localFilters).filter(([key, value]) => {
-    if (key === 'sort_by' || key === 'sort_order') return false;
+    if (key === 'sort_by' || key === 'sort_order' || key === 'exclude_status') return false;
     if (typeof value === 'boolean') return value === true;
     if (Array.isArray(value)) return value.length > 0;
     return value !== '' && value !== null;

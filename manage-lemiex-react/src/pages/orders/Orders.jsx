@@ -25,6 +25,11 @@ import retailSaleService from '../../services/retailSaleService';
 import { formatDate } from '../../utils/datetime';
 import { getOrderStatusLabel } from '../../utils/orderStatus';
 import './Orders.css';
+
+// Default view hides finished orders; '?exclude_status=none' shows everything.
+const DONE_STATUSES = ['shipped', 'cancelled', 'cancelled_refund_shipping', 'closed'];
+const isDefaultExclude = (list) =>
+  Array.isArray(list) && list.length === DONE_STATUSES.length && DONE_STATUSES.every((s) => list.includes(s));
 import '../../components/BuyLabelButton/BuyLabelStyles.css';
 
 const Orders = () => {
@@ -61,7 +66,7 @@ const Orders = () => {
       sort_by: 'created_at',
       sort_order: 'asc',
       seller_id: '',
-      exclude_status: [],
+      exclude_status: [...DONE_STATUSES],
       missing_shipping_info: false,
     };
 
@@ -83,7 +88,8 @@ const Orders = () => {
     if (searchParams.get('sort_order')) urlFilters.sort_order = searchParams.get('sort_order');
     if (searchParams.get('seller_id')) urlFilters.seller_id = searchParams.get('seller_id');
     if (searchParams.get('exclude_status')) {
-      urlFilters.exclude_status = searchParams.get('exclude_status').split(',');
+      const raw = searchParams.get('exclude_status');
+      urlFilters.exclude_status = raw === 'none' ? [] : raw.split(',');
     }
     if (searchParams.get('fulfill_status')) {
       urlFilters.fulfill_status = searchParams.get('fulfill_status').split(',');
@@ -160,7 +166,8 @@ const Orders = () => {
       if (newFilters.color) params.set('color', newFilters.color);
       if (newFilters.size) params.set('size', newFilters.size);
       if (newFilters.seller_id) params.set('seller_id', newFilters.seller_id);
-      if (newFilters.exclude_status?.length > 0) params.set('exclude_status', newFilters.exclude_status.join(','));
+      if (!newFilters.exclude_status?.length) params.set('exclude_status', 'none');
+      else if (!isDefaultExclude(newFilters.exclude_status)) params.set('exclude_status', newFilters.exclude_status.join(','));
       // Always add date range if set
       if (newFilters.date_from) params.set('date_from', newFilters.date_from);
       if (newFilters.date_to) params.set('date_to', newFilters.date_to);
@@ -192,8 +199,12 @@ const Orders = () => {
       params.per_page = perPage;
     }
 
-    if (filters.exclude_status?.length > 0) {
+    // An explicit status filter wins over the default "hide finished" view,
+    // otherwise picking "Shipped" would return nothing.
+    if (filters.exclude_status?.length > 0 && !(filters.fulfill_status?.length > 0)) {
       params.exclude_status = filters.exclude_status.join(',');
+    } else {
+      delete params.exclude_status;
     }
 
     return params;
@@ -1022,6 +1033,18 @@ const Orders = () => {
             >
               Bán lẻ
             </button>
+            {activeTab !== 'retail' && (
+              <button
+                className={`category-tab ${filters.exclude_status?.length > 0 ? 'active' : ''}`}
+                title="Ẩn đơn Shipped / Cancelled / Closed"
+                onClick={() => handleFilterChange({
+                  ...filters,
+                  exclude_status: filters.exclude_status?.length > 0 ? [] : [...DONE_STATUSES],
+                })}
+              >
+                {filters.exclude_status?.length > 0 ? '✓ Ẩn đơn đã xong' : 'Ẩn đơn đã xong'}
+              </button>
+            )}
           </div>
         }
       >
