@@ -1124,7 +1124,9 @@
     "active": "Hoạt động",
     "inactive": "Không hoạt động",
     "decorationMethods": "Hình thức sản xuất",
-    "decorationMethodsHint": "Chọn cả hai nếu sản phẩm hỗ trợ cả in và thêu; tồn kho vẫn được dùng chung."
+    "decorationMethodsHint": "Chọn cả hai nếu sản phẩm hỗ trợ cả in và thêu; tồn kho vẫn được dùng chung.",
+    "productFees": "Phí theo sản phẩm",
+    "manageFees": "Cấu hình phí mũi, màu, thêu, hoàn tiền và no-design theo tier"
   },
   "manageStock": {
     "title": "Quản lý tồn kho",

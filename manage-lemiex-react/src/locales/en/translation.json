@@ -1124,7 +1124,9 @@
     "active": "Active",
     "inactive": "Inactive",
     "decorationMethods": "Decoration Methods",
-    "decorationMethodsHint": "Select both if the product supports printing and embroidery; inventory still uses one shared quantity."
+    "decorationMethodsHint": "Select both if the product supports printing and embroidery; inventory still uses one shared quantity.",
+    "productFees": "Product fees",
+    "manageFees": "Configure stitch, color, embroidery, refund, and no-design fees by tier"
   },
   "manageStock": {
     "title": "Stock Management",
