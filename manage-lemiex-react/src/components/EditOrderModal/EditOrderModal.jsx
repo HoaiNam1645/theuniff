@@ -760,20 +760,6 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                         <option value={design.print_size}>{design.print_size} (cũ)</option>
                                                                                     )}
                                                                                 </select>
-                                                                                {/* Luồng EMB: số mũi đọc từ EMB, không nhập tay */}
-                                                                                {!embFlow && (
-                                                                                    <input
-                                                                                        className="eom-input-sm eom-stitch-input"
-                                                                                        type="number"
-                                                                                        min="0"
-                                                                                        step="1"
-                                                                                        inputMode="numeric"
-                                                                                        title={t('editOrder.manualStitchCount', 'Manual stitch count')}
-                                                                                        placeholder={t('editOrder.manualStitchCountShort', 'Manual stitches')}
-                                                                                        value={design.manual_stitch_count ?? ''}
-                                                                                        onChange={(e) => handleDesignChange(index, dIndex, 'manual_stitch_count', e.target.value)}
-                                                                                    />
-                                                                                )}
                                                                                 {/* Luồng EMB: không hiện số mũi ở Edit Order */}
                                                                                 {!embFlow && (
                                                                                     <span
@@ -783,7 +769,6 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                                                                                             : (embFlow ? t('editOrder.stitchCount', 'Stitch count') : t('editOrder.dstStitchCount', 'DST stitch count'))}
                                                                                     >
                                                                                         {design.stitch_source === 'emb' ? 'EMB' : (embFlow ? t('editOrder.stitchesShort', 'Stitches') : 'DST')} {formatStitches(design.stitch_count)}
-                                                                                        {design.color_count != null && ` · ${design.color_count} ${t('orders.items.colorsShort', 'colors')}`}
                                                                                     </span>
                                                                                 )}
                                                                             </div>
