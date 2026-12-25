@@ -26,3 +26,6 @@ export const getOrderStatusLabel = (status, t) => {
 };
 
 export const ORDER_STATUS_VALUES = Object.keys(ORDER_STATUS_DEFAULTS);
+
+// Statuses hidden by the default Orders view ("Ẩn đơn đã xong").
+export const DONE_STATUSES = ['shipped', 'cancelled', 'cancelled_refund_shipping', 'closed'];

@@ -23,11 +23,10 @@ import PageHeader from '../../components/PageHeader/PageHeader';
 import RetailSale from './RetailSale';
 import retailSaleService from '../../services/retailSaleService';
 import { formatDate } from '../../utils/datetime';
-import { getOrderStatusLabel } from '../../utils/orderStatus';
+import { getOrderStatusLabel, DONE_STATUSES } from '../../utils/orderStatus';
 import './Orders.css';
 
-// Default view hides finished orders; '?exclude_status=none' shows everything.
-const DONE_STATUSES = ['shipped', 'cancelled', 'cancelled_refund_shipping', 'closed'];
+// Default view hides finished orders (DONE_STATUSES); '?exclude_status=none' shows everything.
 const isDefaultExclude = (list) =>
   Array.isArray(list) && list.length === DONE_STATUSES.length && DONE_STATUSES.every((s) => list.includes(s));
 import '../../components/BuyLabelButton/BuyLabelStyles.css';
@@ -1124,7 +1123,7 @@ const Orders = () => {
             {Object.values(filters).some(v => v && (Array.isArray(v) ? v.length > 0 : true)) ? (
               <>
                 <p>{t('orders.filters.tryAdjusting') || 'Try adjusting your filters'}</p>
-                <button className="btn btn-secondary" onClick={() => setFilters({
+                <button className="btn btn-secondary" onClick={() => handleFilterChange({
                   order_stt: '',
                   ref_id: '',
                   tracking_number: '',
@@ -1140,6 +1139,7 @@ const Orders = () => {
                   time_to: '',
                   sort_by: 'created_at',
                   sort_order: 'asc',
+                  exclude_status: [...DONE_STATUSES],
                 })}>
                   {t('orders.filters.clearAll')}
                 </button>

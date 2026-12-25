@@ -6,6 +6,7 @@ import productService from '../../services/productService';
 import orderService from '../../services/orderService';
 import './OrderFilters.css';
 import api from '../../config/api';
+import { DONE_STATUSES } from '../../utils/orderStatus';
 
 const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting = false, category }) => {
   const { t } = useTranslation();
@@ -158,8 +159,8 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
       sort_by: 'created_at',
       sort_order: 'asc',
       seller_id: '',
-      // Keep the header's "hide finished" toggle as it is.
-      exclude_status: localFilters.exclude_status || [],
+      // Clear All returns to the default view, which hides finished orders.
+      exclude_status: [...DONE_STATUSES],
       missing_shipping_info: false,
       embroidery_type: '',
     };
