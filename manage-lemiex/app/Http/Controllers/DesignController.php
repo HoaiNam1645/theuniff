@@ -453,7 +453,7 @@ class DesignController extends Controller
                 . ($ext ? ".{$ext}" : '');
             $contents = file_get_contents($file->getRealPath());
             Storage::disk('b2')->put($filename, $contents, 'public');
-            $url = env('B2_URL', 'https://s3.us-east-005.backblazeb2.com') . '/' . env('B2_BUCKET', 'Lemiex-Fulfillment') . '/' . $filename;
+            $url = \Illuminate\Support\Facades\Storage::disk('b2')->url($filename);
 
             $previewUrl = null;
             $isEmb = strtolower($ext) === 'emb';
@@ -844,11 +844,8 @@ class DesignController extends Controller
 
     private function b2Url(string $path): string
     {
-        return rtrim(env('B2_URL', 'https://s3.us-east-005.backblazeb2.com'), '/')
-            . '/'
-            . trim(env('B2_BUCKET', 'Lemiex-Fulfillment'), '/')
-            . '/'
-            . ltrim($path, '/');
+        // Disk url() adds bucket + B2_PATH_PREFIX root; hand-built URLs 404 when a prefix is set.
+        return \Illuminate\Support\Facades\Storage::disk('b2')->url(ltrim($path, '/'));
     }
 
     private function downloadEmbBinary(string $url): string

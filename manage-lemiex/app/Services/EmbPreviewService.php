@@ -136,9 +136,7 @@ class EmbPreviewService
 
     private function b2Url(string $path): string
     {
-        return rtrim(env('B2_URL', 'https://s3.us-east-005.backblazeb2.com'), '/')
-            . '/' . trim(env('B2_BUCKET', 'Lemiex-Fulfillment'), '/')
-            . '/' . ltrim($path, '/');
+        return \Illuminate\Support\Facades\Storage::disk('b2')->url(ltrim($path, '/'));
     }
 
     private function downloadEmbBinary(string $url): string

@@ -223,7 +223,7 @@ class ProcessOrderLabelShip implements ShouldQueue
             // Upload to B2
             $filename = "/label/original_{$order->id}_label.jpg";
             Storage::disk('b2')->put($filename, $fileContent, 'public');
-            $uploadedUrl = env('B2_URL', 'https://s3.us-east-005.backblazeb2.com') . $filename;
+            $uploadedUrl = \Illuminate\Support\Facades\Storage::disk('b2')->url(ltrim($filename, '/'));
 
             Log::info("Order {$order->id}: Shipping label uploaded to B2 - {$uploadedUrl}");
 

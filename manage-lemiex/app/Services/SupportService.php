@@ -318,7 +318,7 @@ class SupportService
         \Illuminate\Support\Facades\Storage::disk('b2')->put($filename, $fileContent, 'public');
 
         // Return full URL
-        return env('B2_URL', 'https://s3.us-east-005.backblazeb2.com') . $filename;
+        return \Illuminate\Support\Facades\Storage::disk('b2')->url(ltrim($filename, '/'));
     }
 
     /**

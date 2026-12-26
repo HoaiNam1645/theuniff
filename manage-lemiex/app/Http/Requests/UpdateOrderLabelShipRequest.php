@@ -274,8 +274,10 @@ class UpdateOrderLabelShipRequest extends FormRequest
         // Case 2: Input là TikTok → chuyển thành expected B2 URL rồi so sánh
         if (str_contains($inputLabel ?? '', 'tiktokshops')) {
             $orderId = $this->existingOrder->id;
-            $expectedB2Url = env('B2_URL', 'https://s3.us-east-005.backblazeb2.com') . "/label/original_{$orderId}_label.jpg";
-            return $expectedB2Url !== $dbLabel;
+            $expectedB2Url = \Illuminate\Support\Facades\Storage::disk('b2')->url("label/original_{$orderId}_label.jpg");
+            // Also accept the legacy hand-built form stored before this fix.
+            $legacyB2Url = rtrim((string) config('filesystems.disks.b2.endpoint'), '/') . "/label/original_{$orderId}_label.jpg";
+            return $expectedB2Url !== $dbLabel && $legacyB2Url !== $dbLabel;
         }
 
         // Case 3: Non-TikTok khác → so sánh trực tiếp

@@ -1070,8 +1070,7 @@ class OrderProcessingService
             throw new \RuntimeException('B2 put tra ve false');
         }
 
-        return rtrim(env('B2_URL', 'https://s3.us-east-005.backblazeb2.com'), '/')
-            . '/' . env('B2_BUCKET', 'Lemiex-Fulfillment') . '/' . $path;
+        return \Illuminate\Support\Facades\Storage::disk('b2')->url($path);
     }
 
     /**

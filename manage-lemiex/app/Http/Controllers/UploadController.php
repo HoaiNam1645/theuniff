@@ -102,7 +102,7 @@ class UploadController extends Controller
             Storage::disk('b2')->put($filename, $contents, 'public');
 
             // Generate URL
-            $url = env('B2_URL', 'https://s3.us-east-005.backblazeb2.com') . '/' . env('B2_BUCKET', 'Lemiex-Fulfillment') . '/' . $filename;
+            $url = \Illuminate\Support\Facades\Storage::disk('b2')->url($filename);
 
             Log::info('File uploaded successfully', [
                 'type' => $type,
