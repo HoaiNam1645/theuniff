@@ -8,6 +8,7 @@ use App\Models\SalaryAdjustment;
 use App\Models\SalaryTier;
 use App\Services\PayrollService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PayrollController extends Controller
 {
@@ -64,7 +65,8 @@ class PayrollController extends Controller
 
     public function getSalaryHistory($employeeId)
     {
-        $history = EmployeeSalary::with('tier')
+        $history = EmployeeSalary::withTrashed()
+            ->with('tier')
             ->where('employee_id', $employeeId)
             ->orderBy('effective_date', 'desc')
             ->get();
@@ -77,6 +79,7 @@ class PayrollController extends Controller
         $salary = EmployeeSalary::with('tier')
             ->where('employee_id', $employeeId)
             ->where('is_active', true)
+            ->where('effective_date', '<=', now()->toDateString())
             ->orderBy('effective_date', 'desc')
             ->first();
 
@@ -116,20 +119,13 @@ class PayrollController extends Controller
             ], HttpCode::BAD_REQUEST);
         }
 
-        // Soft delete all existing active salaries for this employee
-        EmployeeSalary::where('employee_id', $employeeId)
-            ->where('is_active', true)
-            ->delete();
+        $salary = DB::transaction(function () use ($request, $employeeId) {
+            EmployeeSalary::where('employee_id', $employeeId)
+                ->where('is_active', true)
+                ->update(['is_active' => false]);
 
-        // Create new salary record
-        $salary = EmployeeSalary::create([
-            'employee_id' => $employeeId,
-            'salary_tier_id' => $request->salary_tier_id,
-            'custom_hourly_rate' => $request->custom_hourly_rate,
-            'effective_date' => $request->effective_date,
-            'is_active' => true,
-            'note' => $request->note,
-        ]);
+            return EmployeeSalary::create($this->salaryPayload($request, $employeeId));
+        });
 
         return response()->json(['status' => true, 'data' => $salary->load('tier'), 'message' => 'Salary created'], HttpCode::SUCCESS);
     }
@@ -153,18 +149,45 @@ class PayrollController extends Controller
             ], HttpCode::BAD_REQUEST);
         }
 
-        $salary = EmployeeSalary::where('employee_id', $employeeId)
-            ->where('is_active', true)
-            ->firstOrFail();
+        $salary = DB::transaction(function () use ($request, $employeeId) {
+            $current = EmployeeSalary::where('employee_id', $employeeId)
+                ->where('is_active', true)
+                ->orderBy('effective_date', 'desc')
+                ->firstOrFail();
 
-        $salary->update([
-            'salary_tier_id' => $request->salary_tier_id,
-            'custom_hourly_rate' => $request->custom_hourly_rate,
-            'effective_date' => $request->effective_date,
-            'note' => $request->note,
-        ]);
+            $payload = $this->salaryPayload($request, $employeeId);
+
+            // Editing the same effective date corrects that entry. A new effective
+            // date is a rate change and must preserve the previous payroll history.
+            if ($current->effective_date->format('Y-m-d') === $request->effective_date) {
+                $current->update($payload);
+                return $current;
+            }
+
+            $current->update(['is_active' => false]);
+            return EmployeeSalary::create($payload);
+        });
 
         return response()->json(['status' => true, 'data' => $salary->load('tier'), 'message' => 'Salary updated'], HttpCode::SUCCESS);
+    }
+
+    private function salaryPayload(Request $request, int $employeeId): array
+    {
+        $snapshot = $request->custom_hourly_rate;
+
+        if ($request->salary_tier_id) {
+            $snapshot = SalaryTier::findOrFail($request->salary_tier_id)->hourly_rate;
+        }
+
+        return [
+            'employee_id' => $employeeId,
+            'salary_tier_id' => $request->salary_tier_id,
+            'custom_hourly_rate' => $request->custom_hourly_rate,
+            'hourly_rate_snapshot' => $snapshot,
+            'effective_date' => $request->effective_date,
+            'is_active' => true,
+            'note' => $request->note,
+        ];
     }
 
     // --- ADJUSTMENTS ---

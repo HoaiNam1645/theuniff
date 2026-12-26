@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\OrderItem;
 use App\Models\OrderItemMeta;
+use App\Models\OrderItemRemake;
 use App\Models\OrderItemWorkflow;
 use App\Models\Order;
 use Illuminate\Support\Facades\Auth;
@@ -192,13 +193,29 @@ class OrderItemService
 
             $allPositionsCompleted = $totalPositions > 0 && $completedForStage === $totalPositions;
 
+            if ($status && $stage === OrderItemWorkflow::STAGE_STAFF) {
+                OrderItemRemake::where('order_item_id', $itemId)
+                    ->where('status', 'pending')
+                    ->latest('id')
+                    ->limit(1)
+                    ->update(['status' => 'producing']);
+            }
+
+            if ($status && $stage === OrderItemWorkflow::STAGE_QC && $allPositionsCompleted) {
+                OrderItemRemake::where('order_item_id', $itemId)
+                    ->whereIn('status', ['pending', 'producing'])
+                    ->latest('id')
+                    ->limit(1)
+                    ->update(['status' => 'completed']);
+            }
+
             // Handle stage-specific logic
             switch ($stage) {
                 case 'staff':
                     // When all staff positions done → item status = true
                     if ($allPositionsCompleted && !$orderItem->status) {
                         $production = $orderItem->productions()->first();
-                        if ($production) {
+                        if ($production && in_array($production->status, ['pending', 'pickup'], true)) {
                             $mapResult = $this->productionService->mapStock($production);
                             if (!$mapResult['success']) {
                                 DB::rollBack();
@@ -383,6 +400,7 @@ class OrderItemService
                 $itemStt++;
                 $itemId = $item->id;
                 $quantity = $item->quantity ?? 1;
+                Cache::forget("track_v3_{$orderId}?page={$itemStt}");
 
                 foreach ($trackPrefixes as $prefix) {
                     Cache::forget("{$prefix}?item_stt={$itemStt}");
@@ -650,10 +668,14 @@ class OrderItemService
     }
 
     /**
-     * QC Reject Item - Reset all workflows, unmap stock, return order to support
+     * QC Reject Item - Reset all workflows and optionally unmap stock
      * Called by QC app when rejecting an item
      */
-    public function qcRejectItem(int $itemId): array
+    public function qcRejectItem(
+        int $itemId,
+        bool $returnToSupport = true,
+        bool $restoreMappedStock = true
+    ): array
     {
         try {
             DB::beginTransaction();
@@ -706,9 +728,10 @@ class OrderItemService
                 'order_id' => $order->id
             ]);
 
-            // Unmap stock (revert stock deduction)
+            // A same-variant remake consumes both the defective garment and its
+            // replacement, so the original mapped stock must not be restored.
             $production = $orderItem->productions()->first();
-            if ($production && $production->status === 'mapped') {
+            if ($restoreMappedStock && $production && $production->status === 'mapped') {
                 $unmapResult = $this->productionService->unmapStock($production);
                 if (!$unmapResult['success']) {
                     Log::warning('Failed to unmap stock during QC rejection', [
@@ -722,14 +745,16 @@ class OrderItemService
             // Reset order item status
             $orderItem->update(['status' => false]);
 
-            // Update order status to return_to_support
-            $order->update(['fulfill_status' => 'return_to_support']);
+            $nextStatus = $returnToSupport ? 'return_to_support' : 'producing';
+            $order->update(['fulfill_status' => $nextStatus]);
 
             // Create timeline
             $this->orderService->createTimeline(
                 $order,
-                'qc_rejected',
-                "{$username} (QC) rejected {$itemName} - Order returned to support"
+                $returnToSupport ? 'qc_rejected' : 'item_remake',
+                $returnToSupport
+                    ? "{$username} (QC) rejected {$itemName} - Order returned to support"
+                    : "{$username} reported {$itemName} for remake - Item returned to production"
             );
 
             DB::commit();
@@ -737,12 +762,14 @@ class OrderItemService
 
             return [
                 'success' => true,
-                'message' => 'Item rejected - order returned to support',
+                'message' => $returnToSupport
+                    ? 'Item rejected - order returned to support'
+                    : 'Item returned to production for remake',
                 'data' => [
                     'item_id' => $itemId,
                     'item_status' => false,
                     'order_id' => $order->id,
-                    'order_status' => 'return_to_support',
+                    'order_status' => $nextStatus,
                 ]
             ];
         } catch (Exception $e) {

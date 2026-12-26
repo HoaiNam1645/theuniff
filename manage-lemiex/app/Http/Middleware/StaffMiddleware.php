@@ -49,6 +49,10 @@ class StaffMiddleware
                 ], HttpCode::UNAUTHORIZED);
             }
 
+            if ($this->tokenDaBiVoHieuHoa($user)) {
+                return $this->phienDangNhapHetHanResponse();
+            }
+
             // Kiểm tra role phải là STAFF, ADMIN hoặc HR (Admin/HR có thể truy cập mọi thứ)
             $allowedRoles = [UserRole::STAFF, UserRole::ADMIN, UserRole::HR];
             

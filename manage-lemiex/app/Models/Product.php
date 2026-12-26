@@ -15,6 +15,7 @@ class Product extends Model
         'name',
         'style',
         'status',
+        'zero_stock_variants_active',
         'category_type',
         'mockup',
         'brand',
@@ -23,6 +24,7 @@ class Product extends Model
 
     protected $casts = [
         'status' => 'boolean',
+        'zero_stock_variants_active' => 'boolean',
     ];
 
     public function variants(): HasMany
@@ -38,6 +40,11 @@ class Product extends Model
     public function decorationMethods(): HasMany
     {
         return $this->hasMany(ProductDecorationMethod::class);
+    }
+
+    public function sellerAccesses(): HasMany
+    {
+        return $this->hasMany(ProductSellerAccess::class);
     }
 
     /**

@@ -367,6 +367,10 @@ class PermissionController extends Controller
             // Attendance
             ['name' => 'attendance.view', 'display_name' => 'Xem chấm công', 'group' => 'Attendance', 'route' => '/attendances', 'method' => 'GET', 'removable' => false],
             ['name' => 'attendance.import', 'display_name' => 'Import chấm công', 'group' => 'Attendance', 'route' => '/attendances/import', 'method' => 'POST', 'removable' => false],
+
+            // Payroll
+            ['name' => 'payroll.view', 'display_name' => 'Xem HR & Payroll', 'group' => 'Payroll', 'route' => '/payroll/*', 'method' => 'GET', 'removable' => false],
+            ['name' => 'payroll.manage', 'display_name' => 'Quản lý HR & Payroll', 'group' => 'Payroll', 'route' => '/payroll/*', 'method' => '*', 'removable' => false],
         ];
     }
 }

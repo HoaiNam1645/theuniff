@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\OrderPricingService;
 use App\Services\FeeCalculationService;
+use App\Services\LargeOrderBatchDispatcher;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -38,7 +39,8 @@ class ProcessOrderSellerShip implements ShouldQueue
         OrderService $orderService,
         OrderPricingService $pricingService,
         FeeCalculationService $feeService,
-        \App\Services\OrderProcessingService $processingService
+        \App\Services\OrderProcessingService $processingService,
+        LargeOrderBatchDispatcher $batchDispatcher
     ): void
     {
         try {
@@ -50,6 +52,18 @@ class ProcessOrderSellerShip implements ShouldQueue
             }
 
             Log::info('Processing SELLER SHIP order', ['order_id' => $this->orderId]);
+
+            if ($batchDispatcher->shouldBatch($this->lineItems)) {
+                $batchDispatcher->dispatch(
+                    $order,
+                    $this->lineItems,
+                    $this->tier,
+                    (int) $this->store->id,
+                    'seller_ship',
+                    $orderService,
+                );
+                return;
+            }
 
             // Step 6-7: Create order items with design files
             $itemsResult = $orderService->createOrderItemsWithDesign($order, $this->lineItems);
@@ -135,6 +149,7 @@ class ProcessOrderSellerShip implements ShouldQueue
             $processingService->applyPanelConvertFees($order, $feeService);
             // Itemized charge breakdown for SellerPartner view (no-op unless a panel flow exists)
             app(\App\Services\PanelOrderChargeService::class)->buildForOrder($order);
+            $order->update(['processing_status' => 'completed']);
 
             Log::info('Successfully processed SELLER SHIP order', [
                 'order_id' => $this->orderId,
@@ -149,7 +164,7 @@ class ProcessOrderSellerShip implements ShouldQueue
             ]);
 
             if ($order ?? null) {
-                $order->update(['fulfill_status' => 'on_hold']);
+                $order->chuyenOnHoldNeuChuaShip(['processing_status' => 'failed']);
             }
 
             throw $e;
@@ -170,7 +185,7 @@ class ProcessOrderSellerShip implements ShouldQueue
         try {
             $order = Order::find($this->orderId);
             if ($order) {
-                $order->update(['fulfill_status' => 'on_hold']);
+                $order->chuyenOnHoldNeuChuaShip(['processing_status' => 'failed']);
             }
         } catch (Exception $e) {
             Log::error('Failed to update order status after job failure', [

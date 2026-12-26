@@ -23,6 +23,11 @@ class Tier extends Model
             ->whereNull('product_id');
     }
 
+    public function colorFees(): HasMany
+    {
+        return $this->hasMany(ColorFee::class, 'tier_id', 'tier_id');
+    }
+
     public function refundFees(): HasMany
     {
         return $this->hasMany(RefundFee::class, 'tier_id', 'tier_id');

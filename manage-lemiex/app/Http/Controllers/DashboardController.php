@@ -464,6 +464,11 @@ class DashboardController extends Controller
             //
             // So tien lay tu giao dich hoan THAT (transactions.type = refund)
             // chu khong phai total_cost cua don: don co the hoan mot phan.
+            $labelCostSql = "COALESCE(
+                CASE WHEN JSON_VALID(orders.shipping_json) THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(orders.shipping_json, '$.shipment_cost.amount')) AS DECIMAL(10,2)) END,
+                CASE WHEN JSON_VALID(orders.shipping_json) THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(orders.shipping_json, '$._shippo.rate.amount')) AS DECIMAL(10,2)) END,
+                0
+            )";
             $huyQuery = DB::table('orders')
                 ->leftJoin('users', 'users.id', '=', 'orders.seller_id')
                 ->leftJoin(DB::raw(
@@ -474,13 +479,26 @@ class DashboardController extends Controller
                     'orders.seller_id, users.username, COUNT(*) as tong_don, '
                     . "SUM(CASE WHEN orders.fulfill_status = ? THEN 1 ELSE 0 END) as don_huy, "
                     . "SUM(CASE WHEN orders.fulfill_status = ? THEN COALESCE(hoan.tien, 0) ELSE 0 END) as tien_huy, "
+                    . "SUM(CASE WHEN orders.fulfill_status = ? AND EXISTS ("
+                    . "SELECT 1 FROM order_items oi "
+                    . "JOIN order_item_workflows oiw ON oiw.order_item_id = oi.id "
+                    . "WHERE oi.order_id = orders.id AND oiw.stage = 'staff' AND oiw.completed_at IS NOT NULL"
+                    . ") THEN 1 ELSE 0 END) as don_huy_sau_sx, "
                     // Don resend = don lam lai gui bu cho khach, seller danh dau
                     // bang duoi `_refund` trong ref_id (vd SP_LSPHNCU6R0Q2_refund).
                     // Khong co cot rieng trong DB — quy uoc nay la thu duy nhat
                     // phan biet duoc don resend voi don ban thuong.
                     . "SUM(CASE WHEN orders.ref_id LIKE ? THEN 1 ELSE 0 END) as don_resend, "
-                    . "SUM(CASE WHEN orders.ref_id LIKE ? THEN orders.total_cost ELSE 0 END) as tien_resend",
-                    [OrderStatus::CLOSED, OrderStatus::CLOSED, '%\_refund%', '%\_refund%']
+                    . "SUM(CASE WHEN orders.ref_id LIKE ? THEN orders.total_cost ELSE 0 END) as tien_resend_cost, "
+                    . "SUM(CASE WHEN orders.ref_id LIKE ? THEN {$labelCostSql} ELSE 0 END) as tien_resend_label",
+                    [
+                        OrderStatus::CLOSED,
+                        OrderStatus::CLOSED,
+                        OrderStatus::CANCELLED,
+                        '%\_refund%',
+                        '%\_refund%',
+                        '%\_refund%',
+                    ]
                 )
                 ->whereNull('orders.deleted_at')
                 ->where('orders.created_at', '>=', $startDate)
@@ -490,8 +508,8 @@ class DashboardController extends Controller
             }
             $donHuyTheoSeller = $huyQuery
                 ->groupBy('orders.seller_id', 'users.username')
-                ->havingRaw('don_huy > 0 OR don_resend > 0')
-                ->orderByDesc('don_huy')
+                ->havingRaw('don_huy > 0 OR don_huy_sau_sx > 0 OR don_resend > 0')
+                ->orderByRaw('(don_huy + don_huy_sau_sx + don_resend) DESC')
                 ->limit(15)
                 ->get()
                 ->map(function ($r) {
@@ -505,8 +523,12 @@ class DashboardController extends Controller
                         // Ty le hoan RIENG cua seller do, khong phai % tren toan he
                         'cancel_rate' => $tong > 0 ? round(($huy / $tong) * 100, 1) : 0,
                         'amount' => round((float) $r->tien_huy, 2),
+                        'cancelled_after_producing' => (int) $r->don_huy_sau_sx,
                         'resend' => (int) $r->don_resend,
-                        'resend_amount' => round((float) $r->tien_resend, 2),
+                        'resend_cost_amount' => round((float) $r->tien_resend_cost, 2),
+                        'resend_label_amount' => round((float) $r->tien_resend_label, 2),
+                        'resend_amount' => round((float) $r->tien_resend_cost + (float) $r->tien_resend_label, 2),
+                        'refund_resend_amount' => round((float) $r->tien_huy + (float) $r->tien_resend_cost + (float) $r->tien_resend_label, 2),
                     ];
                 })
                 ->values();

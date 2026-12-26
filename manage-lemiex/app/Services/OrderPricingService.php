@@ -63,6 +63,7 @@ class OrderPricingService
             $order->update([
                 'print_cost' => $totalPrintCost,
                 'shipping_cost' => $shippingCost,
+                'priority_fee' => $priorityFee,
                 'total_cost' => $totalCost,
                 'extra_fee' => 0.00,
                 'refund_fee' => 0.00,
@@ -293,6 +294,7 @@ class OrderPricingService
             $order->update([
                 'print_cost' => $totalPrintCost,
                 'shipping_cost' => $shippingCost,
+                'priority_fee' => $priorityFee,
                 'total_cost' => $totalCost,
                 'no_design_fee' => $noDesignFee,
                 'extra_fee' => 0.00, // Will be updated after PES conversion

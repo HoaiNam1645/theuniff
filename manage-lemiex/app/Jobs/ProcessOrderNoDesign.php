@@ -7,6 +7,8 @@ use App\Models\OrderItem;
 use App\Models\OrderItemMeta;
 use App\Services\OrderService;
 use App\Services\OrderPricingService;
+use App\Services\QrItemPositionService;
+use App\Services\QrStyleService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -310,9 +312,11 @@ class ProcessOrderNoDesign implements ShouldQueue
             'order_id' => $order->id,
             'stt' => $stt,
             'total' => $total,
-            'style' => $variant->style ?? 'Unknown',
+            'style' => QrStyleService::shortName($variant->style),
             'color' => $color,
             'size' => $variant->size ?? 'Unknown',
+            'positions' => QrItemPositionService::labels((int) $item->id),
+            'shipping_method' => $order->shipping_method ?? 'standard',
             // stt = quantity index, item_id = database ID, item_stt = page index
             'pageqr' => env('FRONTEND_TRACKING_URL', config('app.url')) . "/track/{$order->id}?stt={$stt}&item_id={$item->id}&item_stt={$itemIndex}"
         ];

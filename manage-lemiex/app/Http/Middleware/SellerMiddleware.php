@@ -49,6 +49,10 @@ class SellerMiddleware
                 ], HttpCode::UNAUTHORIZED);
             }
 
+            if ($this->tokenDaBiVoHieuHoa($user)) {
+                return $this->phienDangNhapHetHanResponse();
+            }
+
             // Kiểm tra role phải là SELLER/SELLER_PARTNER hoặc ADMIN (Admin có thể truy cập mọi thứ)
             $allowedRoles = array_merge(UserRole::sellerRoleIds(), [UserRole::ADMIN]);
 

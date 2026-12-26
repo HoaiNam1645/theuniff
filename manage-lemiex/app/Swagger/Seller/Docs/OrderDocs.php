@@ -9,7 +9,6 @@ namespace App\Swagger\Seller\Docs;
  *     operationId="createOrder",
  *     tags={"Create Order"},
  *     summary="Tạo đơn hàng",
- *     description="Tạo đơn hàng mới bằng `api_key` của store, không dùng Bearer token. <br/><br/><b>Chọn catalog trước khi tạo đơn</b>: lấy `variant_id` từ `/api/all-variants` cho hàng thêu hoặc `/api/print/all-variants` cho hàng in. <br/><br/><b>`order_type` chỉ quyết định luồng ship</b>: `label_ship` = seller gửi sẵn label, bắt buộc `shipping_label`, không cần address; `seller_ship` = hệ thống xử lý ship, bắt buộc `address`, không gửi `shipping_label`. <br/><br/><b>In/thêu nằm ở từng item</b>: `line_items[].method` = `embroidery` hoặc `print`. Có thể trộn item in và item thêu trong cùng một đơn. Nếu sản phẩm chỉ hỗ trợ một hình thức, backend tự suy ra và bỏ qua `method`; nếu sản phẩm hỗ trợ cả hai, nên gửi rõ `method`. <br/><br/><b>File thiết kế</b>: mỗi `print_files[]` cần ít nhất một trong `url`, `url_emb`, `url_pes`, trừ khi `is_no_design=true`. Item `method=print` chỉ nhận vị trí `front`, `back`. Item thêu nhận `front`, `back`, `sleeve_left`, `sleeve_right`, `neck`; riêng `label_ship` còn nhận `special_design`.",
  *     @OA\RequestBody(
  *         required=true,
  *         description="Thông tin đơn hàng - Chọn example phù hợp với loại đơn",
@@ -20,9 +19,9 @@ namespace App\Swagger\Seller\Docs;
  *             @OA\Property(property="ref_id", type="string", maxLength=255, example="ORDER-12345", description="Mã đơn duy nhất phía seller. Trùng ref_id sẽ trả 409."),
  *             @OA\Property(property="seller_ref", type="string", nullable=true, maxLength=255, example="SELLER-REF-123"),
  *             @OA\Property(property="order_status", type="string", enum={"new_order", "test_order", "priority"}, example="new_order", description="`priority` được map về fulfill_status `new_order`; ưu tiên xử lý dùng thêm `fulfillment_priority`."),
- *             @OA\Property(property="shipping_method", type="string", enum={"standard", "express", "priority"}, example="standard"),
- *             @OA\Property(property="shipping_service", type="string", enum={"USPS", "FedEx", "UPS"}, nullable=true, example="USPS", description="Nếu không gửi, mặc định USPS."),
- *             @OA\Property(property="shipping_label", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/label.pdf", description="Bắt buộc khi `order_type=label_ship`; bỏ qua khi `seller_ship`."),
+ *             @OA\Property(property="shipping_method", type="string", enum={"standard", "priority"}, example="standard"),
+ *             @OA\Property(property="shipping_service", type="string", enum={"USPS", "FedEx", "UPS"}, nullable=true, example="USPS", description="Luôn là USPS — giá trị gửi lên bị bỏ qua (giữ trường để không vỡ tích hợp cũ)."),
+ *             @OA\Property(property="shipping_label", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/label.pdf", description="Bắt buộc khi `order_type=label_ship`; bỏ qua khi `seller_ship`. Phải là link file PDF (link TikTok / Google Drive không có đuôi vẫn nhận); link ảnh (.png/.jpg/...) hoặc file tải dở (.crdownload) bị từ chối."),
  *             @OA\Property(property="fulfillment_priority", type="string", nullable=true, example="normal", description="Lấy danh sách từ `/api/metadata/fulfillment-priorities`. Nếu không gửi, mặc định `normal`."),
  *             @OA\Property(property="note", type="string", nullable=true, maxLength=1000, example="Ghi chú đơn hàng"),
  *             @OA\Property(
@@ -36,7 +35,7 @@ namespace App\Swagger\Seller\Docs;
  *                 @OA\Property(property="street1", type="string", maxLength=255, example="123 Main St"),
  *                 @OA\Property(property="street2", type="string", nullable=true, maxLength=255, example="Apt 4B"),
  *                 @OA\Property(property="city", type="string", maxLength=100, example="New York"),
- *                 @OA\Property(property="state", type="string", maxLength=100, example="NY"),
+ *                 @OA\Property(property="state", type="string", maxLength=100, example="NY", description="Mã bang 2 chữ. Gửi chữ thường (`ny`) hoặc tên đầy đủ (`New York`) sẽ tự đổi thành `NY`."),
  *                 @OA\Property(property="zip", type="string", maxLength=20, example="10001"),
  *                 @OA\Property(property="country", type="string", minLength=2, maxLength=2, example="US")
  *             ),
@@ -63,13 +62,13 @@ namespace App\Swagger\Seller\Docs;
  *                         @OA\Items(
  *                             required={"key"},
  *                             @OA\Property(property="key", type="string", enum={"front", "back", "sleeve_left", "sleeve_right", "neck", "special_design"}, example="front", description="Item `method=print` chỉ nhận `front`, `back`. `special_design` chỉ dùng cho `label_ship`."),
- *                             @OA\Property(property="url", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/design.png", description="PDF/PNG/JPG hoặc file thiết kế chính."),
- *                             @OA\Property(property="url_emb", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/design.emb"),
- *                             @OA\Property(property="url_pes", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/design.pes"),
- *                             @OA\Property(property="embroidery_type", type="string", nullable=true, maxLength=100, example="standard", description="Lấy `value` từ `/api/embroidery-types`."),
+ *                             @OA\Property(property="url", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/design.png", description="File thiết kế cho item in (PNG/JPG/PDF). Không dùng cho item thêu — item thêu gửi `url_emb`."),
+ *                             @OA\Property(property="url_emb", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/design.emb", description="Link file .emb hoặc Google Drive tới 1 file (hệ thống đọc số mũi). Hệ thống tải file về và lưu bản sao lên kho Lemiex; response trả `emb_url` (bản lưu) và `emb_original_url` (link gốc bạn gửi). Gửi ảnh / link khác vẫn được nhận nhưng đơn chuyển On Hold."),
+ *                             @OA\Property(property="url_pes", type="string", nullable=true, format="url", maxLength=1000, deprecated=true, example=null, description="Ngừng dùng cho đơn mới: luồng EMB không nhận file PES — gửi giá trị khác rỗng sẽ bị từ chối (422). Riêng khi sửa đơn tạo trước 25/12/2026 03:18 UTC vẫn nhận PES như cũ."),
+ *                             @OA\Property(property="embroidery_type", type="string", nullable=true, maxLength=100, example="standard", description="`standard` hoặc `value` từ `/api/embroidery-types` (hiện: `3D`, `Glitter`). Không phân biệt hoa thường; giá trị khác bị từ chối (400)."),
  *                             @OA\Property(property="embroidery_color", type="string", nullable=true, maxLength=50, example="Gold"),
  *                             @OA\Property(property="is_no_design", type="boolean", nullable=true, default=false, example=false, description="Nếu true thì mặt này được phép không có URL."),
- *                             @OA\Property(property="size", type="string", nullable=true, maxLength=100, example="7 x 7", description="Khổ in/thêu, lấy từ `/api/print-sizes`; một số seller bắt buộc gửi cho mỗi mặt có file.")
+ *                             @OA\Property(property="size", type="string", nullable=true, maxLength=100, example="7 x 7", description="Khổ thêu, lấy `value` từ `/api/print-sizes` (hiện: `4.7 x 4.7`, `7 x 3.5`, `7 x 7`, `8.7 x 2.6`); `7x7` tự đổi thành `7 x 7`, khổ khác bị từ chối (400). Một số seller bắt buộc gửi cho mỗi mặt có file.")
  *                         )
  *                     )
  *                 )
@@ -100,8 +99,8 @@ namespace App\Swagger\Seller\Docs;
  *                             "mockup": "https://example.com/mockup.jpg",
  *                             "mockup_back": "https://example.com/mockup-back.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst", "url_emb": null, "url_pes": "https://example.com/front.pes", "embroidery_type": "standard", "is_no_design": false, "size": "7 x 7"},
- *                                 {"key": "back", "url": "https://example.com/back.dst", "url_emb": null, "url_pes": "https://example.com/back.pes", "embroidery_type": null, "is_no_design": false}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb", "embroidery_type": "standard", "embroidery_color": null, "is_no_design": false, "size": "7 x 7"},
+ *                                 {"key": "back", "url_emb": "https://example.com/back.emb", "embroidery_type": null, "embroidery_color": null, "is_no_design": false}
  *                             }
  *                         }
  *                     }
@@ -142,8 +141,8 @@ namespace App\Swagger\Seller\Docs;
  *                             "mockup": "https://example.com/mockup.jpg",
  *                             "mockup_back": "https://example.com/mockup-back.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst", "url_emb": "https://example.com/front.emb", "url_pes": "https://example.com/front.pes", "embroidery_type": "standard", "embroidery_color": null, "is_no_design": false, "size": "7 x 7"},
- *                                 {"key": "back", "url": "https://example.com/back.dst", "url_emb": null, "url_pes": "https://example.com/back.pes", "embroidery_type": "metallic", "embroidery_color": "Gold", "is_no_design": false}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb", "embroidery_type": "standard", "embroidery_color": null, "is_no_design": false, "size": "7 x 7"},
+ *                                 {"key": "back", "url_emb": "https://example.com/back.emb", "embroidery_type": "metallic", "embroidery_color": "Gold", "is_no_design": false}
  *                             }
  *                         }
  *                     }
@@ -180,7 +179,7 @@ namespace App\Swagger\Seller\Docs;
  *                             "quantity": 1,
  *                             "mockup": "https://example.com/mockup-theu.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst", "url_pes": "https://example.com/front.pes", "embroidery_type": "standard", "is_no_design": false}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb", "embroidery_type": "standard", "embroidery_color": "Gold", "is_no_design": false}
  *                             }
  *                         },
  *                         {
@@ -255,7 +254,7 @@ namespace App\Swagger\Seller\Docs;
  *     ),
  *     @OA\Response(
  *         response=422,
- *         description="Business validation: sản phẩm không hỗ trợ method đã chọn, seller bắt buộc chọn print size nhưng thiếu, hoặc variant bị chặn theo logic hệ thống.",
+ *         description="Business validation: sản phẩm không hỗ trợ method đã chọn; thiếu print size; gửi file PES/DST (`line_items.{i}.print_files.{j}.url_emb`: 'Hệ thống chỉ nhận file EMB (url_emb). Không gửi file PES/DST.'); hoặc `seller_ship` không giao tại Mỹ.",
  *         @OA\JsonContent(
  *             @OA\Property(property="code", type="integer", example=422),
  *             @OA\Property(property="status", type="boolean", example=false),
@@ -275,7 +274,7 @@ namespace App\Swagger\Seller\Docs;
  *     operationId="getOrderDetail",
  *     tags={"Track Order"},
  *     summary="Chi tiết đơn hàng",
- *     description="Lấy thông tin chi tiết đầy đủ của một đơn hàng bao gồm sản phẩm, địa chỉ, chi phí và trạng thái",
+ *     description="Lấy thông tin chi tiết đầy đủ của một đơn hàng bao gồm sản phẩm, địa chỉ, chi phí và trạng thái. Có `emb_flow` (false = đơn cũ luồng PES, true = luồng EMB). Trong `items[].designs[]`: `emb_url` là bản lưu file EMB trên kho Lemiex, `emb_original_url` là link gốc bạn gửi; đơn cũ có thêm các trường PES/DST.",
  *     security={{"bearerAuth": {}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer"), description="Order ID"),
  *     @OA\Response(
@@ -328,16 +327,16 @@ namespace App\Swagger\Seller\Docs;
  *                         @OA\Property(
  *                             property="designs",
  *                             type="array",
- *                             description="Design files theo từng vị trí (front, back, sleeve_left, sleeve_right, neck, ...) — đầy đủ URL từng loại file. Khi cần gửi sang API Update/Create Order, map field: position→key, pdf_url→url, emb_url→url_emb, pes_url→url_pes.",
+ *                             description="Design files theo từng vị trí (front, back, sleeve_left, sleeve_right, neck, ...) — đầy đủ URL từng loại file. Khi cần gửi sang API Update/Create Order, map field: position→key, pdf_url→url, emb_url→url_emb (luồng EMB không gửi PES/DST).",
  *                             @OA\Items(
  *                                 @OA\Property(property="position", type="string", example="front", description="Vị trí: front, back, sleeve_left, sleeve_right, neck, special_design"),
  *                                 @OA\Property(property="meta_id", type="integer", nullable=true, example=987),
  *                                 @OA\Property(property="pdf_url", type="string", nullable=true, example="https://example.com/designs/front.pdf"),
- *                                 @OA\Property(property="dst_url", type="string", nullable=true, example="https://example.com/designs/front.dst"),
+ *                                 @OA\Property(property="dst_url", type="string", nullable=true, example="https://example.com/designs/front.dst", description="Chỉ có ở luồng PES cũ — luồng EMB không trả trường này."),
  *                                 @OA\Property(property="emb_url", type="string", nullable=true, example="https://example.com/designs/front.emb"),
- *                                 @OA\Property(property="pes_url", type="string", nullable=true, example="https://example.com/designs/front.pes"),
+ *                                 @OA\Property(property="pes_url", type="string", nullable=true, example="https://example.com/designs/front.pes", description="Chỉ có ở luồng PES cũ — luồng EMB không trả trường này."),
  *                                 @OA\Property(property="stitch_count", type="integer", example=12500, description="Số mũi thêu, lấy từ file DST"),
- *                                 @OA\Property(property="embroidery_type", type="string", example="standard", description="standard | 3d | applique | ..."),
+ *                                 @OA\Property(property="embroidery_type", type="string", example="standard", description="`standard` hoặc `value` từ `/api/embroidery-types` (hiện: `3D`, `Glitter`); giá trị khác bị từ chối."),
  *                                 @OA\Property(property="embroidery_color", type="string", nullable=true, example="Gold", description="Màu chỉ của loại thêu (nếu loại đó có danh sách màu); không ảnh hưởng phí")
  *                             )
  *                         ),
@@ -384,7 +383,7 @@ namespace App\Swagger\Seller\Docs;
  *     operationId="updateOrder",
  *     tags={"Update Order"},
  *     summary="Cập nhật đơn hàng",
- *     description="Cập nhật thông tin đơn hàng (địa chỉ, shipping, line items, design files). Truyền **toàn bộ payload đầy đủ** giống lúc tạo — backend sẽ tự so sánh với DB và chỉ áp dụng những field thay đổi. <br/><br/> **Phân quyền chỉnh sửa theo trạng thái:** <ul><li>Admin/Staff: chỉnh được mọi trạng thái.</li><li>Seller: chỉ chỉnh được khi đơn đang ở `new_order` hoặc `on_hold`.</li></ul> **Các field bắt buộc truyền nhưng KHÔNG được thay đổi** (chỉ dùng để định danh): `id`, `order_type`, `ref_id`, `order_status`, `seller_ref`, `api_key`. Trong mỗi line item: `variant_id`, `product_name`, `quantity`. <br/><br/> **Field có thể update:** `shipping_method`, `shipping_service`, `shipping_label` (label_ship), `note`, `address.*` (seller_ship), `line_items[].mockup`, `line_items[].mockup_back`, `line_items[].print_files[]`. <br/><br/> **Xoá item:** Item nào tồn tại trong DB nhưng không có trong `line_items` của request sẽ bị xoá.",
+ *     description="Cập nhật thông tin đơn hàng (địa chỉ, shipping, line items, design files). Truyền **toàn bộ payload đầy đủ** giống lúc tạo — backend sẽ tự so sánh với DB và chỉ áp dụng những field thay đổi. <br/><br/> **Phân quyền chỉnh sửa theo trạng thái:** <ul><li>Admin/Staff: chỉnh được mọi trạng thái trừ `closed`.</li><li>Seller: chỉ chỉnh được khi đơn đang ở `new_order` hoặc `on_hold`.</li></ul> **Các field bắt buộc truyền nhưng KHÔNG được thay đổi** (chỉ dùng để định danh): `id`, `order_type`, `ref_id`, `order_status`, `seller_ref`, `api_key`. Trong mỗi line item: `variant_id`, `product_name`, `quantity`. <br/><br/> **Field có thể update:** `shipping_method`, `shipping_service`, `shipping_label` (label_ship), `note`, `address.*` (seller_ship), `line_items[].mockup`, `line_items[].mockup_back`, `line_items[].print_files[]`. <br/><br/> **Xoá item:** Item nào tồn tại trong DB nhưng không có trong `line_items` của request sẽ bị xoá — trừ khi gửi `partial_update=true` (chỉ sửa các item có `item_id`). <br/><br/> **Luồng EMB:** file mới gửi lên được đọc và lưu bản sao như lúc tạo đơn; không phải EMB thì đơn chuyển On Hold, thay bằng EMB hợp lệ thì gỡ đánh dấu; không nhận PES/DST. Gửi lại đúng link gốc (`emb_original_url`) không tính là đổi file. <br/><br/> **Đơn cũ:** Đơn tạo trước 25/12/2026 03:18 UTC (trước khi chuyển sang EMB) vẫn theo luồng PES khi sửa: nhận và convert PES, trả các trường PES/DST.",
  *     security={{"bearerAuth": {}}},
  *     @OA\RequestBody(
  *         required=true,
@@ -392,14 +391,15 @@ namespace App\Swagger\Seller\Docs;
  *         @OA\JsonContent(
  *             required={"id", "order_type", "ref_id", "order_status", "shipping_method", "line_items"},
  *             @OA\Property(property="id", type="integer", example=12345, description="ID đơn hàng cần cập nhật"),
+ *             @OA\Property(property="partial_update", type="boolean", nullable=true, default=false, example=false, description="`true`: chỉ gửi các item muốn sửa (mỗi item bắt buộc có `item_id`); item không gửi được GIỮ NGUYÊN, không bị xoá; `line_items` có thể bỏ trống nếu chỉ sửa thông tin đơn. `false` (mặc định): gửi đủ payload, item không có trong request sẽ bị xoá."),
  *             @OA\Property(property="order_type", type="string", enum={"label_ship", "seller_ship"}, example="label_ship", description="Phải đúng với loại đơn hiện tại"),
  *             @OA\Property(property="ref_id", type="string", maxLength=255, example="ORDER-12345", description="ref_id phải khớp với đơn trong DB"),
  *             @OA\Property(property="api_key", type="string", nullable=true, maxLength=255, example="shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"),
- *             @OA\Property(property="order_status", type="string", example="new_order", description="Bắt buộc truyền nhưng KHÔNG được là `producing` hoặc `closed`. Giá trị này không cập nhật vào DB — muốn đổi trạng thái dùng API `/api/orders/change-fulfill-status`."),
- *             @OA\Property(property="shipping_method", type="string", enum={"standard", "express", "priority"}, example="standard"),
+ *             @OA\Property(property="order_status", type="string", example="new_order", description="Trạng thái HIỆN TẠI của đơn. Bắt buộc truyền nhưng không được là `closed` (đơn đã đóng không sửa được; đơn `producing` vẫn sửa được ghi chú, địa chỉ, label). Giá trị này không cập nhật vào DB."),
+ *             @OA\Property(property="shipping_method", type="string", enum={"standard", "priority"}, example="standard"),
  *             @OA\Property(property="shipping_label", type="string", nullable=true, format="url", maxLength=1000, example="https://open-fs.tiktokshops.us/label/12345.pdf", description="Bắt buộc khi `order_type=label_ship`. Bỏ qua khi `seller_ship`."),
  *             @OA\Property(property="seller_ref", type="string", nullable=true, maxLength=255, example="SELLER-REF-123"),
- *             @OA\Property(property="shipping_service", type="string", enum={"USPS", "FedEx", "UPS"}, nullable=true, example="USPS"),
+ *             @OA\Property(property="shipping_service", type="string", enum={"USPS", "FedEx", "UPS"}, nullable=true, example="USPS", description="Luôn là USPS — giá trị gửi lên bị bỏ qua."),
  *             @OA\Property(property="note", type="string", nullable=true, maxLength=1000, example="Cập nhật địa chỉ giao theo yêu cầu khách"),
  *             @OA\Property(
  *                 property="address",
@@ -424,6 +424,7 @@ namespace App\Swagger\Seller\Docs;
  *                     required={"variant_id", "product_name", "quantity", "print_files"},
  *                     @OA\Property(property="method", type="string", enum={"embroidery", "print"}, nullable=true, example="embroidery", description="Tuỳ chọn. Chỉ có tác dụng với sản phẩm làm được CẢ HAI hình thức; sản phẩm một hình thức thì hệ thống dùng hình thức đó và bỏ qua giá trị này."),
  *                     @OA\Property(property="variant_id", type="string", maxLength=255, example="GD-1800-Black-L"),
+ *                     @OA\Property(property="item_id", type="integer", nullable=true, example=987, description="ID item trong đơn. Bắt buộc khi `partial_update=true`."),
  *                     @OA\Property(property="external_item_id", type="string", nullable=true, maxLength=255, example="A01", description="Optional. ID seller tự đặt để map item. Khi quantity > 1 sẽ được tách kèm suffix -{n} (A01 → A01-1, A01-2)."),
  *                     @OA\Property(property="product_name", type="string", maxLength=500, example="Custom T-Shirt"),
  *                     @OA\Property(property="quantity", type="integer", minimum=1, example=2),
@@ -435,13 +436,13 @@ namespace App\Swagger\Seller\Docs;
  *                         property="print_files",
  *                         type="array",
  *                         minItems=1,
- *                         description="Design files. Lấy từ field `designs` của `GET /api/orders/{id}` rồi map sang: position→key, pdf_url→url, emb_url→url_emb, pes_url→url_pes.",
+ *                         description="Design files. Lấy từ field `designs` của `GET /api/orders/{id}` rồi map sang: position→key, pdf_url→url, emb_url→url_emb (luồng EMB không gửi PES/DST).",
  *                         @OA\Items(
  *                             required={"key"},
  *                             @OA\Property(property="key", type="string", enum={"front", "back", "sleeve_left", "sleeve_right", "special_design", "neck", "wrap"}, example="front"),
- *                             @OA\Property(property="url", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/designs/front.pdf", description="PDF/PNG/JPG — dùng cho đơn Tumbler/Print"),
- *                             @OA\Property(property="url_emb", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/designs/front.emb"),
- *                             @OA\Property(property="url_pes", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/designs/front.pes"),
+ *                             @OA\Property(property="url", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/designs/front.pdf", description="File thiết kế cho item in (PNG/JPG/PDF). Item thêu gửi `url_emb`."),
+ *                             @OA\Property(property="url_emb", type="string", nullable=true, format="url", maxLength=1000, example="https://example.com/designs/front.emb", description="Link file .emb hoặc Google Drive tới 1 file (hệ thống đọc số mũi). Hệ thống tải file về và lưu bản sao lên kho Lemiex; response trả `emb_url` (bản lưu) và `emb_original_url` (link gốc bạn gửi). Gửi ảnh / link khác vẫn được nhận nhưng đơn chuyển On Hold."),
+ *                             @OA\Property(property="url_pes", type="string", nullable=true, format="url", maxLength=1000, deprecated=true, example=null, description="Ngừng dùng cho đơn mới: luồng EMB không nhận file PES — gửi giá trị khác rỗng sẽ bị từ chối (422). Riêng khi sửa đơn tạo trước 25/12/2026 03:18 UTC vẫn nhận PES như cũ."),
  *                             @OA\Property(property="is_no_design", type="boolean", nullable=true, default=false, example=false, description="Tính phí No Design cho mặt này. Phí = no_design_fee(tier) × quantity, cộng dồn theo từng mặt true của item.")
  *                         )
  *                     )

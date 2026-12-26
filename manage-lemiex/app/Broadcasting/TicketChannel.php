@@ -30,8 +30,39 @@ class TicketChannel
             return false;
         }
 
-        // Admin and Support can access all tickets
-        if (in_array($userRole, [UserRole::all()[UserRole::ADMIN], UserRole::all()[UserRole::SUPPORT]])) {
+        if ($ticket->order_item_id !== null) {
+            if (
+                $userRole === UserRole::all()[UserRole::ADMIN]
+                || (int) $ticket->user_id === (int) $user->id
+            ) {
+                return [
+                    'id' => $user->id,
+                    'username' => $user->username,
+                    'role' => $userRole,
+                ];
+            }
+
+            return false;
+        }
+
+        // Full-access/internal roles can access ticket conversations.
+        if (in_array($userRole, [
+            UserRole::all()[UserRole::ADMIN],
+            UserRole::all()[UserRole::SUPPORT],
+            UserRole::all()[UserRole::HR],
+            UserRole::all()[UserRole::STAFF],
+            UserRole::all()[UserRole::QC],
+            UserRole::all()[UserRole::PACKING],
+            UserRole::all()[UserRole::SHIPOUT],
+        ], true)) {
+            return [
+                'id' => $user->id,
+                'username' => $user->username,
+                'role' => $userRole,
+            ];
+        }
+
+        if ((int) $ticket->user_id === (int) $user->id) {
             return [
                 'id' => $user->id,
                 'username' => $user->username,

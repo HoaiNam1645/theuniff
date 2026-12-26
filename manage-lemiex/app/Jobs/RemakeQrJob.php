@@ -10,6 +10,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Bus;
 
 /**
  * Sinh lai tem QR cho MOT don — chay nen.
@@ -42,6 +43,28 @@ class RemakeQrJob implements ShouldQueue
         }
 
         $itemIds = $order->items->pluck('id')->toArray();
+
+        if (count($itemIds) > 4) {
+            $chunks = array_chunk($itemIds, 4);
+            $jobs = collect($chunks)
+                ->map(fn ($chunk, $index) => new RemakeQrChunkJob(
+                    $this->orderId,
+                    $chunk,
+                    $index + 1,
+                    count($chunks),
+                ))
+                ->all();
+
+            Bus::chain($jobs)->dispatch();
+            Log::info('RemakeQrJob: da tach batch', [
+                'order_id' => $this->orderId,
+                'items' => count($itemIds),
+                'batch_size' => 4,
+                'batches' => count($chunks),
+            ]);
+            return;
+        }
+
         $ketQua = $service->createQRCodesForItems($order, $itemIds);
 
         $loi = collect($ketQua)->where('status', false)->count();

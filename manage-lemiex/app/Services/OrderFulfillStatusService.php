@@ -1115,6 +1115,19 @@ class OrderFulfillStatusService
             $productions = $item->productions;
 
             foreach ($productions as $production) {
+                // A mapped/completed production has already consumed a physical
+                // garment. Cancelling or closing the order must not make that
+                // garment available in stock again, nor allow a later reopen to
+                // deduct the same garment for a second time.
+                if (in_array($production->status, ['mapped', 'completed'], true)) {
+                    Log::info('Production stock consumption preserved on order cancellation', [
+                        'production_id' => $production->id,
+                        'order_id' => $order->id,
+                        'production_status' => $production->status,
+                    ]);
+                    continue;
+                }
+
                 $production->status = 'canceled';
                 $production->save();
 

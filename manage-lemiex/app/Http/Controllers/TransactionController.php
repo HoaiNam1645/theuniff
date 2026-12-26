@@ -18,6 +18,11 @@ class TransactionController extends Controller
         $this->transactionService = $transactionService;
     }
 
+    private function walletManagerRoles(): array
+    {
+        return ['Admin', 'Finance', 'HR', 'Accountant'];
+    }
+
     /**
      * Get transactions list with pagination and filters
      */
@@ -47,6 +52,8 @@ class TransactionController extends Controller
             'source' => $request->input('source'),
             'status' => $request->input('status'),
             'search' => $request->input('search'),
+            'order_id' => $request->input('order_id'),
+            'ref_id' => $request->input('ref_id'),
             'sort_by' => $request->input('sort_by'),
             'sort_order' => $request->input('sort_order'),
         ];
@@ -136,6 +143,59 @@ class TransactionController extends Controller
     }
 
     /**
+     * Create an immediately-approved wallet transaction. Admin only.
+     */
+    public function createManual(Request $request): JsonResponse
+    {
+        $admin = $request->user();
+        $admin?->load('role');
+
+        if (!$admin || ($admin->role->name ?? null) !== 'Admin') {
+            return response()->json([
+                'code' => HttpCode::FORBIDDEN,
+                'status' => false,
+                'message' => 'Only Admin can create manual transactions',
+            ], HttpCode::FORBIDDEN);
+        }
+
+        try {
+            $validated = $request->validate([
+                'seller_id' => 'required|integer|exists:users,id',
+                'order_id' => 'nullable|integer|exists:orders,id',
+                'type' => 'required|string|in:deposit,payment,refund',
+                'amount' => 'required|numeric|min:0.01|max:99999999.99',
+                'note' => 'required|string|max:500',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'code' => HttpCode::BAD_REQUEST,
+                'status' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors(),
+            ], HttpCode::BAD_REQUEST);
+        }
+
+        $result = $this->transactionService->createManualTransaction($validated, $admin);
+
+        if (!($result['success'] ?? false)) {
+            $code = $result['code'] ?? HttpCode::SERVER_ERROR;
+            return response()->json([
+                'code' => $code,
+                'status' => false,
+                'message' => $result['message'] ?? 'Failed to create manual transaction',
+                'error' => config('app.debug') ? ($result['error'] ?? null) : null,
+            ], $code);
+        }
+
+        return response()->json([
+            'code' => HttpCode::SUCCESS,
+            'success' => true,
+            'message' => 'Manual transaction created successfully',
+            'data' => $result['data'],
+        ]);
+    }
+
+    /**
      * Export transactions to CSV
      */
     public function export(Request $request): JsonResponse
@@ -161,6 +221,8 @@ class TransactionController extends Controller
             'type' => $request->input('type'),
             'source' => $request->input('source'),
             'status' => $request->input('status'),
+            'order_id' => $request->input('order_id'),
+            'ref_id' => $request->input('ref_id'),
         ];
 
         $result = $this->transactionService->exportTransactions($params, $user);
@@ -411,13 +473,13 @@ class TransactionController extends Controller
             ], HttpCode::UNAUTHORIZED);
         }
 
-        // Check if user is Admin/Finance/HR
+        // Check if user can manage wallet requests
         $user->load('role');
-        if (!in_array($user->role->name, ['Admin', 'Finance', 'HR'], true)) {
+        if (!in_array($user->role->name, $this->walletManagerRoles(), true)) {
             return response()->json([
                 'code' => HttpCode::FORBIDDEN,
                 'status' => false,
-                'message' => 'Only Admin, Finance or HR can view pending fund requests'
+                'message' => 'Only wallet managers can view pending fund requests'
             ], HttpCode::FORBIDDEN);
         }
 
@@ -460,13 +522,13 @@ class TransactionController extends Controller
             ], HttpCode::UNAUTHORIZED);
         }
 
-        // Check if user is Admin/Finance/HR
+        // Check if user can manage wallet requests
         $admin->load('role');
-        if (!in_array($admin->role->name, ['Admin', 'Finance', 'HR'], true)) {
+        if (!in_array($admin->role->name, $this->walletManagerRoles(), true)) {
             return response()->json([
                 'code' => HttpCode::FORBIDDEN,
                 'status' => false,
-                'message' => 'Only Admin, Finance or HR can approve fund requests'
+                'message' => 'Only wallet managers can approve fund requests'
             ], HttpCode::FORBIDDEN);
         }
 
@@ -505,13 +567,13 @@ class TransactionController extends Controller
             ], HttpCode::UNAUTHORIZED);
         }
 
-        // Check if user is Admin/Finance/HR
+        // Check if user can manage wallet requests
         $admin->load('role');
-        if (!in_array($admin->role->name, ['Admin', 'Finance', 'HR'], true)) {
+        if (!in_array($admin->role->name, $this->walletManagerRoles(), true)) {
             return response()->json([
                 'code' => HttpCode::FORBIDDEN,
                 'status' => false,
-                'message' => 'Only Admin, Finance or HR can reject fund requests'
+                'message' => 'Only wallet managers can reject fund requests'
             ], HttpCode::FORBIDDEN);
         }
 

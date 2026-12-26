@@ -42,6 +42,7 @@ class OrderImportController extends Controller
         'addr_country' => 'Address Country',
         'variant_id' => 'Variant ID',
         'external_item_id' => 'External Item ID',
+        'item_note' => 'Item Note',
         'product_name' => 'Product Name',
         'quantity' => 'Quantity',
         'mockup' => 'Mockup',
@@ -373,6 +374,7 @@ class OrderImportController extends Controller
         return [
             'variant_id' => $row['variant_id'] ?? null,
             'external_item_id' => $this->nullable($row['external_item_id'] ?? ''),
+            'note' => $this->nullable($row['item_note'] ?? ''),
             'product_name' => $this->nullable($row['product_name'] ?? ''),
             'quantity' => (int) ($row['quantity'] ?? 0),
             'mockup' => $this->nullable($row['mockup'] ?? ''),

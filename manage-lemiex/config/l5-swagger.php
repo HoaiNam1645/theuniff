@@ -78,6 +78,13 @@ return [
                  * Route for accessing parsed swagger annotations (JSON/YAML file)
                  */
                 'docs' => 'api/docs/seller',
+
+                /*
+                 * Callback OAuth2 RIÊNG cho bộ seller. Dùng chung 'api/oauth2-callback' với bộ
+                 * default thì route của seller (đăng ký sau) đè mất tên route
+                 * l5-swagger.default.oauth2_callback → trang /api/documentation lỗi 500.
+                 */
+                'oauth2_callback' => 'api/seller-oauth2-callback',
             ],
             'paths' => [
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),

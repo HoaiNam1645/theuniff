@@ -46,6 +46,8 @@ class NotifyOrderNoteTelegram implements ShouldQueue
         // Falls back to the item-note group so both note types land together by default.
         $chatId = config('services.telegram.order_note_chat_id')
             ?: config('services.telegram.item_note_chat_id');
+        $threadId = config('services.telegram.order_note_thread_id')
+            ?: config('services.telegram.item_note_thread_id');
 
         if (!$botToken || !$chatId) {
             Log::warning('Telegram order-note config missing', [
@@ -69,13 +71,19 @@ class NotifyOrderNoteTelegram implements ShouldQueue
         $text = "Xin chào, đơn {$orderLabel} có note :\n- nội dung note: {$note}";
 
         try {
+            $payload = [
+                'chat_id' => $chatId,
+                'text' => $text,
+                'disable_web_page_preview' => true,
+            ];
+
+            if ($threadId) {
+                $payload['message_thread_id'] = (int) $threadId;
+            }
+
             $response = Http::timeout(10)->post(
                 "https://api.telegram.org/bot{$botToken}/sendMessage",
-                [
-                    'chat_id' => $chatId,
-                    'text' => $text,
-                    'disable_web_page_preview' => true,
-                ]
+                $payload
             );
 
             if (!$response->successful()) {

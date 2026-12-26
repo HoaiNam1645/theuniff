@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Constants\OrderStatus;
 use App\Jobs\PayOrderJob;
 use App\Models\Order;
+use App\Services\OrderPaymentTimelineService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -133,6 +134,11 @@ class AutoPayOrdersCommand extends Command
         // Check if seller has production enabled
         if (!$order->seller || !$order->seller->profile || !$order->seller->profile->production) {
             $this->line("  Order #{$order->id} - Skipped (seller not production)");
+            if (!$dryRun) {
+                $this->recordPaymentBlocked($order, 'seller production is disabled', [
+                    'seller' => $order->seller?->username,
+                ]);
+            }
             return 'skipped';
         }
 
@@ -140,6 +146,11 @@ class AutoPayOrdersCommand extends Command
         $missingFiles = $this->checkMissingFiles($order);
         if (!empty($missingFiles)) {
             $this->line("  Order #{$order->id} - Skipped (missing files: " . implode(', ', $missingFiles) . ")");
+            if (!$dryRun) {
+                $this->recordPaymentBlocked($order, 'missing required files', [
+                    'missing' => $missingFiles,
+                ]);
+            }
             return 'skipped';
         }
 
@@ -158,6 +169,15 @@ class AutoPayOrdersCommand extends Command
         if (!$canPay) {
             $shortage = abs($newBalance + $maxDebit);
             $this->line("  Order #{$order->id} - Skipped (insufficient credit, shortage: " . number_format($shortage, 2) . " VND)");
+            if (!$dryRun) {
+                $this->recordPaymentBlocked($order, 'insufficient credit', [
+                    'seller' => $order->seller->username,
+                    'wallet_balance' => $walletBalance,
+                    'max_debit' => $maxDebit,
+                    'total_cost' => $totalCost,
+                    'shortage' => $shortage,
+                ]);
+            }
             return 'skipped';
         }
 
@@ -168,6 +188,11 @@ class AutoPayOrdersCommand extends Command
 
         $this->line("  Order #{$order->id} - " . ($dryRun ? 'Would dispatch' : 'Dispatched') . " (cost: " . number_format($totalCost, 2) . " VND)");
         return 'dispatched';
+    }
+
+    private function recordPaymentBlocked(Order $order, string $reason, array $context = []): void
+    {
+        app(OrderPaymentTimelineService::class)->recordBlocked($order, $reason, $context);
     }
 
     /**

@@ -47,6 +47,7 @@ class NotifyItemNoteTelegram implements ShouldQueue
     {
         $botToken = config('services.telegram.bot_token');
         $chatId = config('services.telegram.item_note_chat_id');
+        $threadId = config('services.telegram.item_note_thread_id');
 
         if (!$botToken || !$chatId) {
             Log::warning('Telegram item-note config missing', [
@@ -78,13 +79,19 @@ class NotifyItemNoteTelegram implements ShouldQueue
             $text = "Xin chào, đơn {$orderLabel} có note ở item {$itemLabel} :\n- nội dung note: {$note}";
 
             try {
+                $payload = [
+                    'chat_id' => $chatId,
+                    'text' => $text,
+                    'disable_web_page_preview' => true,
+                ];
+
+                if ($threadId) {
+                    $payload['message_thread_id'] = (int) $threadId;
+                }
+
                 $response = Http::timeout(10)->post(
                     "https://api.telegram.org/bot{$botToken}/sendMessage",
-                    [
-                        'chat_id' => $chatId,
-                        'text' => $text,
-                        'disable_web_page_preview' => true,
-                    ]
+                    $payload
                 );
 
                 if (!$response->successful()) {

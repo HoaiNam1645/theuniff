@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Enums\ProductCategoryType;
+use App\Enums\UserRole;
 use App\Models\Tier;
 use App\Models\Product;
+use App\Models\ProductSellerAccess;
 use App\Models\ProductVariant;
 use App\Models\ProductPriceVariant;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -23,6 +26,7 @@ class ProductService
                 'name' => $data['name'],
                 'style' => $data['style'] ?? null,
                 'status' => $data['status'] ?? true,
+                'zero_stock_variants_active' => $data['zero_stock_variants_active'] ?? true,
                 'category_type' => $data['category_type'] ?? 'embroidery',
                 'mockup' => $data['mockup'] ?? null,
                 'brand' => $data['brand'] ?? null,
@@ -30,6 +34,7 @@ class ProductService
             ]);
 
             $this->syncDecorationMethods($product, $data['decoration_methods'] ?? null);
+            $this->grantDefaultSellerAccess($product);
 
             Log::info('Product created', [
                 'product_id' => $product->id,
@@ -48,6 +53,27 @@ class ProductService
 
             return $product;
         });
+    }
+
+    private function grantDefaultSellerAccess(Product $product): void
+    {
+        $sellerIds = User::whereIn('role_id', UserRole::sellerRoleIds())
+            ->pluck('id');
+
+        if ($sellerIds->isEmpty()) {
+            return;
+        }
+
+        $now = now();
+        $rows = $sellerIds->map(fn ($sellerId) => [
+            'product_id' => $product->id,
+            'seller_id' => $sellerId,
+            'can_view_stock' => true,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->all();
+
+        ProductSellerAccess::insert($rows);
     }
 
     /**

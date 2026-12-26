@@ -70,6 +70,20 @@ namespace App\Swagger;
  *     name="Buy Label",
  *     description="Mua nhãn vận chuyển"
  * )
+ * @OA\Tag(name="Attendance", description="Chấm công nhân viên")
+ * @OA\Tag(name="Designs", description="Hàng chờ và file thiết kế")
+ * @OA\Tag(name="Production", description="Sản xuất (xếp chuyến thêu)")
+ * @OA\Tag(name="Metadata", description="Danh mục dùng chung (loại thêu, khổ in, cách giao, cờ tính năng)")
+ * @OA\Tag(name="Fulfillment Priorities", description="Mức ưu tiên sản xuất")
+ * @OA\Tag(name="Orders · Tools", description="Công cụ xử lý đơn hàng loạt")
+ * @OA\Tag(name="Orders · Import", description="Nhập đơn từ CSV")
+ * @OA\Tag(name="Orders · Remake", description="Làm lại item và báo lỗi (màn QC)")
+ * @OA\Tag(name="Partners", description="Ứng dụng và store đối tác")
+ * @OA\Tag(name="Payroll", description="Lương nhân viên")
+ * @OA\Tag(name="Roles & Permissions", description="Vai trò và phân quyền (chỉ Admin)")
+ * @OA\Tag(name="Reports", description="Báo cáo hiệu suất")
+ * @OA\Tag(name="Seller Panels", description="Panel seller (nhóm giá chung)")
+ * @OA\Tag(name="Trackings", description="Theo dõi vận chuyển")
  */
 class OpenApiSpec
 {

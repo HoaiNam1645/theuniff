@@ -23,7 +23,7 @@ class TierController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $tiers = Tier::with(['extraFees', 'refundFees', 'embroideryFees', 'priorityFees', 'noDesignFee', 'printSizes.product:id,name'])
+        $tiers = Tier::with(['extraFees', 'colorFees', 'refundFees', 'embroideryFees', 'priorityFees', 'noDesignFee', 'printSizes.product:id,name'])
             ->orderBy('tier_id')
             ->get();
 
@@ -52,16 +52,22 @@ class TierController extends Controller
      * Get available embroidery types (from database)
      * Only returns types that have been configured with pricing
      */
-    public function getEmbroideryTypes(): JsonResponse
+    public function getEmbroideryTypes(Request $request): JsonResponse
     {
-        // Get distinct embroidery types from embroidery_fee table
+        // Seller chi duoc thay loai theu MA HANG CUA HO co bang gia. Tra ve ca
+        // loai cua hang khac thi ho chon duoc thu ma he thong khong tinh tien
+        // duoc -> phi ve 0 trong im lang. Xem App\Services\TierResolver.
+        $hang = \App\Services\TierResolver::hangCuaNguoiGoi($request);
+
         $types = EmbroideryFee::select('embroidery_type')
+            ->when($hang !== null, fn ($q) => $q->where('tier_id', $hang))
             ->distinct()
             ->orderBy('embroidery_type')
             ->pluck('embroidery_type');
 
         // Gop mau cua tung type tu moi dong phi (cac tier co the khai khac nhau)
         $mauTheoType = EmbroideryFee::whereNotNull('colors')
+            ->when($hang !== null, fn ($q) => $q->where('tier_id', $hang))
             ->get(['embroidery_type', 'colors'])
             ->groupBy('embroidery_type')
             ->map(fn ($rows) => $rows->pluck('colors')->flatten()->unique()->values()->all());
@@ -208,6 +214,7 @@ class TierController extends Controller
         ColorFee::where('tier_id', $tier->tier_id)->delete();
         ProductFee::where('tier_id', $tier->tier_id)->delete();
         RefundFee::where('tier_id', $tier->tier_id)->delete();
+        \App\Models\ProductFee::where('tier_id', $tier->tier_id)->delete();
 
         $tier->delete();
 
@@ -234,6 +241,8 @@ class TierController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
+            // NULL/rong = dong gia chung cho moi mat
+            'position' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Constants\ViTriTheu::tatCa())],
             'min_stitch' => 'required|integer|min:0',
             'max_stitch' => 'required|integer|gt:min_stitch',
             'amount' => 'required|numeric|min:0',
@@ -248,8 +257,13 @@ class TierController extends Controller
         }
 
         // Check for overlapping ranges
+        $viTri = $request->input('position') ?: null;
         $overlap = ExtraFee::where('tier_id', $tierId)
             ->whereNull('product_id')
+            // Khung chi coi la trung khi o CUNG mot mat. Gia rieng cua front va
+            // gia chung duoc phep cung phu mot khoang mui — do la co che de rieng
+            // de len chung.
+            ->where(fn ($q) => $viTri === null ? $q->whereNull('position') : $q->where('position', $viTri))
             ->where(function ($query) use ($request) {
                 $query->whereBetween('min_stitch', [$request->min_stitch, $request->max_stitch])
                     ->orWhereBetween('max_stitch', [$request->min_stitch, $request->max_stitch])
@@ -270,6 +284,7 @@ class TierController extends Controller
         $extraFee = ExtraFee::create([
             'tier_id' => $tierId,
             'product_id' => null,
+            'position' => $viTri,
             'min_stitch' => $request->min_stitch,
             'max_stitch' => $request->max_stitch,
             'amount' => $request->amount,
@@ -300,6 +315,8 @@ class TierController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
+            // NULL/rong = dong gia chung cho moi mat
+            'position' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Constants\ViTriTheu::tatCa())],
             'min_stitch' => 'required|integer|min:0',
             'max_stitch' => 'required|integer|gt:min_stitch',
             'amount' => 'required|numeric|min:0',
@@ -313,10 +330,13 @@ class TierController extends Controller
             ], 422);
         }
 
-        // Check for overlapping ranges (excluding current record)
+        // Check for overlapping ranges (excluding current record).
+        // Chi trung khi o CUNG mot mat — xem ghi chu o addExtraFee.
+        $viTri = $request->has('position') ? ($request->input('position') ?: null) : $extraFee->position;
         $overlap = ExtraFee::where('tier_id', $tierId)
             ->whereNull('product_id')
             ->where('id', '!=', $id)
+            ->where(fn ($q) => $viTri === null ? $q->whereNull('position') : $q->where('position', $viTri))
             ->where(function ($query) use ($request) {
                 $query->whereBetween('min_stitch', [$request->min_stitch, $request->max_stitch])
                     ->orWhereBetween('max_stitch', [$request->min_stitch, $request->max_stitch])
@@ -335,6 +355,7 @@ class TierController extends Controller
         }
 
         $extraFee->update([
+            'position' => $viTri,
             'min_stitch' => $request->min_stitch,
             'max_stitch' => $request->max_stitch,
             'amount' => $request->amount,
@@ -370,6 +391,134 @@ class TierController extends Controller
             'success' => true,
             'message' => 'Extra fee deleted successfully',
         ]);
+    }
+
+    // ==================== COLOR FEE MANAGEMENT ====================
+
+    public function addColorFee(Request $request, int $tierId): JsonResponse
+    {
+        if (!Tier::where('tier_id', $tierId)->exists()) {
+            return response()->json(['success' => false, 'message' => 'Tier not found'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'position' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Constants\ViTriTheu::tatCa())],
+            'min_colors' => 'required|integer|min:0',
+            'max_colors' => 'required|integer|gte:min_colors',
+            'amount' => 'required|numeric|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $position = $request->input('position') ?: null;
+        if ($this->colorFeeRangeOverlaps($tierId, $position, $request->integer('min_colors'), $request->integer('max_colors'))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Color range overlaps with existing color fee',
+            ], 400);
+        }
+
+        $colorFee = ColorFee::create([
+            'tier_id' => $tierId,
+            'position' => $position,
+            'min_colors' => $request->integer('min_colors'),
+            'max_colors' => $request->integer('max_colors'),
+            'amount' => $request->input('amount'),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Color fee added successfully',
+            'data' => $colorFee,
+        ], 201);
+    }
+
+    public function updateColorFee(Request $request, int $tierId, int $id): JsonResponse
+    {
+        $colorFee = ColorFee::where('tier_id', $tierId)->where('id', $id)->first();
+        if (!$colorFee) {
+            return response()->json(['success' => false, 'message' => 'Color fee not found'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'position' => ['nullable', 'string', \Illuminate\Validation\Rule::in(\App\Constants\ViTriTheu::tatCa())],
+            'min_colors' => 'required|integer|min:0',
+            'max_colors' => 'required|integer|gte:min_colors',
+            'amount' => 'required|numeric|min:0',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $position = $request->has('position') ? ($request->input('position') ?: null) : $colorFee->position;
+        if ($this->colorFeeRangeOverlaps(
+            $tierId,
+            $position,
+            $request->integer('min_colors'),
+            $request->integer('max_colors'),
+            $id
+        )) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Color range overlaps with existing color fee',
+            ], 400);
+        }
+
+        $colorFee->update([
+            'position' => $position,
+            'min_colors' => $request->integer('min_colors'),
+            'max_colors' => $request->integer('max_colors'),
+            'amount' => $request->input('amount'),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Color fee updated successfully',
+            'data' => $colorFee,
+        ]);
+    }
+
+    public function deleteColorFee(int $tierId, int $id): JsonResponse
+    {
+        $colorFee = ColorFee::where('tier_id', $tierId)->where('id', $id)->first();
+        if (!$colorFee) {
+            return response()->json(['success' => false, 'message' => 'Color fee not found'], 404);
+        }
+
+        $colorFee->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Color fee deleted successfully',
+        ]);
+    }
+
+    private function colorFeeRangeOverlaps(
+        int $tierId,
+        ?string $position,
+        int $minColors,
+        int $maxColors,
+        ?int $exceptId = null
+    ): bool {
+        return ColorFee::where('tier_id', $tierId)
+            ->when($exceptId, fn ($query) => $query->where('id', '!=', $exceptId))
+            ->where(fn ($query) => $position === null
+                ? $query->whereNull('position')
+                : $query->where('position', $position))
+            ->where('min_colors', '<=', $maxColors)
+            ->where('max_colors', '>=', $minColors)
+            ->exists();
     }
 
     // ==================== REFUND FEE MANAGEMENT ====================

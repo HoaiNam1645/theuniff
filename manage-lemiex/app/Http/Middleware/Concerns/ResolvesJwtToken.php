@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware\Concerns;
 
+use App\Constants\HttpCode;
+use App\Constants\MsgCode;
 use Illuminate\Http\Request;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 /**
  * Lay JWT tu request.
@@ -30,5 +33,26 @@ trait ResolvesJwtToken
         }
 
         return $request->cookie('token') ?: null;
+    }
+
+    protected function tokenDaBiVoHieuHoa($user): bool
+    {
+        if (!$user || !$user->token_invalidated_at) {
+            return false;
+        }
+
+        $issuedAt = (int) JWTAuth::getPayload()->get('iat');
+
+        return $issuedAt <= $user->token_invalidated_at->timestamp;
+    }
+
+    protected function phienDangNhapHetHanResponse()
+    {
+        return response()->json([
+            'code' => HttpCode::UNAUTHORIZED,
+            'status' => false,
+            'msgCode' => MsgCode::UNAUTHORIZED,
+            'message' => 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại'
+        ], HttpCode::UNAUTHORIZED)->withoutCookie('token');
     }
 }

@@ -14,6 +14,8 @@ class Support extends Model
     protected $fillable = [
         'user_id',
         'order_id',
+        'order_item_id',
+        'type',
         'subject',
         'image_link',
         'status',
@@ -23,6 +25,7 @@ class Support extends Model
 
     protected $casts = [
         'status' => 'integer',
+        'type' => 'string',
     ];
 
     public function user(): BelongsTo

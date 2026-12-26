@@ -97,16 +97,7 @@ class PushFileJsonToBackblazeService
      */
     public function pushPesToBlaze($sourceUrl, $fileName, $bucket_name)
     {
-        // Detect URL type and get download URL
-        $downloadUrl = $this->getDownloadUrl($sourceUrl);
-
-        // Download file
-        $response = Http::timeout(120)->get($downloadUrl);
-        if (!$response->ok()) {
-            throw new \Exception("Cannot download file from URL! Status: " . $response->status() . " URL: " . $downloadUrl);
-        }
-
-        $body = $response->body();
+        $body = $this->readSourceBody($sourceUrl, $bucket_name);
 
         // A real PES design file always starts with "#PES" ("#PEC" for the embedded
         // variant). Anything else — an EMB file put in the PES field, an image, a
@@ -149,6 +140,65 @@ class PushFileJsonToBackblazeService
                 'storage' => 'b2'
             ]
         ];
+    }
+
+    /**
+     * Read same-bucket files through Storage so a freshly uploaded B2 object is not
+     * fetched again through the public CDN. Other URLs get short retries for 5xx errors.
+     */
+    private function readSourceBody(string $sourceUrl, string $bucketName): string
+    {
+        $bucketMarker = '/' . trim($bucketName, '/') . '/';
+        $path = parse_url($sourceUrl, PHP_URL_PATH);
+
+        if (str_contains($sourceUrl, 'backblazeb2.com') && is_string($path) && str_contains($path, $bucketMarker)) {
+            $relativePath = urldecode(explode($bucketMarker, $path, 2)[1]);
+            // The b2 disk already prepends its root (B2_PATH_PREFIX); drop it from the URL path.
+            $root = trim((string) config('filesystems.disks.b2.root', ''), '/');
+            if ($root !== '' && str_starts_with($relativePath, $root . '/')) {
+                $relativePath = substr($relativePath, strlen($root) + 1);
+            }
+            $lastError = null;
+
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                try {
+                    return Storage::disk('b2')->get($relativePath);
+                } catch (\Throwable $e) {
+                    $lastError = $e;
+                    if ($attempt < 3) {
+                        usleep(500000 * $attempt);
+                    }
+                }
+            }
+
+            throw new \Exception(
+                "Cannot read B2 file from storage path {$relativePath}: " . ($lastError?->getMessage() ?? 'unknown error'),
+                previous: $lastError
+            );
+        }
+
+        $downloadUrl = $this->getDownloadUrl($sourceUrl);
+        $lastStatus = 0;
+        $lastError = null;
+
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                $response = Http::timeout(120)->get($downloadUrl);
+                $lastStatus = $response->status();
+                if ($response->ok()) {
+                    return $response->body();
+                }
+            } catch (\Throwable $e) {
+                $lastError = $e;
+            }
+
+            if ($attempt < 3) {
+                usleep(500000 * $attempt);
+            }
+        }
+
+        $detail = $lastError ? $lastError->getMessage() : "HTTP {$lastStatus}";
+        throw new \Exception("Cannot download file from URL after 3 attempts: {$detail}. URL: {$downloadUrl}", previous: $lastError);
     }
 
     /**

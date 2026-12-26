@@ -34,16 +34,14 @@ namespace App\Swagger\Docs;
  *     operationId="getOrders",
  *     tags={"Orders"},
  *     summary="Danh sách đơn hàng",
- *     description="Lấy danh sách đơn hàng với phân trang và bộ lọc. Seller chỉ thấy đơn của mình, Admin/Staff thấy tất cả.",
+ *     description="Lấy danh sách đơn hàng với phân trang và bộ lọc. Seller chỉ thấy đơn của mình, Admin/Staff thấy tất cả. Mỗi đơn có `emb_flow`: `false` = đơn cũ luồng PES (tạo trước 25/12/2026 03:18 UTC hoặc có sẵn PES/DST — hiện và sửa được PES/DST), `true` = đơn luồng EMB. File EMB: hệ thống tải về, kiểm tra đọc được như EMB rồi lưu bản sao lên kho Lemiex (`emb_files/{order}_{item}_{vị trí}_{style}_{size}_{màu}.emb`) — trường `emb_url` trả bản lưu này (dùng sản xuất), `emb_original_url` trả link gốc seller gửi.",
  *     security={{"bearerAuth":{}}},
  *     @OA\Parameter(name="per_page", in="query", description="Số lượng/trang (mặc định: 20)", @OA\Schema(type="integer", default=20)),
  *     @OA\Parameter(name="page", in="query", description="Số trang", @OA\Schema(type="integer", default=1)),
  *     @OA\Parameter(name="ref_id", in="query", description="Tìm theo mã tham chiếu", @OA\Schema(type="string")),
- *     @OA\Parameter(name="seller_ref", in="query", description="Tìm theo mã tham chiếu seller", @OA\Schema(type="string")),
  *     @OA\Parameter(name="order_stt", in="query", description="Tìm theo STT đơn (nhiều ID cách nhau bởi dấu cách/phẩy)", @OA\Schema(type="string")),
  *     @OA\Parameter(name="category", in="query", description="Lọc theo loại danh mục (embroidery/print)", @OA\Schema(type="string", enum={"embroidery", "print"})),
  *     @OA\Parameter(name="order_type", in="query", description="Lọc theo loại đơn hàng cụ thể (Shirt, Tumbler...)", @OA\Schema(type="string")),
- *     @OA\Parameter(name="search", in="query", description="Tìm chung (ref_id, seller_ref, order_stt, tracking_id)", @OA\Schema(type="string")),
  *     @OA\Parameter(
  *         name="fulfill_status", 
  *         in="query", 
@@ -73,7 +71,6 @@ namespace App\Swagger\Docs;
  *     description="Lấy danh sách toàn bộ ID đơn hàng thỏa mãn bộ lọc (dùng cho export hoặc bulk actions).",
  *     security={{"bearerAuth":{}}},
  *     @OA\Parameter(name="ref_id", in="query", description="Tìm theo mã tham chiếu", @OA\Schema(type="string")),
- *     @OA\Parameter(name="seller_ref", in="query", description="Tìm theo mã tham chiếu seller", @OA\Schema(type="string")),
  *     @OA\Parameter(name="order_stt", in="query", description="Tìm theo STT đơn (nhiều ID cách nhau bởi dấu cách/phẩy)", @OA\Schema(type="string")),
  *     @OA\Parameter(
  *         name="fulfill_status", 
@@ -105,8 +102,8 @@ namespace App\Swagger\Docs;
  *     path="/api/orders/export-urls",
  *     operationId="exportOrderUrls",
  *     tags={"Orders"},
- *     summary="Export URLs (PES, EMB, QR)",
- *     description="Lấy danh sách URL file design (PES, EMB) và QR code cho danh sách đơn hàng đã chọn.",
+ *     summary="Export URLs (EMB, QR, PES đơn cũ)",
+ *     description="Lấy link file EMB và QR code của từng item cho danh sách đơn (theo Order ID). Item có sẵn file PES (đơn cũ luồng PES) trả thêm `pes_urls` và `has_pes_dst=true`; đơn mới (chỉ EMB) không có hai trường này.",
  *     security={{"bearerAuth":{}}},
  *     @OA\RequestBody(
  *         required=true,
@@ -129,9 +126,10 @@ namespace App\Swagger\Docs;
  *                     @OA\Property(property="items", type="array",
  *                         @OA\Items(
  *                             type="object",
- *                             @OA\Property(property="pes_url", type="string", format="url", example="https://storage.example.com/file.pes", description="Link file PES (nếu có)"),
- *                             @OA\Property(property="qr_url", type="string", format="url", example="https://storage.example.com/qr.png", description="Link QR code (lấy cái đầu tiên nếu có nhiều)"),
- *                             @OA\Property(property="emb_url", type="string", format="url", example="https://storage.example.com/file.emb", description="Link file EMB (nếu có)")
+ *                             @OA\Property(property="pes_urls", type="array", nullable=true, @OA\Items(type="string", format="url"), example={"https://storage.example.com/front.pes"}, description="Chỉ có ở item có sẵn PES (đơn cũ luồng PES)"),
+ *                             @OA\Property(property="has_pes_dst", type="boolean", nullable=true, example=true, description="Có khi item có `pes_urls`"),
+ *                             @OA\Property(property="qr_urls", type="array", @OA\Items(type="string", format="url"), example={"https://storage.example.com/qr.png"}, description="Link QR code của item"),
+ *                             @OA\Property(property="emb_urls", type="array", @OA\Items(type="string", format="url"), example={"https://storage.example.com/front.emb"}, description="Link file EMB của các mặt (front/back/...)")
  *                         )
  *                     )
  *                 )
@@ -160,7 +158,6 @@ namespace App\Swagger\Docs;
  *                     "api_key": "shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
  *                     "order_type": "NO_DESIGN",
  *                     "ref_id": "ORDER-12345",
- *                     "seller_ref": "SELLER-REF-123",
  *                     "order_status": "pending",
  *                     "shipping_method": "standard",
  *                     "shipping_service": "USPS",
@@ -196,7 +193,6 @@ namespace App\Swagger\Docs;
  *                     "api_key": "shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
  *                     "order_type": "LABEL_SHIP",
  *                     "ref_id": "ORDER-12345",
- *                     "seller_ref": "SELLER-REF-123",
  *                     "order_status": "new_order",
  *                     "shipping_method": "standard",
  *                     "shipping_service": "USPS",
@@ -213,8 +209,8 @@ namespace App\Swagger\Docs;
  *                             "mockup": "https://example.com/mockup.jpg",
  *                             "mockup_back": "https://example.com/mockup-back.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst", "url_emb": null, "url_pes": "https://example.com/front.pes", "embroidery_type": null, "is_no_design": true, "size": "7x7 in"},
- *                                 {"key": "back", "url": "https://example.com/back.dst", "url_emb": null, "url_pes": "https://example.com/back.pes", "embroidery_type": null, "is_no_design": false}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb", "embroidery_type": null, "is_no_design": true, "size": "7x7 in"},
+ *                                 {"key": "back", "url_emb": "https://example.com/back.emb", "embroidery_type": null, "is_no_design": false}
  *                             }
  *                         }
  *                     }
@@ -227,7 +223,6 @@ namespace App\Swagger\Docs;
  *                     "api_key": "shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
  *                     "order_type": "SELLER_SHIP",
  *                     "ref_id": "ORDER-12345",
- *                     "seller_ref": "SELLER-REF-123",
  *                     "order_status": "new_order",
  *                     "shipping_method": "standard",
  *                     "shipping_service": "USPS",
@@ -253,8 +248,8 @@ namespace App\Swagger\Docs;
  *                             "mockup": "https://example.com/mockup.jpg",
  *                             "mockup_back": "https://example.com/mockup-back.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst", "url_emb": "https://example.com/front.emb", "url_pes": "https://example.com/front.pes", "embroidery_type": "standard", "is_no_design": true, "size": "7x7 in"},
- *                                 {"key": "back", "url": "https://example.com/back.dst", "url_emb": null, "url_pes": "https://example.com/back.pes", "embroidery_type": "metallic", "is_no_design": false}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb", "embroidery_type": "standard", "is_no_design": true, "size": "7x7 in"},
+ *                                 {"key": "back", "url_emb": "https://example.com/back.emb", "embroidery_type": "metallic", "is_no_design": false}
  *                             }
  *                         }
  *                     }
@@ -286,7 +281,7 @@ namespace App\Swagger\Docs;
  *     operationId="updateOrder",
  *     tags={"Orders"},
  *     summary="Cập nhật đơn hàng",
- *     description="Cập nhật thông tin đơn hàng. Seller chỉ có thể cập nhật đơn ở trạng thái new_order hoặc on_hold. Admin/Staff có thể cập nhật mọi trạng thái. Chọn example từ dropdown.",
+ *     description="Cập nhật thông tin đơn hàng. Seller chỉ có thể cập nhật đơn ở trạng thái new_order hoặc on_hold. Admin/Staff có thể cập nhật mọi trạng thái. Chọn example từ dropdown. File EMB: hệ thống tải về, kiểm tra đọc được như EMB rồi lưu bản sao lên kho Lemiex (`emb_files/{order}_{item}_{vị trí}_{style}_{size}_{màu}.emb`) — trường `emb_url` trả bản lưu này (dùng sản xuất), `emb_original_url` trả link gốc seller gửi. Gửi lại đúng link gốc (`emb_original_url`) không tính là đổi file. Đơn tạo trước 25/12/2026 03:18 UTC (trước khi chuyển sang EMB) vẫn theo luồng PES khi sửa: nhận và convert PES, trả các trường PES/DST. Đơn luồng EMB không nhận PES/DST.",
  *     security={{"bearerAuth":{}}},
  *     @OA\RequestBody(
  *         required=true,
@@ -300,7 +295,6 @@ namespace App\Swagger\Docs;
  *                     "order_type": "label_ship",
  *                     "api_key": "shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
  *                     "ref_id": "ORDER-12345",
- *                     "seller_ref": "SELLER-REF-123",
  *                     "order_status": "new_order",
  *                     "shipping_method": "standard",
  *                     "shipping_service": "USPS",
@@ -313,7 +307,7 @@ namespace App\Swagger\Docs;
  *                             "quantity": 2,
  *                             "mockup": "https://example.com/mockup.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst"}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb"}
  *                             }
  *                         }
  *                     }
@@ -327,7 +321,6 @@ namespace App\Swagger\Docs;
  *                     "order_type": "seller_ship",
  *                     "api_key": "shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
  *                     "ref_id": "ORDER-12345",
- *                     "seller_ref": "SELLER-REF-123",
  *                     "order_status": "new_order",
  *                     "shipping_method": "standard",
  *                     "shipping_service": "USPS",
@@ -349,7 +342,7 @@ namespace App\Swagger\Docs;
  *                             "quantity": 2,
  *                             "mockup": "https://example.com/mockup.jpg",
  *                             "print_files": {
- *                                 {"key": "front", "url": "https://example.com/front.dst"}
+ *                                 {"key": "front", "url_emb": "https://example.com/front.emb"}
  *                             }
  *                         }
  *                     }
@@ -614,7 +607,8 @@ namespace App\Swagger\Docs;
  *                         @OA\Property(property="qc_status", type="integer", example=0),
  *                         @OA\Property(property="packing_status", type="integer", example=0),
  *                         @OA\Property(property="shipout_status", type="integer", example=0),
- *                         @OA\Property(property="stitch_count", type="integer", nullable=true),
+ *                         @OA\Property(property="stitch_count", type="integer", nullable=true, description="Số mũi thêu đọc tự động từ file DST/field `switch`. Nếu chưa convert DST hoặc chưa có số mũi thì là null."),
+ *                         @OA\Property(property="manual_stitch_count", type="integer", nullable=true, description="Số mũi thêu nhập tay riêng cho mặt này trên màn Edit Order. Không ghi đè `stitch_count`; nếu chưa nhập sẽ là null."),
  *                         @OA\Property(property="width_mm", type="number", nullable=true),
  *                         @OA\Property(property="height_mm", type="number", nullable=true),
  *                         @OA\Property(property="color_count", type="integer", nullable=true),
@@ -635,7 +629,7 @@ namespace App\Swagger\Docs;
  *     operationId="getOrderById",
  *     tags={"Orders"},
  *     summary="Chi tiết đơn hàng",
- *     description="Lấy thông tin chi tiết đầy đủ của một đơn hàng. Seller chỉ xem được đơn của mình.",
+ *     description="Lấy thông tin chi tiết đầy đủ của một đơn hàng. Seller chỉ xem được đơn của mình. Có `emb_flow` (false = đơn cũ luồng PES, true = luồng EMB). Trong `items[].designs[]`: `emb_url` (bản lưu trên kho Lemiex), `emb_original_url` (link gốc), `emb_error` (lý do file không phải EMB), `no_design`; đơn cũ có thêm `pes_url`, `pes_original_url`, `dst_url`.",
  *     security={{"bearerAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, description="ID đơn hàng", @OA\Schema(type="integer")),
  *     @OA\Response(
@@ -707,8 +701,8 @@ namespace App\Swagger\Docs;
  *     path="/api/orders/remake/file",
  *     operationId="remakeFile",
  *     tags={"Orders"},
- *     summary="Remake PES files",
- *     description="Tạo lại PES files cho các order_item_metas bị lỗi trong quá trình tạo đơn",
+ *     summary="Remake Des theo mặt (PES hoặc EMB)",
+ *     description="`order_item_meta_ids`: đơn cũ (luồng PES) gửi `meta_id` của mặt có PES → convert lại PES. Đơn luồng EMB gửi `emb_meta_id` → đưa file EMB lên B2 (nếu chưa) và đọc lại số mũi/màu, JSON, ảnh, tem. Không trộn PES và EMB; mặt EMB phải cùng một đơn. Đơn chưa thanh toán tính lại giá, đã thanh toán giữ giá.",
  *     security={{"bearerAuth":{}}},
  *     @OA\RequestBody(
  *         required=true,
@@ -730,7 +724,7 @@ namespace App\Swagger\Docs;
  *             )
  *         )
  *     ),
- *     @OA\Response(response=400, description="Không tìm thấy design files hoặc PES files", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
+ *     @OA\Response(response=400, description="Không có file PES/EMB đọc được, trộn PES với EMB, mặt EMB thuộc nhiều đơn, hoặc gửi mặt EMB của đơn luồng PES", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
  * )
  *
  * @OA\Put(
@@ -904,163 +898,7 @@ namespace App\Swagger\Docs;
  *
  * ==================== TUMBLER ORDER API ====================
  *
- * @OA\Post(
- *     path="/api/orders/tumbler/label-ship",
- *     operationId="createTumblerLabelShipOrder",
- *     tags={"Orders - Tumbler"},
- *     summary="Tạo đơn Tumbler với Label Ship",
- *     description="Tạo đơn hàng Tumbler/Mug với nhãn vận chuyển TikTok có sẵn. Khác với embroidery: chỉ chấp nhận file ảnh (PNG/JPG), không có PES/EMB.",
- *     @OA\RequestBody(
- *         required=true,
- *         description="Thông tin đơn hàng Tumbler Label Ship",
- *         @OA\JsonContent(
- *             required={"api_key", "ref_id", "order_status", "shipping_method", "shipping_label", "line_items"},
- *             @OA\Property(property="api_key", type="string", example="shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", description="API Key của store"),
- *             @OA\Property(property="ref_id", type="string", example="TUMBLER-12345", description="Mã tham chiếu đơn hàng"),
- *             @OA\Property(property="seller_ref", type="string", example="SELLER-REF-123", nullable=true, description="Mã tham chiếu seller"),
- *             @OA\Property(property="order_status", type="string", enum={"new_order", "test_order", "priority"}, example="new_order"),
- *             @OA\Property(property="shipping_method", type="string", enum={"standard", "express", "priority"}, example="standard"),
- *             @OA\Property(property="shipping_service", type="string", enum={"USPS", "FedEx", "UPS"}, example="USPS", nullable=true),
- *             @OA\Property(property="shipping_label", type="string", format="url", example="https://open-fs.tiktokshops.us/label/12345.pdf", description="URL của TikTok shipping label"),
- *             @OA\Property(property="fulfillment_priority", type="string", enum={"normal", "priority"}, example="normal", nullable=true),
- *             @OA\Property(property="note", type="string", example="Ghi chú đơn hàng", nullable=true),
- *             @OA\Property(property="product_type", type="string", example="Tumbler", nullable=true, description="Mặc định là Tumbler"),
- *             @OA\Property(property="line_items", type="array", description="Danh sách sản phẩm",
- *                 @OA\Items(
- *                     type="object",
- *                     required={"variant_id", "product_name", "quantity", "mockup", "print_files"},
- *                     @OA\Property(property="variant_id", type="string", example="TUMBLER-16OZ-001", description="ID variant sản phẩm"),
- *                     @OA\Property(property="product_name", type="string", example="Tumbler 16oz - Custom Design"),
- *                     @OA\Property(property="quantity", type="integer", example=2, minimum=1),
- *                     @OA\Property(property="mockup", type="string", format="url", example="https://example.com/mockup.png", description="URL ảnh mockup (bắt buộc)"),
- *                     @OA\Property(property="print_files", type="array", description="Files thiết kế (chỉ PNG/JPG)",
- *                         @OA\Items(
- *                             type="object",
- *                             required={"key", "url"},
- *                             @OA\Property(property="key", type="string", enum={"front"}, example="front", description="Vị trí in: front"),
- *                             @OA\Property(property="url", type="string", format="url", example="https://example.com/design.png", description="URL file thiết kế PNG/JPG")
- *                         )
- *                     )
- *                 )
- *             )
- *         )
- *     ),
- *     @OA\Response(
- *         response=200,
- *         description="Tạo đơn thành công",
- *         @OA\JsonContent(
- *             @OA\Property(property="code", type="integer", example=200),
- *             @OA\Property(property="status", type="boolean", example=true),
- *             @OA\Property(property="message", type="string", example="Success"),
- *             @OA\Property(property="data", type="object",
- *                 @OA\Property(property="order_id", type="integer", example=123)
- *             )
- *         )
- *     ),
- *     @OA\Response(response=400, description="Dữ liệu không hợp lệ", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
- *     @OA\Response(response=401, description="API key không hợp lệ hoặc store đã bị khóa", @OA\JsonContent(ref="#/components/schemas/UnauthorizedResponse")),
- *     @OA\Response(response=409, description="Đơn hàng đã tồn tại (trùng ref_id)", @OA\JsonContent(
- *         @OA\Property(property="code", type="integer", example=409),
- *         @OA\Property(property="status", type="boolean", example=false),
- *         @OA\Property(property="message", type="string", example="Order already exists"),
- *         @OA\Property(property="data", type="object",
- *             @OA\Property(property="order_id", type="integer", example=100),
- *             @OA\Property(property="ref_id", type="string", example="TUMBLER-12345"),
- *             @OA\Property(property="fulfill_status", type="string", example="new_order")
- *         )
- *     )),
- *     @OA\Response(response=422, description="Validation lỗi", @OA\JsonContent(
- *         @OA\Property(property="code", type="integer", example=422),
- *         @OA\Property(property="status", type="boolean", example=false),
- *         @OA\Property(property="message", type="string", example="Validation failed"),
- *         @OA\Property(property="errors", type="object")
- *     )),
- *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
- * )
  *
- * @OA\Post(
- *     path="/api/orders/tumbler/seller-ship",
- *     operationId="createTumblerSellerShipOrder",
- *     tags={"Orders - Tumbler"},
- *     summary="Tạo đơn Tumbler với Seller Ship",
- *     description="Tạo đơn hàng Tumbler/Mug với địa chỉ giao hàng (seller tự ship). Hệ thống sẽ mua label và xử lý vận chuyển. Khác với embroidery: chỉ chấp nhận file ảnh (PNG/JPG), không có PES/EMB.",
- *     @OA\RequestBody(
- *         required=true,
- *         description="Thông tin đơn hàng Tumbler Seller Ship",
- *         @OA\JsonContent(
- *             required={"api_key", "ref_id", "order_status", "shipping_method", "address", "line_items"},
- *             @OA\Property(property="api_key", type="string", example="shpat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", description="API Key của store"),
- *             @OA\Property(property="ref_id", type="string", example="TUMBLER-12345", description="Mã tham chiếu đơn hàng"),
- *             @OA\Property(property="seller_ref", type="string", example="SELLER-REF-123", nullable=true, description="Mã tham chiếu seller"),
- *             @OA\Property(property="order_status", type="string", enum={"new_order", "test_order", "priority"}, example="new_order"),
- *             @OA\Property(property="shipping_method", type="string", enum={"standard", "express", "priority"}, example="standard"),
- *             @OA\Property(property="shipping_service", type="string", enum={"USPS", "FedEx", "UPS"}, example="USPS", nullable=true),
- *             @OA\Property(property="fulfillment_priority", type="string", enum={"normal", "priority"}, example="normal", nullable=true),
- *             @OA\Property(property="note", type="string", example="Ghi chú đơn hàng", nullable=true),
- *             @OA\Property(property="product_type", type="string", example="Tumbler", nullable=true, description="Mặc định là Tumbler"),
- *             @OA\Property(property="address", type="object", description="Địa chỉ giao hàng (bắt buộc)",
- *                 required={"name", "street1", "city", "state", "zip", "country"},
- *                 @OA\Property(property="name", type="string", example="John Doe", description="Tên người nhận"),
- *                 @OA\Property(property="phone", type="string", example="+1234567890", nullable=true),
- *                 @OA\Property(property="street1", type="string", example="123 Main Street"),
- *                 @OA\Property(property="street2", type="string", example="Apt 4B", nullable=true),
- *                 @OA\Property(property="city", type="string", example="New York"),
- *                 @OA\Property(property="state", type="string", example="NY"),
- *                 @OA\Property(property="zip", type="string", example="10001"),
- *                 @OA\Property(property="country", type="string", example="US", description="Mã quốc gia 2 ký tự")
- *             ),
- *             @OA\Property(property="line_items", type="array", description="Danh sách sản phẩm",
- *                 @OA\Items(
- *                     type="object",
- *                     required={"variant_id", "product_name", "quantity", "mockup", "print_files"},
- *                     @OA\Property(property="variant_id", type="string", example="TUMBLER-16OZ-001", description="ID variant sản phẩm"),
- *                     @OA\Property(property="product_name", type="string", example="Tumbler 16oz - Custom Design"),
- *                     @OA\Property(property="quantity", type="integer", example=2, minimum=1),
- *                     @OA\Property(property="mockup", type="string", format="url", example="https://example.com/mockup.png", description="URL ảnh mockup (bắt buộc)"),
- *                     @OA\Property(property="print_files", type="array", description="Files thiết kế (chỉ PNG/JPG)",
- *                         @OA\Items(
- *                             type="object",
- *                             required={"key", "url"},
- *                             @OA\Property(property="key", type="string", enum={"front"}, example="front", description="Vị trí in: front"),
- *                             @OA\Property(property="url", type="string", format="url", example="https://example.com/design.png", description="URL file thiết kế PNG/JPG")
- *                         )
- *                     )
- *                 )
- *             )
- *         )
- *     ),
- *     @OA\Response(
- *         response=200,
- *         description="Tạo đơn thành công",
- *         @OA\JsonContent(
- *             @OA\Property(property="code", type="integer", example=200),
- *             @OA\Property(property="status", type="boolean", example=true),
- *             @OA\Property(property="message", type="string", example="Success"),
- *             @OA\Property(property="data", type="object",
- *                 @OA\Property(property="order_id", type="integer", example=123)
- *             )
- *         )
- *     ),
- *     @OA\Response(response=400, description="Dữ liệu không hợp lệ", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse")),
- *     @OA\Response(response=401, description="API key không hợp lệ hoặc store đã bị khóa", @OA\JsonContent(ref="#/components/schemas/UnauthorizedResponse")),
- *     @OA\Response(response=409, description="Đơn hàng đã tồn tại (trùng ref_id)", @OA\JsonContent(
- *         @OA\Property(property="code", type="integer", example=409),
- *         @OA\Property(property="status", type="boolean", example=false),
- *         @OA\Property(property="message", type="string", example="Order already exists"),
- *         @OA\Property(property="data", type="object",
- *             @OA\Property(property="order_id", type="integer", example=100),
- *             @OA\Property(property="ref_id", type="string", example="TUMBLER-12345"),
- *             @OA\Property(property="fulfill_status", type="string", example="new_order")
- *         )
- *     )),
- *     @OA\Response(response=422, description="Validation lỗi", @OA\JsonContent(
- *         @OA\Property(property="code", type="integer", example=422),
- *         @OA\Property(property="status", type="boolean", example=false),
- *         @OA\Property(property="message", type="string", example="Validation failed"),
- *         @OA\Property(property="errors", type="object")
- *     )),
- *     @OA\Response(response=500, description="Server error", @OA\JsonContent(ref="#/components/schemas/ApiErrorResponse"))
- * )
  *
  * @OA\Get(
  *     path="/api/orders/process-order",

@@ -54,6 +54,7 @@ class TicketUpdated implements ShouldBroadcastNow
             'ticket' => [
                 'id' => $ticket->id,
                 'subject' => $ticket->subject,
+                'type' => $ticket->type ?? 'support',
                 'status' => $ticket->status,
                 'owner' => $ticket->order && $ticket->order->seller ? [
                     'id' => $ticket->order->seller->id,

@@ -9,6 +9,9 @@ use App\Models\ProductVariant;
 use App\Services\OrderService;
 use App\Services\OrderPricingService;
 use App\Services\FeeCalculationService;
+use App\Services\QrItemPositionService;
+use App\Services\QrStyleService;
+use App\Services\LargeOrderBatchDispatcher;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -44,7 +47,8 @@ class ProcessOrderLabelShip implements ShouldQueue
         OrderService $orderService,
         OrderPricingService $pricingService,
         FeeCalculationService $feeService,
-        \App\Services\OrderProcessingService $processingService
+        \App\Services\OrderProcessingService $processingService,
+        LargeOrderBatchDispatcher $batchDispatcher
     ): void {
         try {
             $order = Order::find($this->orderId);
@@ -55,6 +59,18 @@ class ProcessOrderLabelShip implements ShouldQueue
             }
 
             Log::info('Processing LABEL SHIP order', ['order_id' => $this->orderId]);
+
+            if ($batchDispatcher->shouldBatch($this->lineItems)) {
+                $batchDispatcher->dispatch(
+                    $order,
+                    $this->lineItems,
+                    $this->tier,
+                    (int) $this->store->id,
+                    'label_ship',
+                    $orderService,
+                );
+                return;
+            }
 
             // Step 6-7: Create order items with design files
             $itemsResult = $orderService->createOrderItemsWithDesign($order, $this->lineItems);
@@ -146,6 +162,7 @@ class ProcessOrderLabelShip implements ShouldQueue
             $processingService->applyPanelConvertFees($order, $feeService);
             // Itemized charge breakdown for SellerPartner view (no-op unless a panel flow exists)
             app(\App\Services\PanelOrderChargeService::class)->buildForOrder($order);
+            $order->update(['processing_status' => 'completed']);
 
             // Step 15: Dispatch sync jobs
             // SyncDropBox::dispatch($this->orderId, 'auto')->delay(now()->addMinute());
@@ -164,7 +181,7 @@ class ProcessOrderLabelShip implements ShouldQueue
 
             // Update order status to failed
             if ($order ?? null) {
-                $order->update(['fulfill_status' => 'on_hold']);
+                $order->chuyenOnHoldNeuChuaShip(['processing_status' => 'failed']);
             }
 
             throw $e;
@@ -389,9 +406,11 @@ class ProcessOrderLabelShip implements ShouldQueue
             'order_id' => $order->id,
             'stt' => $stt,
             'total' => $total,
-            'style' => $variant->style ?? 'Unknown',
+            'style' => QrStyleService::shortName($variant->style),
             'color' => $color,
             'size' => $variant->size ?? 'Unknown',
+            'positions' => QrItemPositionService::labels((int) $item->id),
+            'shipping_method' => $order->shipping_method ?? 'standard',
             // stt = quantity index, item_id = database ID, item_stt = page index
             'pageqr' => env('FRONTEND_TRACKING_URL', env('FRONTEND_URL')) . "/track/{$order->id}?stt={$stt}&item_id={$item->id}&item_stt={$itemIndex}"
         ];
@@ -519,9 +538,8 @@ class ProcessOrderLabelShip implements ShouldQueue
             $itemOnePrice = [];
 
             // Step 14.1: Collect PES files and identify items with 1 side
-            $items = OrderItem::with(['metas', 'productVariant:id,variant_id,product_id'])
-                ->where('order_id', $order->id)
-                ->get();
+            $items = OrderItem::with('metas')->where('order_id', $order->id)->get();
+            $productTheoItem = $feeService->productIdTheoItem($items);
 
             foreach ($items as $item) {
                 // Hang IN khong di qua day: file cua no la anh, khong phai file
@@ -563,7 +581,8 @@ class ProcessOrderLabelShip implements ShouldQueue
             $jsonData = [
                 'urls' => $urls,
                 'order_id' => $order->id,
-                'include_dst' => true
+                'include_dst' => true,
+                'source_domain' => parse_url(config('app.url'), PHP_URL_HOST),
             ];
 
             $rs = $this->convertPesToDst(json_encode($jsonData));
@@ -650,12 +669,16 @@ class ProcessOrderLabelShip implements ShouldQueue
                 );
 
                 // Calculate extra fee
-                $productId = $items->firstWhere('id', $itemId)?->productVariant?->product_id;
+                $productId = $productTheoItem[$itemId] ?? null;
                 $stitchFee = $feeService->calExtraFee($tierId, $stitchCount, $side, $productId);
                 $colorFee = $colorCount === null
                     ? 0.00
                     : $feeService->calColorFee($tierId, (int) $colorCount, $side, $productId);
-                $extraFee += $stitchFee + $colorFee;
+                $sideExtraFee = $stitchFee + $colorFee;
+                $extraFee += $sideExtraFee;
+                \App\Models\OrderItemMeta::where("order_item_id", $itemId)
+                    ->where("meta_key", $side . "_dst")
+                    ->update(["extra_fee" => $sideExtraFee]);
 
                 // Calculate refund fee for items with 1 side only
                 if (in_array($itemId, $itemOnePrice)) {
@@ -743,6 +766,17 @@ class ProcessOrderLabelShip implements ShouldQueue
                         ]
                     );
 
+                    $threadColors = $this->extractThreadColorsFromJson($jsonUrl);
+                    if (!empty($threadColors['all'])) {
+                        OrderItemMeta::where('order_item_id', $orderItemId)
+                            ->where('meta_key', $side . '_dst')
+                            ->update([
+                                'color_codes' => mb_substr(implode(' ', $threadColors['change']), 0, 500),
+                                'all_color_codes' => mb_substr(implode(' ', $threadColors['all']), 0, 500),
+                                'color_count' => count($threadColors['change']),
+                            ]);
+                    }
+
                     Log::info('PES to JSON conversion successful', [
                         'order_item_id' => $orderItemId,
                         'side' => $side,
@@ -762,6 +796,44 @@ class ProcessOrderLabelShip implements ShouldQueue
                 'side' => $side,
                 'error' => $e->getMessage()
             ]);
+        }
+    }
+
+    private function extractThreadColorsFromJson(string $jsonUrl): array
+    {
+        try {
+            $response = Http::timeout(10)->get($jsonUrl);
+            if (!$response->successful()) {
+                return ['change' => [], 'all' => []];
+            }
+
+            $colors = [];
+            $allColors = [];
+            foreach (($response->json('colors') ?? []) as $color) {
+                $name = strtolower(trim((string) ($color['name'] ?? '')));
+                $code = trim((string) ($color['code'] ?? ''));
+                if ($code === '') {
+                    continue;
+                }
+                if (!in_array($code, $allColors, true)) {
+                    $allColors[] = $code;
+                }
+                if (!in_array($name, ['white', 'black'], true) && !in_array($code, $colors, true)) {
+                    $colors[] = $code;
+                }
+            }
+
+            usort($colors, fn ($a, $b) => (is_numeric($a) && is_numeric($b)) ? ((int) $a <=> (int) $b) : strcmp($a, $b));
+            usort($allColors, fn ($a, $b) => (is_numeric($a) && is_numeric($b)) ? ((int) $a <=> (int) $b) : strcmp($a, $b));
+
+            return ['change' => $colors, 'all' => $allColors];
+        } catch (\Throwable $e) {
+            Log::warning('Khong doc duoc mau chi tu JSON sau khi convert PES label-ship', [
+                'json_url' => $jsonUrl,
+                'error' => $e->getMessage(),
+            ]);
+
+            return ['change' => [], 'all' => []];
         }
     }
 
@@ -829,7 +901,7 @@ class ProcessOrderLabelShip implements ShouldQueue
 
         $order = Order::find($this->orderId);
         if ($order) {
-            $order->update(['fulfill_status' => 'on_hold']);
+            $order->chuyenOnHoldNeuChuaShip(['processing_status' => 'failed']);
         }
     }
 }

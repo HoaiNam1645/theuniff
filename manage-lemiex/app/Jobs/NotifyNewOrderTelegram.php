@@ -40,6 +40,7 @@ class NotifyNewOrderTelegram implements ShouldQueue
     {
         $botToken = config('services.telegram.bot_token');
         $chatId = config('services.telegram.new_order_chat_id');
+        $threadId = config('services.telegram.new_order_thread_id');
 
         if (!$botToken || !$chatId) {
             Log::warning('Telegram new-order config missing', [
@@ -61,20 +62,26 @@ class NotifyNewOrderTelegram implements ShouldQueue
         $orderUrl = $this->orderUrl($order->id);
 
         try {
+            $payload = [
+                'chat_id' => $chatId,
+                'text' => "🆕 Có đơn hàng mới của {$username}\n{$orderUrl}",
+                'disable_web_page_preview' => true,
+                'reply_markup' => json_encode([
+                    'inline_keyboard' => [[
+                        [
+                            'text' => "Xem đơn #{$order->id}",
+                            'url' => route('telegram.order.seen', ['order' => $order->id]),
+                        ],
+                    ]],
+                ]),
+            ];
+
+            if ($threadId) {
+                $payload['message_thread_id'] = (int) $threadId;
+            }
+
             $response = Http::timeout(10)
-                ->post("https://api.telegram.org/bot{$botToken}/sendMessage", [
-                    'chat_id' => $chatId,
-                    'text' => "🆕 Có đơn hàng mới của {$username}\n{$orderUrl}",
-                    'disable_web_page_preview' => true,
-                    'reply_markup' => json_encode([
-                        'inline_keyboard' => [[
-                            [
-                                'text' => "Xem đơn #{$order->id}",
-                                'url' => route('telegram.order.seen', ['order' => $order->id]),
-                            ],
-                        ]],
-                    ]),
-                ]);
+                ->post("https://api.telegram.org/bot{$botToken}/sendMessage", $payload);
 
             if (!$response->successful()) {
                 Log::error('Telegram new-order send failed', [

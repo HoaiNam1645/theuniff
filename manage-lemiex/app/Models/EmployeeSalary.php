@@ -14,6 +14,7 @@ class EmployeeSalary extends Model
         'employee_id',
         'salary_tier_id',
         'custom_hourly_rate',
+        'hourly_rate_snapshot',
         'effective_date',
         'is_active',
         'note',
@@ -23,6 +24,7 @@ class EmployeeSalary extends Model
         'effective_date' => 'date',
         'is_active' => 'boolean',
         'custom_hourly_rate' => 'decimal:2',
+        'hourly_rate_snapshot' => 'decimal:2',
     ];
 
     public function employee()
@@ -40,6 +42,10 @@ class EmployeeSalary extends Model
      */
     public function getHourlyRateAttribute()
     {
+        if ($this->hourly_rate_snapshot !== null) {
+            return $this->hourly_rate_snapshot;
+        }
+
         if ($this->custom_hourly_rate) {
             return $this->custom_hourly_rate;
         }

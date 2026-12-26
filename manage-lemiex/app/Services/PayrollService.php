@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\DB;
 
 class PayrollService
 {
+    public function __construct(private AttendancePairingService $attendancePairingService)
+    {
+    }
+
     /**
      * Calculate payroll for a specific month or custom date range
      */
@@ -98,8 +102,9 @@ class PayrollService
             // For display purpose, make deductions positive string
             $displayDeductions = abs($deductions);
 
-            // Get current hourly rate for display
-            $currentRate = $this->getRateForDate($employee->id, Carbon::now());
+            // Display the rate applicable at the end of the selected period.
+            // Using today's rate makes historical payroll rows look retroactively changed.
+            $currentRate = $this->getRateForDate($employee->id, $endDate);
 
             // Gross salary = base + adjustments (the calculated value)
             $grossSalary = round($finalSalary, 2);
@@ -145,12 +150,14 @@ class PayrollService
      */
     private function getRateForDate($employeeId, Carbon $date)
     {
-        // Find the most recent active salary record effective <= date
-        $salary = EmployeeSalary::with('tier')
+        // Historical records may be inactive or soft deleted by the legacy salary flow.
+        // The effective date, not the current active flag, determines the applicable rate.
+        $salary = EmployeeSalary::withTrashed()
+            ->with('tier')
             ->where('employee_id', $employeeId)
-            ->where('is_active', true)
             ->where('effective_date', '<=', $date->format('Y-m-d'))
             ->orderBy('effective_date', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
 
         if (!$salary) {
@@ -160,36 +167,8 @@ class PayrollService
         return $salary->hourly_rate; // Attribute accessor handles custom vs tier
     }
 
-    /**
-     * Calculate seconds worked from a collection of logs for one day
-     * Logic: Min In -> Max Out
-     * Warning: This logic assumes continuous work. Better logic would map pairs of In/Out.
-     */
     private function calculateSecondsWorked($logs)
     {
-        if ($logs->isEmpty()) return 0;
-
-        $checkIn = $logs->min('check_time');
-        $checkOut = $logs->max('check_time');
-
-        if ($checkIn && $checkOut && $checkIn !== $checkOut) {
-            $in = Carbon::parse($checkIn);
-            $out = Carbon::parse($checkOut);
-
-            // 9:00 AM Rule: If check-in is before 09:00, count from 09:00
-            $startLimit = $in->copy()->setTime(9, 0, 0);
-            if ($in->lt($startLimit)) {
-                $in = $startLimit;
-            }
-
-            // If check-out is before adjusted check-in, return 0
-            if ($out->lte($in)) {
-                return 0;
-            }
-
-            return abs($in->diffInSeconds($out));
-        }
-
-        return 0;
+        return $this->attendancePairingService->summarize($logs)['total_seconds'];
     }
 }

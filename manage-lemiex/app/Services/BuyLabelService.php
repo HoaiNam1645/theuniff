@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Constants\BuyLabelConstants;
 use App\Constants\HttpCode;
 use App\Enums\OrderFulfillStatus;
+use App\Enums\UserRole;
 use App\Jobs\BuyLabelShipEngine;
 use App\Models\Order;
 use App\Models\Timeline;
@@ -173,13 +174,13 @@ class BuyLabelService
         ]);
 
         try {
-            // Check if user is admin
-            $isAdmin = $user->role && strtolower($user->role->name) === 'admin';
+            // Admin/HR can buy labels for any seller order.
+            $canManageLabels = $this->canManageLabels($user);
 
             // Verify user has access to all orders
             $query = Order::whereIn('id', $orderIds);
 
-            if (!$isAdmin) {
+            if (!$canManageLabels) {
                 $query->where('seller_id', $user->id);
             }
 
@@ -252,12 +253,12 @@ class BuyLabelService
     public function checkEligibleOrders(array $orderIds, User $user): array
     {
         try {
-            // Check if user is admin
-            $isAdmin = $user->role && strtolower($user->role->name) === 'admin';
+            // Admin/HR can check label eligibility for any seller order.
+            $canManageLabels = $this->canManageLabels($user);
 
             $query = Order::with('seller.profile')->whereIn('id', $orderIds);
 
-            if (!$isAdmin) {
+            if (!$canManageLabels) {
                 $query->where('seller_id', $user->id);
             }
 
@@ -312,10 +313,10 @@ class BuyLabelService
      */
     private function checkAuthorization(Order $order, User $user): array
     {
-        $isAdmin = $user->role && strtolower($user->role->name) === 'admin';
+        $canManageLabels = $this->canManageLabels($user);
         $isOwner = $order->seller_id === $user->id;
 
-        if (!$isOwner && !$isAdmin) {
+        if (!$isOwner && !$canManageLabels) {
             Log::warning(BuyLabelConstants::UNAUTHORIZED, [
                 BuyLabelConstants::FIELD_ORDER_ID => $order->id,
                 'user_id' => $user->id,
@@ -342,6 +343,14 @@ class BuyLabelService
         }
 
         return ['authorized' => true];
+    }
+
+    private function canManageLabels(User $user): bool
+    {
+        $roleName = $user->role?->name;
+
+        return in_array($user->role_id, [UserRole::ADMIN, UserRole::HR], true)
+            || in_array($roleName, [UserRole::all()[UserRole::ADMIN], UserRole::all()[UserRole::HR]], true);
     }
 
     /**

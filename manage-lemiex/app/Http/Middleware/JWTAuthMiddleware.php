@@ -49,6 +49,10 @@ class JWTAuthMiddleware
                 ], HttpCode::UNAUTHORIZED);
             }
 
+            if ($this->tokenDaBiVoHieuHoa($user)) {
+                return $this->phienDangNhapHetHanResponse();
+            }
+
             // Set user vào auth guard để có thể dùng $request->user()
             auth('jwt')->setUser($user);
             

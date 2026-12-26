@@ -16,6 +16,7 @@ class UserRole
     const SHIPOUT = 10;
     const HR = 11;
     const SELLER_PARTNER = 12;
+    const ACCOUNTANT = 13;
 
     public static function all(): array
     {
@@ -32,6 +33,7 @@ class UserRole
             self::SHIPOUT => 'Shipout',
             self::HR => 'HR',
             self::SELLER_PARTNER => 'SellerPartner',
+            self::ACCOUNTANT => 'Accountant',
         ];
     }
 

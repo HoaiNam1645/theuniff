@@ -109,6 +109,7 @@ class OrderItemController extends Controller
                 $itemStt++;
                 $itemId = $item->id;
                 $quantity = (int) ($item->quantity ?? 1);
+                Cache::forget("track_v3_{$orderId}?page={$itemStt}");
 
                 foreach ($trackPrefixes as $prefix) {
                     Cache::forget("{$prefix}?item_stt={$itemStt}");

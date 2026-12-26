@@ -15,6 +15,26 @@ use Exception;
 class StockService
 {
     /**
+     * Return reserved quantities using the same active-order rules as stock management.
+     */
+    public function getReservedQuantities(array $variantIds): array
+    {
+        $variantIds = array_values(array_unique(array_filter($variantIds)));
+
+        if (empty($variantIds)) {
+            return [];
+        }
+
+        return $this->activeReservedProductionsQuery()
+            ->whereIn('product_variant_id', $variantIds)
+            ->groupBy('product_variant_id')
+            ->selectRaw('product_variant_id, SUM(quantity) as total_reserved')
+            ->pluck('total_reserved', 'product_variant_id')
+            ->map(fn ($quantity) => (int) $quantity)
+            ->toArray();
+    }
+
+    /**
      * Get stock summary statistics for a specific product or all products
      * 
      * @param int|null $productId If provided, get summary for specific product only
@@ -40,11 +60,12 @@ class StockService
             ', [StockConstants::LOW_STOCK_THRESHOLD])
                 ->first();
 
-            // Get total reserved from productions with status = 'pending'
+            // Get total reserved from active orders only. Old/corrupted pending
+            // productions from cancelled or shipped orders must not hold stock.
             $totalReserved = 0;
             if (!empty($variantIds)) {
-                $totalReserved = Production::whereIn('product_variant_id', $variantIds)
-                    ->where('status', StockConstants::PRODUCTION_STATUS_PENDING)
+                $totalReserved = $this->activeReservedProductionsQuery()
+                    ->whereIn('product_variant_id', $variantIds)
                     ->sum('quantity');
             }
 
@@ -133,13 +154,9 @@ class StockService
                 return $product->variants->pluck('variant_id');
             })->unique()->toArray();
 
-            // Fetch reserved quantities for all variants at once (avoid N+1)
-            $reservedQuantities = Production::whereIn('product_variant_id', $variantIds)
-                ->where('status', StockConstants::PRODUCTION_STATUS_PENDING)
-                ->groupBy('product_variant_id')
-                ->selectRaw('product_variant_id, SUM(quantity) as total_reserved')
-                ->pluck('total_reserved', 'product_variant_id')
-                ->toArray();
+            // Fetch reserved quantities for all variants at once (avoid N+1).
+            // Only active orders are counted as reserve.
+            $reservedQuantities = $this->getReservedQuantities($variantIds);
 
             // Add computed reserved and available to each variant
             foreach ($products as $product) {
@@ -350,8 +367,8 @@ class StockService
             DB::commit();
 
             // Add computed reserved and available
-            $reserved = Production::where('product_variant_id', $variant->variant_id)
-                ->where('status', StockConstants::PRODUCTION_STATUS_PENDING)
+            $reserved = $this->activeReservedProductionsQuery()
+                ->where('product_variant_id', $variant->variant_id)
                 ->sum('quantity');
 
             $variant->reserved = (int) $reserved;
@@ -1083,5 +1100,19 @@ class StockService
                 'message' => 'Failed to export stock: ' . $e->getMessage()
             ];
         }
+    }
+
+    private function activeReservedProductionsQuery()
+    {
+        return Production::query()
+            ->where('status', StockConstants::PRODUCTION_STATUS_PENDING)
+            ->whereHas('orderItem.order', function ($query) {
+                $query->whereNotIn('fulfill_status', [
+                    'cancelled',
+                    'cancelled_refund_shipping',
+                    'shipped',
+                    'closed',
+                ]);
+            });
     }
 }

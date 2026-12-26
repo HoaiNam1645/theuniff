@@ -47,6 +47,8 @@ class SupportService
                     'id',
                     'user_id',
                     'order_id',
+                    'order_item_id',
+                    'type',
                     'subject',
                     'image_link',
                     'status',
@@ -68,6 +70,10 @@ class SupportService
             // Status filter (quick tabs)
             if (isset($params['status']) && $params['status'] !== '') {
                 $query->where('status', (int) $params['status']);
+            }
+
+            if (!empty($params['type'])) {
+                $query->where('type', $params['type']);
             }
 
             // Ticket ID filter
@@ -188,6 +194,14 @@ class SupportService
                 ];
             }
 
+            if (!$this->canAccessTrackReportTicket($ticket, $currentUser)) {
+                return [
+                    'success' => false,
+                    'code' => HttpCode::NOT_FOUND,
+                    'message' => SupportConstants::TICKET_NOT_FOUND
+                ];
+            }
+
             return [
                 'success' => true,
                 'data' => $this->transformTicketDetailData($ticket)
@@ -236,6 +250,8 @@ class SupportService
             $ticket = Support::create([
                 'user_id' => $currentUser->id,
                 'order_id' => $data['order_id'],
+                'order_item_id' => $data['order_item_id'] ?? null,
+                'type' => $data['type'] ?? 'support',
                 'subject' => $data['subject'],
                 'image_link' => $imageLink,
                 'status' => SupportConstants::STATUS_NEW,
@@ -412,10 +428,22 @@ class SupportService
             $ticket = Support::find($ticketId);
 
             if (!$ticket) {
+                DB::rollBack();
+
                 return [
                     'success' => false,
                     'code' => HttpCode::NOT_FOUND,
                     'message' => SupportConstants::TICKET_NOT_FOUND
+                ];
+            }
+
+            if (!$this->canAccessTrackReportTicket($ticket, $currentUser)) {
+                DB::rollBack();
+
+                return [
+                    'success' => false,
+                    'code' => HttpCode::FORBIDDEN,
+                    'message' => SupportConstants::UNAUTHORIZED
                 ];
             }
 
@@ -457,6 +485,22 @@ class SupportService
                     'success' => false,
                     'code' => HttpCode::BAD_REQUEST,
                     'message' => 'Message content is required'
+                ];
+            }
+
+            $recentDuplicate = SupportChat::where('support_id', $ticketId)
+                ->where('user_id', $currentUser->id)
+                ->where('message', $messageContent)
+                ->where('created_at', '>=', now()->subSeconds(3))
+                ->latest('id')
+                ->first();
+
+            if ($recentDuplicate) {
+                DB::commit();
+
+                return [
+                    'success' => true,
+                    'data' => $recentDuplicate->load('user')
                 ];
             }
 
@@ -565,6 +609,8 @@ class SupportService
                 'ref_id' => $ticket->order->ref_id,
             ] : null,
             'subject' => $ticket->subject,
+            'order_item_id' => $ticket->order_item_id,
+            'type' => $ticket->type ?? 'support',
             'image_link' => $ticket->image_link,
             'status' => $ticket->status,
             'status_text' => $ticket->status === SupportConstants::STATUS_SOLVED ? 'Solved' : 'New',
@@ -613,6 +659,8 @@ class SupportService
                 'email' => $ticket->user->email ?? 'N/A',
             ],
             'subject' => $ticket->subject,
+            'order_item_id' => $ticket->order_item_id,
+            'type' => $ticket->type ?? 'support',
             'image_link' => $ticket->image_link,
             'status' => $ticket->status,
             'status_text' => $ticket->status === SupportConstants::STATUS_SOLVED ? 'Solved' : 'New',
@@ -633,5 +681,17 @@ class SupportService
             'created_at' => $ticket->created_at,
             'updated_at' => $ticket->updated_at,
         ];
+    }
+
+    private function canAccessTrackReportTicket(Support $ticket, User $currentUser): bool
+    {
+        if ($ticket->order_item_id === null) {
+            return true;
+        }
+
+        $currentUser->loadMissing('role');
+
+        return (int) $ticket->user_id === (int) $currentUser->id
+            || ($currentUser->role->name ?? null) === UserRole::all()[UserRole::ADMIN];
     }
 }

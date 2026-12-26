@@ -49,6 +49,10 @@ class AdminMiddleware
                 ], HttpCode::UNAUTHORIZED);
             }
 
+            if ($this->tokenDaBiVoHieuHoa($user)) {
+                return $this->phienDangNhapHetHanResponse();
+            }
+
             // Load role relationship nếu chưa có
             if (!$user->relationLoaded('role')) {
                 $user->load('role');

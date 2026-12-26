@@ -196,6 +196,8 @@ class UserServices
                         'password' => \Illuminate\Support\Facades\Hash::make($request->password),
                     ]);
                 }
+
+                $user->forceFill(['token_invalidated_at' => now()])->save();
             }
 
             // Update profile

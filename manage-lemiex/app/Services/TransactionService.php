@@ -21,6 +21,118 @@ use Exception;
 
 class TransactionService
 {
+    private function walletManagerRoleNames(): array
+    {
+        return [
+            UserRole::all()[UserRole::ADMIN],
+            UserRole::all()[UserRole::FINANCE],
+            UserRole::all()[UserRole::HR],
+            UserRole::all()[UserRole::ACCOUNTANT],
+        ];
+    }
+
+    private function isWalletManagerRole(?string $roleName): bool
+    {
+        return in_array($roleName, $this->walletManagerRoleNames(), true);
+    }
+
+    /**
+     * Admin-only wallet adjustment recorded as an approved transaction.
+     * The submitted amount is always a positive magnitude; payment is stored
+     * as a negative amount while deposit/refund are stored as positive amounts.
+     */
+    public function createManualTransaction(array $data, User $admin): array
+    {
+        try {
+            return DB::transaction(function () use ($data, $admin) {
+                $seller = User::with('role')->lockForUpdate()->find($data['seller_id']);
+                if (!$seller || !in_array($seller->role->name ?? null, UserRole::sellerRoleNames(), true)) {
+                    return [
+                        'success' => false,
+                        'code' => HttpCode::BAD_REQUEST,
+                        'message' => 'Selected user is not a Seller',
+                    ];
+                }
+
+                $profile = UserProfile::where('user_id', $seller->id)->lockForUpdate()->first();
+                if (!$profile) {
+                    return [
+                        'success' => false,
+                        'code' => HttpCode::NOT_FOUND,
+                        'message' => 'Seller profile not found',
+                    ];
+                }
+
+                $order = null;
+                if (!empty($data['order_id'])) {
+                    $order = Order::lockForUpdate()->find($data['order_id']);
+                    if (!$order || (int) $order->seller_id !== (int) $seller->id) {
+                        return [
+                            'success' => false,
+                            'code' => HttpCode::BAD_REQUEST,
+                            'message' => 'Order does not belong to the selected Seller',
+                        ];
+                    }
+                }
+
+                $amount = round(abs((float) $data['amount']), 2);
+                $signedAmount = $data['type'] === TransactionType::PAYMENT ? -$amount : $amount;
+                $oldBalance = (float) ($profile->wallet_balance ?? 0);
+                $newBalance = round($oldBalance + $signedAmount, 2);
+
+                $profile->update(['wallet_balance' => $newBalance]);
+
+                do {
+                    $transactionId = 'MANUAL-' . now()->format('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(3)));
+                } while (Transaction::withTrashed()->where('transaction_id', $transactionId)->exists());
+
+                $transaction = Transaction::create([
+                    'seller_id' => $seller->id,
+                    'order_id' => $order?->id,
+                    'transaction_id' => $transactionId,
+                    'type' => $data['type'],
+                    'amount' => $signedAmount,
+                    'panel_amount' => null,
+                    'margin_amount' => null,
+                    'fee' => 0,
+                    'remaining_balance' => $newBalance,
+                    'status' => TransactionStatus::APPROVED,
+                    'note' => trim($data['note']),
+                    'approved_by' => $admin->id,
+                ]);
+
+                Log::info('Admin created manual wallet transaction', [
+                    'admin_id' => $admin->id,
+                    'transaction_id' => $transaction->id,
+                    'seller_id' => $seller->id,
+                    'order_id' => $order?->id,
+                    'type' => $data['type'],
+                    'amount' => $signedAmount,
+                    'old_balance' => $oldBalance,
+                    'new_balance' => $newBalance,
+                    'note' => trim($data['note']),
+                ]);
+
+                return [
+                    'success' => true,
+                    'data' => $transaction->load(['seller:id,username,email', 'order:id,order_stt,ref_id,store_id', 'order.store:id,name']),
+                ];
+            });
+        } catch (Exception $e) {
+            Log::error('Failed to create manual wallet transaction', [
+                'admin_id' => $admin->id,
+                'seller_id' => $data['seller_id'] ?? null,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
     /**
      * Get transactions list with pagination and filters
      */
@@ -83,15 +195,15 @@ class TransactionService
                 ->addSelect($panelBalanceExpr);
 
             // Role-based filtering. Seller: own only. SellerPartner (panel leader): all sellers
-            // in their panel. Admin/Finance: all (null = no restriction).
+            // in their panel. Wallet managers: all (null = no restriction).
             $visibleSellerIds = \App\Models\Panel::visibleSellerIdsFor($currentUser);
             if ($visibleSellerIds !== null) {
                 $query->whereIn('seller_id', $visibleSellerIds);
             }
 
-            // Seller filter (Admin/Finance only)
+            // Seller filter (wallet managers only)
             if (
-                in_array($userRole, [UserRole::all()[UserRole::ADMIN], UserRole::all()[UserRole::FINANCE]])
+                $this->isWalletManagerRole($userRole)
                 && !empty($params['seller_id'])
             ) {
                 $query->where('seller_id', $params['seller_id']);
@@ -117,6 +229,17 @@ class TransactionService
             // Status filter
             if (!empty($params['status'])) {
                 $query->where('status', $params['status']);
+            }
+
+            if (!empty($params['order_id'])) {
+                $query->where('order_id', trim((string) $params['order_id']));
+            }
+
+            if (!empty($params['ref_id'])) {
+                $refId = trim((string) $params['ref_id']);
+                $query->whereHas('order', function ($orderQuery) use ($refId) {
+                    $orderQuery->where('ref_id', 'like', "%{$refId}%");
+                });
             }
 
             // Search filter
@@ -224,6 +347,8 @@ class TransactionService
         $page = $params['page'] ?? TransactionConstants::DEFAULT_PAGE;
         $sellerIds = Panel::visibleSellerIdsFor($currentUser) ?? [$currentUser->id];
         $search = $params['search'] ?? null;
+        $orderId = !empty($params['order_id']) ? trim((string) $params['order_id']) : null;
+        $refId = !empty($params['ref_id']) ? trim((string) $params['ref_id']) : null;
 
         // Common seller/date filters applied to BOTH sources (both tables have these columns).
         $common = function ($q) use ($params) {
@@ -241,6 +366,12 @@ class TransactionService
         // Source 1 — the panel team's normal transactions (lump payments, refunds, deposits...).
         $txQuery = Transaction::query()->whereIn('seller_id', $sellerIds);
         $common($txQuery);
+        if ($orderId) {
+            $txQuery->where('order_id', $orderId);
+        }
+        if ($refId) {
+            $txQuery->whereHas('order', fn ($o) => $o->where('ref_id', 'like', "%{$refId}%"));
+        }
         if ($search) {
             $txQuery->where(function ($w) use ($search) {
                 $w->where('transaction_id', 'like', "%{$search}%")->orWhere('note', 'like', "%{$search}%")
@@ -259,6 +390,12 @@ class TransactionService
         // Source 2 — the itemized charge breakdown.
         $chargeQuery = PanelOrderCharge::query()->whereIn('seller_id', $sellerIds);
         $common($chargeQuery);
+        if ($orderId) {
+            $chargeQuery->where('order_id', $orderId);
+        }
+        if ($refId) {
+            $chargeQuery->whereHas('order', fn ($o) => $o->where('ref_id', 'like', "%{$refId}%"));
+        }
         if ($search) {
             $chargeQuery->whereHas('order', function ($o) use ($search) {
                 $o->where('order_stt', 'like', "%{$search}%")->orWhere('ref_id', 'like', "%{$search}%");
@@ -653,10 +790,7 @@ class TransactionService
                 $query->where('seller_id', $currentUser->id);
             }
 
-            if (
-                in_array($userRole, [UserRole::all()[UserRole::ADMIN], UserRole::all()[UserRole::FINANCE]])
-                && !empty($params['seller_id'])
-            ) {
+            if ($this->isWalletManagerRole($userRole) && !empty($params['seller_id'])) {
                 $query->where('seller_id', $params['seller_id']);
             }
 
@@ -674,6 +808,15 @@ class TransactionService
             }
             if (!empty($params['status'])) {
                 $query->where('status', $params['status']);
+            }
+            if (!empty($params['order_id'])) {
+                $query->where('order_id', trim((string) $params['order_id']));
+            }
+            if (!empty($params['ref_id'])) {
+                $refId = trim((string) $params['ref_id']);
+                $query->whereHas('order', function ($orderQuery) use ($refId) {
+                    $orderQuery->where('ref_id', 'like', "%{$refId}%");
+                });
             }
 
             $query->orderBy('created_at', 'desc');
@@ -766,11 +909,16 @@ class TransactionService
                 $transaction->id,
                 $transaction->transaction_id,
                 $transaction->seller->username ?? 'N/A',
-                $transaction->order ? $transaction->order->order_stt : 'N/A',
+                $transaction->order?->id ?? 'N/A',
+                $transaction->order?->ref_id ?? 'N/A',
                 $transaction->type,
-                $transaction->amount,
-                $transaction->fee,
-                $transaction->remaining_balance,
+                number_format((float) $transaction->amount, 2, '.', ''),
+                $transaction->order?->total_cost === null ? '' : number_format((float) $transaction->order->total_cost, 2, '.', ''),
+                $transaction->order?->print_cost === null ? '' : number_format((float) $transaction->order->print_cost, 2, '.', ''),
+                $transaction->order?->shipping_cost === null ? '' : number_format((float) $transaction->order->shipping_cost, 2, '.', ''),
+                $transaction->order?->extra_fee === null ? '' : number_format((float) $transaction->order->extra_fee, 2, '.', ''),
+                number_format((float) $transaction->fee, 2, '.', ''),
+                $transaction->remaining_balance === null ? '' : number_format((float) $transaction->remaining_balance, 2, '.', ''),
                 $transaction->status,
                 str_replace(["\n", "\r", ","], [" ", " ", ";"], $transaction->note ?? ''),
                 str_replace(["\n", "\r", ","], [" ", " ", ";"], $transaction->retailReceiptPayment?->customer_name ?? ''),
@@ -782,6 +930,10 @@ class TransactionService
                 $transaction->created_at->format('Y-m-d H:i:s')
             );
         }
+
+        rewind($stream);
+        $csv = stream_get_contents($stream);
+        fclose($stream);
 
         return $csv;
     }

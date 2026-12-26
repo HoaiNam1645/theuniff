@@ -6,12 +6,17 @@ use App\Constants\HttpCode;
 use App\Constants\ResponseMessage;
 use App\Models\Employee;
 use App\Models\TimeLog;
+use App\Services\AttendancePairingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class AttendanceController extends Controller
 {
+    public function __construct(private AttendancePairingService $attendancePairingService)
+    {
+    }
+
     private function formatDuration(int $seconds): string
     {
         $seconds = abs($seconds);
@@ -22,35 +27,14 @@ class AttendanceController extends Controller
         return sprintf('%02d:%02d:%02d', $hours, $minutes, $secs);
     }
 
-    private function transformAttendanceLog(object $log): object
+    private function transformAttendanceLog(string $workDate, iterable $logs): object
     {
-        $log->scan_count = (int) ($log->scan_count ?? 0);
+        $summary = $this->attendancePairingService->summarize($logs);
 
-        if (!$log->check_in || !$log->check_out || $log->check_in === $log->check_out) {
-            $log->total_work = '00:00:00';
-            $log->is_missing_pair = true;
-            return $log;
-        }
-
-        $checkIn = Carbon::parse($log->check_in);
-        $checkOut = Carbon::parse($log->check_out);
-
-        $startLimit = $checkIn->copy()->setTime(9, 0, 0);
-        if ($checkIn->lt($startLimit)) {
-            $checkIn = $startLimit;
-        }
-
-        if ($checkOut->lte($checkIn)) {
-            $log->total_work = '00:00:00';
-            $log->is_missing_pair = true;
-            return $log;
-        }
-
-        $diffSeconds = abs($checkIn->diffInSeconds($checkOut));
-        $log->total_work = $this->formatDuration($diffSeconds);
-        $log->is_missing_pair = false;
-
-        return $log;
+        return (object) array_merge($summary, [
+            'work_date' => $workDate,
+            'total_work' => $this->formatDuration($summary['total_seconds']),
+        ]);
     }
 
     public function import(Request $request)
@@ -216,37 +200,13 @@ class AttendanceController extends Controller
                 $calculateTotalHours = function ($startDate, $endDate) use ($employee) {
                     $logs = TimeLog::where('employee_id', $employee->id)
                         ->whereBetween('check_time', [$startDate, $endDate])
-                        ->select(
-                            DB::raw('DATE(check_time) as work_date'),
-                            DB::raw('MIN(check_time) as check_in'),
-                            DB::raw('MAX(check_time) as check_out')
-                        )
-                        ->groupBy('work_date')
-                        ->get();
+                        ->orderBy('check_time')
+                        ->get(['check_time'])
+                        ->groupBy(fn ($log) => Carbon::parse($log->check_time)->format('Y-m-d'));
 
                     $totalSeconds = 0;
-                    foreach ($logs as $log) {
-                        if ($log->check_in && $log->check_out && $log->check_in !== $log->check_out) {
-                            $checkIn = Carbon::parse($log->check_in);
-                            $checkOut = Carbon::parse($log->check_out);
-
-                            // Rule: Count hours starting from 09:00:00
-                            $startLimit = $checkIn->copy()->setTime(9, 0, 0);
-
-                            // If check-in is before 09:00, count from 09:00
-                            if ($checkIn->lt($startLimit)) {
-                                $checkIn = $startLimit;
-                            }
-
-                            // If check-out is before the adjusted check-in (e.g. worked 8:00-8:30), 0 hours
-                            if ($checkOut->lte($checkIn)) {
-                                continue;
-                            }
-
-                            // Ensure positive difference
-                            $diff = abs($checkIn->diffInSeconds($checkOut));
-                            $totalSeconds += $diff;
-                        }
+                    foreach ($logs as $dailyLogs) {
+                        $totalSeconds += $this->attendancePairingService->summarize($dailyLogs)['total_seconds'];
                     }
 
                     return $totalSeconds;
@@ -331,13 +291,7 @@ class AttendanceController extends Controller
             $query = TimeLog::query()
                 ->join('employees', 'employees.id', '=', 'time_logs.employee_id')
                 ->where('employees.user_id', $userId)
-                ->select([
-                    DB::raw('DATE(time_logs.check_time) as work_date'),
-                    DB::raw('MIN(time_logs.check_time) as check_in'),
-                    DB::raw('MAX(time_logs.check_time) as check_out'),
-                    DB::raw('COUNT(time_logs.id) as scan_count'),
-                ])
-                ->groupBy('work_date');
+                ->select(['time_logs.id', 'time_logs.check_time']);
 
             // Apply date filters
             if ($request->has('date_from') && $request->has('date_to')) {
@@ -364,16 +318,17 @@ class AttendanceController extends Controller
                 ]);
             }
 
-            $query->orderBy('work_date', 'desc');
-
-            // Get total count before pagination
-            $allLogs = $query->get();
-            $total = $allLogs->count();
+            $dailyLogs = $query->orderBy('time_logs.check_time')
+                ->get()
+                ->groupBy(fn ($log) => Carbon::parse($log->check_time)->format('Y-m-d'))
+                ->sortKeysDesc();
+            $total = $dailyLogs->count();
 
             // Apply pagination
-            $logsSlice = $allLogs->slice(($page - 1) * $perPage, $perPage)->values();
-
-            $logs = $logsSlice->map(fn ($log) => $this->transformAttendanceLog($log));
+            $logs = $dailyLogs
+                ->slice(($page - 1) * $perPage, $perPage)
+                ->map(fn ($logs, $workDate) => $this->transformAttendanceLog($workDate, $logs))
+                ->values();
 
             return response()->json([
                 'code' => HttpCode::SUCCESS,
@@ -432,21 +387,25 @@ class AttendanceController extends Controller
                 ], HttpCode::VALIDATION_ERROR);
             }
 
-            if ($existingLogs->count() > 1) {
+            if ($existingLogs->count() % 2 === 0) {
                 return response()->json([
                     'code' => HttpCode::VALIDATION_ERROR,
                     'status' => false,
-                    'message' => 'This attendance record already has both check-in and check-out',
+                    'message' => 'This attendance record has no unmatched scan',
                 ], HttpCode::VALIDATION_ERROR);
             }
 
-            $existingScan = Carbon::parse($existingLogs->first()->check_time);
+            $existingScan = Carbon::parse($existingLogs->last()->check_time);
+            $previousScan = $existingLogs->count() > 1
+                ? Carbon::parse($existingLogs[$existingLogs->count() - 2]->check_time)
+                : null;
 
-            if ($request->missing_type === 'check_in' && $manualTimestamp->gte($existingScan)) {
+            if ($request->missing_type === 'check_in'
+                && ($manualTimestamp->gte($existingScan) || ($previousScan && $manualTimestamp->lte($previousScan)))) {
                 return response()->json([
                     'code' => HttpCode::VALIDATION_ERROR,
                     'status' => false,
-                    'message' => 'Manual check-in must be earlier than the existing scan',
+                    'message' => 'Manual check-in must be between the previous completed scan and the unmatched scan',
                 ], HttpCode::VALIDATION_ERROR);
             }
 
@@ -476,23 +435,17 @@ class AttendanceController extends Controller
                 'check_time' => $manualTimestamp,
             ]);
 
-            $updatedLog = TimeLog::query()
+            $updatedLogs = TimeLog::query()
                 ->where('employee_id', $employee->id)
                 ->whereDate('check_time', $workDate)
-                ->select([
-                    DB::raw('DATE(check_time) as work_date'),
-                    DB::raw('MIN(check_time) as check_in'),
-                    DB::raw('MAX(check_time) as check_out'),
-                    DB::raw('COUNT(id) as scan_count'),
-                ])
-                ->groupBy('work_date')
-                ->first();
+                ->orderBy('check_time')
+                ->get(['check_time']);
 
             return response()->json([
                 'code' => HttpCode::SUCCESS,
                 'status' => true,
                 'message' => 'Attendance updated successfully',
-                'data' => $updatedLog ? $this->transformAttendanceLog($updatedLog) : null,
+                'data' => $this->transformAttendanceLog($workDate, $updatedLogs),
             ], HttpCode::SUCCESS);
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
