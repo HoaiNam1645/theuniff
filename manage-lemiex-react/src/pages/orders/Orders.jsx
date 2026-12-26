@@ -20,6 +20,7 @@ import orderService from '../../services/orderService';
 import TableOrderItems from '../../components/TableOrderItems/TableOrderItems';
 import EditOrderModal from '../../components/EditOrderModal/EditOrderModal';
 import PageHeader from '../../components/PageHeader/PageHeader';
+import OrderTypeModal from '../../components/OrderTypeModal/OrderTypeModal';
 import RetailSale from './RetailSale';
 import retailSaleService from '../../services/retailSaleService';
 import { formatDate } from '../../utils/datetime';
@@ -126,6 +127,7 @@ const Orders = () => {
   const [payingOrderId, setPayingOrderId] = useState(null); // Order currently being paid (admin)
   const [showImportModal, setShowImportModal] = useState(false);
   const [showRetailSaleModal, setShowRetailSaleModal] = useState(false);
+  const [showOrderTypeModal, setShowOrderTypeModal] = useState(false);
   const [importFile, setImportFile] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
@@ -487,10 +489,8 @@ const Orders = () => {
     if (currentRole !== 'Admin' && (!currentUser?.stores || currentUser.stores.length === 0)) {
       setShowStoreRequiredModal(true);
     } else {
-      // Vao thang buoc chon luong ship. Buoc "Theu / In coc giu nhiet" truoc
-      // day chi la cach CU de noi don thuoc kenh nao — nay moi item tu mang
-      // hinh thuc rieng nen hoi o day vua thua vua chan don tron ca hai.
-      navigate('/orders/create/seller-ship');
+      // Ask who handles shipping: Label Ship (seller's TikTok label) or Seller Ship (we buy the label).
+      setShowOrderTypeModal(true);
     }
   };
 
@@ -1320,6 +1320,12 @@ const Orders = () => {
           }}
         />
       )}
+
+      <OrderTypeModal
+        isOpen={showOrderTypeModal}
+        onClose={() => setShowOrderTypeModal(false)}
+        onSelectType={(type) => navigate(type === 'label_ship' ? '/orders/create/label-ship' : '/orders/create/seller-ship')}
+      />
 
       {/* Store Required Modal */}
       {showStoreRequiredModal && createPortal(

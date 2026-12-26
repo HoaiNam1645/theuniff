@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../contexts/ToastContext';
-import { ArrowLeft, ClipboardList, AlertTriangle, Package, Palette, Check, Plus, X } from 'lucide-react';
+import { ArrowLeft, ClipboardList, AlertTriangle, Package, Palette, Check, Plus, X, MapPin } from 'lucide-react';
 import orderService from '../../services/orderService';
 import storeService from '../../services/storeService';
 import tierService from '../../services/tierService';
@@ -56,6 +56,17 @@ const CreateOrderSellerShip = () => {
     shipping_service: 'USPS',
     fulfillment_priority: 'normal',
     note: '',
+    // Seller Ship: we buy the label from this address (backend requires it).
+    address: {
+      name: '',
+      phone: '',
+      street1: '',
+      street2: '',
+      city: '',
+      state: '',
+      zip: '',
+      country: 'US',
+    },
     line_items: [
       {
         variant_id: '',
@@ -81,6 +92,17 @@ const CreateOrderSellerShip = () => {
       },
     ],
   });
+
+  const handleAddressChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      address: {
+        ...prev.address,
+        [name]: value,
+      },
+    }));
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -520,6 +542,132 @@ const CreateOrderSellerShip = () => {
         </div>
 
         {/* Line Items */}
+        {/* Shipping Address */}
+        <div className="form-section">
+          <div className="section-header">
+            <h2><MapPin size={20} /> {t('createOrderForm.shippingAddress', 'Shipping Address')}</h2>
+            <span className="section-badge">{t('createOrderForm.required', 'Required')}</span>
+          </div>
+
+          <div className="form-grid">
+            <div className="form-group col-6">
+              <label htmlFor="address_name">
+                {t('createOrderForm.fullName', 'Recipient Name')} <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="address_name"
+                name="name"
+                value={formData.address.name}
+                onChange={handleAddressChange}
+                placeholder="John Doe"
+                required
+              />
+              <small>{t('createOrderForm.fullNameHint', 'Full name of the recipient')}</small>
+            </div>
+
+            <div className="form-group col-6">
+              <label htmlFor="address_phone">{t('createOrderForm.phone', 'Phone Number')}</label>
+              <input
+                type="tel"
+                id="address_phone"
+                name="phone"
+                value={formData.address.phone}
+                onChange={handleAddressChange}
+                placeholder="+1234567890"
+              />
+            </div>
+
+            <div className="form-group col-8">
+              <label htmlFor="address_street1">
+                {t('createOrderForm.streetAddress', 'Street Address')} <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="address_street1"
+                name="street1"
+                value={formData.address.street1}
+                onChange={handleAddressChange}
+                placeholder="123 Main Street"
+                required
+              />
+            </div>
+
+            <div className="form-group col-4">
+              <label htmlFor="address_street2">{t('createOrderForm.apartment', 'Apartment, suite, etc.')}</label>
+              <input
+                type="text"
+                id="address_street2"
+                name="street2"
+                value={formData.address.street2}
+                onChange={handleAddressChange}
+                placeholder="Apartment, suite, unit, building, floor, etc."
+              />
+            </div>
+
+            <div className="form-group col-3">
+              <label htmlFor="address_city">
+                {t('createOrderForm.city', 'City')} <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="address_city"
+                name="city"
+                value={formData.address.city}
+                onChange={handleAddressChange}
+                placeholder="New York"
+                required
+              />
+            </div>
+
+            <div className="form-group col-3">
+              <label htmlFor="address_state">
+                {t('createOrderForm.stateProvince', 'State/Province')} <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="address_state"
+                name="state"
+                value={formData.address.state}
+                onChange={handleAddressChange}
+                placeholder="NY"
+                required
+              />
+            </div>
+
+            <div className="form-group col-3">
+              <label htmlFor="address_zip">
+                {t('createOrderForm.zipCode', 'ZIP/Postal Code')} <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="address_zip"
+                name="zip"
+                value={formData.address.zip}
+                onChange={handleAddressChange}
+                placeholder="10001"
+                required
+              />
+            </div>
+
+            <div className="form-group col-3">
+              <label htmlFor="address_country">
+                {t('createOrderForm.country', 'Country')} <span className="required">*</span>
+              </label>
+              <select
+                id="address_country"
+                name="country"
+                value={formData.address.country}
+                onChange={handleAddressChange}
+                required
+              >
+                {/* Backend only accepts US shipping (ChiNhanDonGiaoMy). */}
+                <option value="US">United States</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div className="form-section">
           <div className="section-header">
             <h2><Package size={20} /> {t('createOrderForm.productsDesigns', 'Products & Design Files')}</h2>
