@@ -285,11 +285,6 @@ const TableOrderItems = ({ order, userRole }) => {
                                                     EMB {design.stitch_source === 'emb' && design.stitch_count > 0 ? `(${design.stitch_count.toLocaleString()})` : ''}
                                                 </a>
                                             )}
-                                            {design.emb_preview_url && (
-                                                <a href={design.emb_preview_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-preview">
-                                                    {t('orders.items.previewFile', 'Preview')}
-                                                </a>
-                                            )}
                                             {design.pes_url && <a href={design.pes_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-pes">PES</a>}
                                             {design.pdf_url && <a href={design.pdf_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-pdf">PDF</a>}
                                             {design.print_url && <a href={design.print_url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="file-btn file-print">FILE IN</a>}
