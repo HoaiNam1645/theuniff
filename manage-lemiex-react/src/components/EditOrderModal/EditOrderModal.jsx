@@ -375,7 +375,9 @@ const EditOrderModal = ({ order: initialOrder, onClose, onSuccess }) => {
                     toast.success('Cập nhật đơn hàng thành công');
                 }
                 onSuccess(response.data);
-                onClose();
+                // Stay open and reload from the server so fields show the stored links
+                // (e.g. EMB moved to emb_files/), not the temporary upload link.
+                await fetchOrderDetails();
             } else {
                 toast.error(response.message || 'Failed to update order');
             }
