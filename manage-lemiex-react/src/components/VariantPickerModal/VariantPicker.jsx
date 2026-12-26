@@ -137,6 +137,7 @@ const VariantPicker = ({ value, pick, onChange, disabled = false }) => {
                 isOpen={open}
                 onClose={() => setOpen(false)}
                 onConfirm={xacNhan}
+                method={value?.method}
                 initial={daChon || pick
                     ? { method: value?.method, quantity: value?.quantity, ...pick }
                     : null}

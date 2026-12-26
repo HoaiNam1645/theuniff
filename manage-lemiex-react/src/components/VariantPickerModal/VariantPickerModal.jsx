@@ -25,10 +25,10 @@ import './VariantPickerModal.css';
 // lemiex.us tat vi ben do van hanh kieu made-to-order, dat truoc nhap sau).
 const CHAN_HET_HANG = import.meta.env.VITE_CHAN_HET_HANG === 'true';
 
-const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null, showAllProducts = false }) => {
+const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null, showAllProducts = false, method = null }) => {
     const { t } = useTranslation();
 
-    const [draft, setDraft] = useState({ method: 'print', productId: '', color: '', size: '' });
+    const [draft, setDraft] = useState({ method: 'embroidery', productId: '', color: '', size: '' });
     const [soLuong, setSoLuong] = useState(1);
     const [products, setProducts] = useState([]);
     const [colors, setColors] = useState([]);
@@ -42,7 +42,8 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null, showAl
     useEffect(() => {
         if (!isOpen) return;
         setDraft({
-            method: showAllProducts ? 'all' : 'print',
+            // List products of the line's own method (Thêu/In); default embroidery like Lemiex.
+            method: showAllProducts ? 'all' : (method || initial?.method || 'embroidery'),
             productId: initial?.productId ? String(initial.productId) : '',
             color: initial?.color || '',
             size: initial?.size || '',
@@ -51,7 +52,7 @@ const VariantPickerModal = ({ isOpen, onClose, onConfirm, initial = null, showAl
         setVariant(null);
         setNotFound(false);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, showAllProducts]);
+    }, [isOpen, showAllProducts, method]);
 
     // Esc để đóng — modal khác trong dự án cũng vậy
     useEffect(() => {
