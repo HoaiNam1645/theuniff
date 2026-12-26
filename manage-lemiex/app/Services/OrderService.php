@@ -1108,7 +1108,8 @@ class OrderService
      */
     public function luuEmbLenB2(Order $order, OrderItem $orderItem, string $key, string $urlEmb, $variantId): string
     {
-        if (!\App\Services\EmbConvService::dungLuongEmb($order) || !\App\Services\EmbConvService::laNguonEmb($urlEmb)) {
+        // Ca don luong PES cu cung dua EMB ve emb_files/ ten chuan, giong don moi.
+        if (!\App\Services\EmbConvService::laNguonEmb($urlEmb)) {
             return $urlEmb;
         }
         // Da la ban B2 chuan cua chinh item/mat nay (emb_files/; file Drive dua len truoc day nam o pes_files/).
