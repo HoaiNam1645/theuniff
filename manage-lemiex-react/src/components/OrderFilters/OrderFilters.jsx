@@ -212,10 +212,18 @@ const OrderFilters = ({ filters, onFilterChange, onGetIds, onExport, isExporting
     { value: 'test_order', label: 'Test Order', color: '#9ca3af' },
   ];
 
-  const visibleStatusValues = ['new_order', 'confirm', 'producing', 'shipped'];
-  const fulfillStatusesConfig = allFulfillStatuses.filter((status) =>
-    visibleStatusValues.includes(status.value)
-  );
+  // Same as Lemiex: internal users filter on every status, Sellers on the ones they deal with.
+  const SELLER_STATUS_VALUES = ['new_order', 'confirm', 'producing', 'shipped', 'on_hold', 'cancelled_refund_shipping', 'cancelled', 'closed'];
+  const laSeller = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      const r = u?.role?.name || u?.role_name || '';
+      return r === 'Seller' || r === 'seller';
+    } catch { return false; }
+  })();
+  const fulfillStatusesConfig = laSeller
+    ? allFulfillStatuses.filter((status) => SELLER_STATUS_VALUES.includes(status.value))
+    : allFulfillStatuses;
 
   // Fetch status counts on mount and when category changes
   useEffect(() => {

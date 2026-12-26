@@ -12,10 +12,21 @@ const FulfillStatusSelect = ({ orderId, currentStatus, onStatusChange, disabled 
   const [changing, setChanging] = useState(false);
   const toast = useToast();
 
-  const allowedStatusValues = ['new_order', 'confirm', 'producing', 'shipped'];
-  const filteredStatuses = statuses.filter((status) =>
-    allowedStatusValues.includes(status.value)
-  );
+  // Same rule as Lemiex: everyone sees every status, except a Seller on a
+  // new_order may only put it on hold or cancel it.
+  const getFilteredStatuses = () => {
+    let role = null;
+    try {
+      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      role = u?.role?.name || u?.role_name || null;
+    } catch { /* ignore */ }
+    const isSeller = role === 'Seller' || role === 'seller';
+    if (isSeller && currentStatus === 'new_order') {
+      return statuses.filter((s) => s.value === 'on_hold' || s.value === 'cancelled');
+    }
+    return statuses;
+  };
+  const filteredStatuses = getFilteredStatuses();
 
   const handleChange = async (e) => {
     const newStatus = e.target.value;
